@@ -1,0 +1,74 @@
+\section{Założenia przygotowania prototypu}
+\label{sec:prototype}
+
+Rozdział opisuje, co zostanie pokazane w trybie demonstracyjnym, z jakimi uproszczeniami i jak
+zostanie sprawdzone (podrozdział~\ref{sec:demo}), oraz podział pracy w zespole
+(podrozdział~\ref{sec:work-organization}).
+
+\subsection{Element działający w trybie demonstracyjnym}
+\label{sec:demo}
+
+W trybie demonstracyjnym będzie działał cały przepływ z Rysunku~\ref{fig:architecture}: od
+parametrów inwestora do rankingu A0--A3, na danych zapisanych wcześniej w pliku CSV. Prototyp to
+aplikacja w Pythonie (biblioteki pandas i NumPy) z interfejsem w Streamlit. Pokaże ona korzyści
+z podrozdziału~\ref{sec:user-value}:
+\begin{itemize}
+  \item formularz: kapitał, dopłata, wagi docelowe, horyzont, prowizja, typ konta (zwykłe albo
+        IKE), próg $\delta$, limit MDD,
+  \item preferencje: 6 porównań parami z kontrolą CR albo jeden z 3 gotowych profili,
+  \item wyniki: wykres wartości portfela dla A0--A3 (mediana i pasmo między 10.\ a
+        90.~percentylem), tabela K1--K4, ranking z wagami AHP,
+  \item analiza \enquote{co jeśli}: zmiana dopłaty, progu $\delta$ lub typu konta od razu przeliczy
+        ranking.
+\end{itemize}
+
+\paragraph{Świadome uproszczenia}
+Uproszczenia uzupełniają zakres z podrozdziału~\ref{sec:scope}:
+\begin{itemize}
+  \item koszt nabycia liczony średnią ceną zakupu, choć w Polsce obowiązuje metoda FIFO
+        (ang.\ \textit{first in, first out}), w której jako pierwsze sprzedaje się jednostki
+        kupione najwcześniej,
+  \item podatek przy każdej sprzedaży z zyskiem, bez rocznego rozliczania strat,
+  \item 3 klasy aktywów i krok miesięczny,
+  \item jedna seria kursu walutowego,
+  \item brak limitów wpłat IKE i IKZE oraz ulgi IKZE.
+\end{itemize}
+
+\paragraph{Planowana weryfikacja}
+Poprawność symulacji i ustawień zostanie sprawdzona w trzech krokach:
+\begin{itemize}
+  \item test jednostkowy: A0 bez dopłat i kosztów musi dać wartość równą sumie kwot początkowych
+        pomnożonych przez wzrost cen,
+  \item porównanie wyniku bez podatku z zewnętrznym kalkulatorem portfela na tych samych danych,
+  \item kalibracja progu $\delta$ i wag AHP dla 3 profili inwestora.
+\end{itemize}
+
+\subsection{Organizacja pracy}
+\label{sec:work-organization}
+
+Każdy etap dokumentacji ma jednego autora, a implementacją dzielą się wszyscy
+(Tabela~\ref{tab:work}). Moduły powstaną równolegle dzięki wspólnie ustalonym interfejsom funkcji i
+zaślepkom, czyli tymczasowym funkcjom, które zwracają dane w ustalonym formacie przed gotową
+implementacją. Kosztem prototypu jest wyłącznie praca zespołu (podrozdział~\ref{sec:business-case}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Podział pracy w zespole.}
+\label{tab:work}
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}P{3.4cm}L@{}}
+\toprule
+\textbf{Osoba} & \textbf{Etap dokumentacji} & \textbf{Część implementacji} \\
+\midrule
+Adam Grącikowski & Raport z etapu 2 & Repozytorium i interfejsy, pobranie danych, walidacja silnika
+i scenariusze historyczne \\
+Mikołaj Karbowski & Prezentacja (etap 3) & Silnik symulacji reguł A0--A3 z podatkiem i prowizjami,
+kalibracja i analiza wrażliwości \\
+Marcin Falkowski & Karta problemu (etap 1) & Monte Carlo i wskaźniki K1--K4, moduł AHP, aplikacja
+Streamlit, integracja modułów \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Prace będą prowadzone w kolejności: karta problemu, repozytorium i dane, moduły równolegle,
+integracja, walidacja i kalibracja, raport, prezentacja.

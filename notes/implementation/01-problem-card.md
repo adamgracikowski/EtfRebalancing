@@ -34,4 +34,15 @@ Przykład korzyści (różnica 0,3 p.p. rocznie, 100000 PLN, 15 lat): różnica 
 
 ## Wykonanie
 
-(uzupełniane po każdym rozdziale)
+- Rozdziały 1-7 w `docs/project-overview/sections/` (`01-decision` do `07-prototype`). PDF: 9 stron (strona tytułowa, spis treści, 7 stron treści i bibliografii), 7 tabel, 1 rysunek, 2 wzory, 7 pozycji bibliografii.
+- Ramka "W skrócie" stała się akapitem po zdaniu otwierającym rozdział 1. Zdanie otwierające rozdział 1 wskazuje pozostałe rozdziały, zdania otwierające rozdziały 2, 4, 5 i 7 wskazują swoje podrozdziały, więc każda etykieta ma odwołanie.
+- Odstępstwa od karty roboczej (bez zmian merytorycznych):
+  - zakres danych "około 21 lat" zmieniony na "około 22 lat" (od przełomu 2004 i 2005 r. do grudnia 2026 r.),
+  - w przykładzie korzyści dopisane założenie stopy zwrotu około 6% rocznie (patrz Liczby),
+  - "maksymalne obsunięcie" w ograniczeniach (rozdział 1) opisane słowami, wzór dopiero w rozdziale 4,
+  - definicje dopisane przy pierwszym użyciu: CR, wskaźnik Sharpe'a, CAGR, bootstrap blokowy, percentyl, FIFO, robo-doradca, zaślepki,
+  - "z backtestu" zastąpione przez "na danych historycznych" (bez dodatkowego terminu angielskiego),
+  - rola "Decydent (faktycznie podejmuje decyzję)" skrócona do "Decydent", bo mówi to zdanie przed tabelą.
+- Kontrole: build bez `Overfull`, `undefined` i błędów cytowań, brak średników poza kodem TikZ i listą `\qtylist`, każda etykieta przywołana.
+- Wąska kolumna "Kod" w tabelach 2 i 3 dawała przepełnienie wiersza (0,6 i 2,1 pt), poszerzona.
+- BPMN: nie dołączony do karty, przechodzi do raportu (krok 11), o ile prowadzący nie wymaga go w Z1.
