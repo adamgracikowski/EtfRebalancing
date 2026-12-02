@@ -13,6 +13,7 @@ from swd import (
     HISTORY_COLUMNS,
     PERCENTILES,
     PROFILES,
+    RANKING_STATISTICS,
     Ahp,
     Evaluator,
     History,
@@ -101,7 +102,9 @@ def test_simulator_history_format(code, params, returns):
     weights = frame[[f"w_{asset}" for asset in ASSETS]].sum(axis=1)
     np.testing.assert_allclose(weights, 1.0)
     assert (frame["net_value"] <= frame["value"] + 1e-9).all()
-    assert (frame[["trades", "tax", "commission"]] >= 0).all().all()
+    assert (frame["cash"] <= frame["value"] + 1e-9).all()
+    assert (frame[["cash", "trades", "tax", "commission"]] >= 0).all().all()
+    assert frame["trades"].iloc[0] > 0
 
 
 def test_monte_carlo_paths_format_and_reproducibility(returns):
@@ -177,17 +180,20 @@ def test_full_pipeline(params, returns):
         variants[code] = VariantResult(code, histories, [evaluator.evaluate(h) for h in histories])
 
     summary = variants[Rule.A1].summary()
-    assert list(summary.columns) == list(PERCENTILES)
+    assert list(summary.columns) == [*PERCENTILES, "mean"]
     assert set(CRITERIA) <= set(summary.index)
     assert (summary["p10"] <= summary["p50"]).all()
     assert (summary["p50"] <= summary["p90"]).all()
+
+    criteria = variants[Rule.A1].criteria()
+    assert list(criteria.index) == list(CRITERIA)
+    for code, stat in RANKING_STATISTICS.items():
+        assert criteria[code] == pytest.approx(summary.at[code, stat])
 
     bands = variants[Rule.A1].value_bands()
     assert list(bands.columns) == list(PERCENTILES)
     pd.testing.assert_index_equal(bands.index, paths[0].index)
 
-    results = pd.DataFrame(
-        {code.value: variant.summary()["p50"] for code, variant in variants.items()}
-    ).T[list(CRITERIA)]
+    results = pd.DataFrame({code.value: v.criteria() for code, v in variants.items()}).T
     ranking = Ranker(Ahp.from_profile("balanced").weights, params.mdd_limit).rank(results)
     assert set(ranking.index) == {r.value for r in Rule}

@@ -4,6 +4,8 @@ Run with ``uv run streamlit run app.py``. The language is chosen in the sidebar 
 URL parameter ``?lang=en``.
 """
 
+from dataclasses import replace
+
 import pandas as pd
 import streamlit as st
 
@@ -36,18 +38,26 @@ def get_returns() -> tuple[pd.DataFrame, bool]:
 
 
 @st.cache_data
-def run_variants(returns: pd.DataFrame, params: Params) -> dict[str, VariantResult]:
-    """Simulate and evaluate every rule on the same Monte Carlo paths."""
+def run_variant(returns: pd.DataFrame, params: Params, code: str) -> VariantResult:
+    """Simulate and evaluate one rule on the Monte Carlo paths (the same for every rule)."""
     paths = MonteCarlo(months=params.months).paths(returns)
     simulator = StubSimulator(params)
     evaluator = Evaluator(params)
+    rule = make_rule(code, params)
+    histories = [simulator.run(path, rule) for path in paths]
+    return VariantResult(Rule(code), histories, [evaluator.evaluate(h) for h in histories])
+
+
+def run_variants(returns: pd.DataFrame, params: Params) -> dict[str, VariantResult]:
+    """Results of every rule. Parameters a rule does not use are reset before the cached call,
+    so changing the MDD limit reruns nothing and changing delta reruns only A2.
+    """
     variants = {}
     for code in Rule:
-        rule = make_rule(code, params)
-        histories = [simulator.run(path, rule) for path in paths]
-        variants[code.value] = VariantResult(
-            code, histories, [evaluator.evaluate(h) for h in histories]
-        )
+        key = replace(params, mdd_limit=None)
+        if code != Rule.A2:
+            key = replace(key, delta=Params().delta)
+        variants[code.value] = run_variant(returns, key, code.value)
     return variants
 
 
@@ -108,7 +118,7 @@ def main() -> None:
     chart = pd.DataFrame({rule_name(code): v.value_bands()["p50"] for code, v in variants.items()})
     st.line_chart(chart)
 
-    results = pd.DataFrame({code: v.summary()["p50"] for code, v in variants.items()}).T
+    results = pd.DataFrame({code: v.criteria() for code, v in variants.items()}).T
     results = results[list(CRITERIA)]
     st.subheader(t("app.criteria_table", lang))
     st.dataframe(results.rename(index=rule_name, columns=lambda k: t(f"criterion.{k}.name", lang)))
