@@ -151,7 +151,12 @@ def test_ahp_rejects_wrong_shape():
 
 def test_ranker_output_format():
     results = pd.DataFrame(
-        {"K1": [3.0, 4.0, 5.0, 6.0], "K2": [0.1, 0.3, 0.2, 0.4], "K3": 0.0, "K4": 1.0},
+        {
+            "K1": [3.0, 4.0, 5.0, 6.0],
+            "K2": [0.1, 0.3, 0.2, 0.4],
+            "K3": [0.01, 0.02, 0.03, 0.04],
+            "K4": 1.0,
+        },
         index=[r.value for r in Rule],
     )
     ranking = Ranker(np.full(4, 0.25), mdd_limit=0.25).rank(results)
