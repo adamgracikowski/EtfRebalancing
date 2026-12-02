@@ -21,7 +21,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `merged` | #1 | `a704d2f` | `00-project-skeleton.md` |
 | 01 | Karta problemu Z1 | MF | `docs/problem-card` | `merged` | #2 | `5ebfc0a` | `01-problem-card.md` |
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `merged` | #3 | `5d548fa` | `02-repo-interfaces.md` |
-| 03 | Pobranie danych | AG | `feature/market-data` | `planned` | | | |
+| 03 | Pobranie danych | AG | `feature/market-data` | `in review` | #5 | | `03-market-data.md` |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `planned` | | | |
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `in review` | #4 | | `06-ahp-ranking.md` |
@@ -113,9 +113,10 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `feature/market-data`. **Osoba:** AG. **Zależy od:** 01, 02. **Czas:** 1-2 h.
 - **Cel:** jeden plik z miesięcznymi stopami zwrotu 3 klas aktywów w PLN.
 - **Zakres:**
-  - skrypt `src/swd/data.py` dla tickerów wybranych w kroku 01: miesięczne ceny skorygowane o dywidendy, przeliczenie na PLN, miesięczne stopy zwrotu, wspólny zakres dat.
-- **Rezultaty:** `data/returns.csv` (kolumny `date, stocks, bonds, gold`).
-- **Gotowe, gdy:** plik powstaje jednym poleceniem, zakres dat obejmuje kryzys 2008.
+  - podpakiet `src/swd/marketdata/` dla tickerów wybranych w kroku 01 (IOO, AGG, GLD): miesięczne ceny skorygowane o dywidendy z Yahoo Finance, przeliczenie na PLN kursem średnim NBP, miesięczne stopy zwrotu, wspólny zakres dat,
+  - polecenie `uv run swd-download`, testy na fałszywych źródłach danych (bez sieci).
+- **Rezultaty:** `data/returns.csv` (kolumny `date, stocks, bonds, gold`), `data/prices.csv` (ceny w USD i kurs USD/PLN z końca miesiąca).
+- **Gotowe, gdy:** pliki powstają jednym poleceniem, zakres dat obejmuje kryzys 2008.
 
 #### Krok 04. Silnik symulacji A0-A3
 
