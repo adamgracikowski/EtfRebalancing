@@ -1,6 +1,6 @@
 # Krok 00. Szkielet repozytorium
 
-Status: w review (PR #1). Commity: `298ff02 add project skeleton`, `01ac63a add implementation roadmap`. Branch `feature/project-skeleton` z `origin/main` (`0d158e3`, initial commit z `README.md`).
+Status: zmergowany (PR #1, merge `a704d2f`). Commity: `298ff02 add project skeleton`, `01ac63a add implementation roadmap`. Branch `feature/project-skeleton` z `origin/main` (`0d158e3`, initial commit z `README.md`).
 
 ## Context
 

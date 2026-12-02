@@ -18,8 +18,8 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 
 | Krok | Nazwa | Osoba | Branch | Status | PR | Merge | Plan |
 |---|---|---|---|---|---|---|---|
-| 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `in review` | #1 | | `00-project-skeleton.md` |
-| 01 | Karta problemu Z1 | MF | `docs/problem-card` | `planned` | | | |
+| 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `merged` | #1 | `a704d2f` | `00-project-skeleton.md` |
+| 01 | Karta problemu Z1 | MF | `docs/problem-card` | `in progress` | | | `01-problem-card.md` |
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `planned` | | | |
 | 03 | Pobranie danych | AG | `feature/market-data` | `planned` | | | |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |

@@ -46,6 +46,10 @@
 % Procent bez odstępu, jak na wykresach (94,1%)
 \DeclareSIUnit[quantity-product = {}]\percent{\%}
 
+% Kolumny tabel wyrównane do lewej: L rozciągana (tabularx), P o stałej szerokości
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
 % Wykresy brane wprost z katalogu data/ (eksperymenty, badania, eksploracja danych),
 % ścieżka względem docs/abstract/
 \graphicspath{{../../data/}}
@@ -60,7 +64,7 @@
 
 % Diagramy
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, decorations.pathreplacing}
+\usetikzlibrary{positioning, arrows.meta, decorations.pathreplacing, fit, backgrounds, calc}
 
 % Proste apostrofy i grawisy w Verbatim, tak jak w plikach
 \usepackage{upquote}
@@ -109,7 +113,7 @@
     \vspace{1.5cm}
     {\fontsize{18}{20}\selectfont \nazwadokumentu \par}
     \vspace{1.5cm}
-    {\fontsize{12}{20}\selectfont Zespół: \\ Marcin Falkowski \par}
+    {\fontsize{12}{20}\selectfont Zespół: \\ Adam Grącikowski \\ Mikołaj Karbowski \\ Marcin Falkowski \par}
     \vspace{0.5cm}
     {\fontsize{12}{20}\selectfont Prowadzący: \\ \prowadzacy \par}
     
@@ -127,11 +131,7 @@
 %----------------------------------------------------------------------
 % rozdziały
 
-\input{sections/01-introduction}
-\input{sections/02-data}
-\input{sections/03-evaluation}
-\input{sections/04-methods}
-\input{sections/05-hypotheses}
+\input{sections/01-decision}
 
 %----------------------------------------------------------------------
 \newpage
