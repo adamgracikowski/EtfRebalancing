@@ -1,0 +1,50 @@
+\section{Uzasadnienie}
+\label{sec:justification}
+
+Rozdział przedstawia wartość systemu dla inwestora (podrozdział~\ref{sec:user-value}), uzasadnienie
+biznesowe (podrozdział~\ref{sec:business-case}) oraz uzasadnienie edukacyjne i społeczne
+(podrozdział~\ref{sec:other-justification}). System pokaże w złotówkach, ile kosztuje każda reguła
+rebalansingu i ile ryzyka pozwala uniknąć. Takiej informacji nie daje ani broker, ani ogólna porada
+\enquote{rebalansuj raz w roku}.
+
+\subsection{Wartość dla użytkownika}
+\label{sec:user-value}
+
+Decydent opisany w podrozdziale~\ref{sec:roles} dostanie odpowiedź na pytanie z
+podrozdziału~\ref{sec:key-question} w liczbach, a nie w postaci reguły kciuka:
+\begin{itemize}
+  \item koszt podatku i prowizji policzony dla każdej strategii osobno, w PLN,
+  \item rozkład wyników (scenariusz zły, typowy i dobry) zamiast jednej ścieżki historycznej,
+  \item ranking dopasowany do preferencji konkretnej osoby, w którym ostrożny inwestor dostanie
+        inną odpowiedź niż agresywny,
+  \item regułę wybraną z góry, która chroni przed decyzjami emocjonalnymi w czasie krachu.
+\end{itemize}
+
+\subsection{Uzasadnienie biznesowe}
+\label{sec:business-case}
+
+Z systemu mogą korzystać także instytucje, które obsługują inwestora:
+\begin{itemize}
+  \item dom maklerski lub robo-doradca (ang.\ \textit{robo-advisor}, automatyczna usługa
+        zarządzania portfelem): funkcja w aplikacji klienta, która zwiększa zaangażowanie i
+        zachęca do założenia konta IKE,
+  \item doradca finansowy: powtarzalne, udokumentowane uzasadnienie zalecenia i jego dopasowania
+        do profilu ryzyka klienta,
+  \item bilans kosztów i korzyści: prototyp powstanie na darmowych danych i bibliotekach open
+        source, więc kosztem jest wyłącznie praca zespołu,
+  \item przykład korzyści: jeśli wybór strategii zmienia wynik netto o \num{0.3}~punktu
+        procentowego (p.p.) rocznie, to przy \num{100000}~PLN, 15 latach i stopie zwrotu około
+        \qty{6}{\percent} rocznie daje to około \num{10000}~PLN różnicy.
+\end{itemize}
+
+\subsection{Inne uzasadnienie}
+\label{sec:other-justification}
+
+System ma też znaczenie poza samą decyzją inwestycyjną:
+\begin{itemize}
+  \item edukacyjne: odchylanie się wag portfela od docelowych, podatek od zysków i procent
+        składany zostaną pokazane na danych, a nie na regułach kciuka,
+  \item społeczne: system wspiera długoterminowe oszczędzanie, m.in.\ na emeryturę,
+  \item odpowiedzialność: jak w przykładzie ZEFIR z wykładu, wynik ma charakter orientacyjny, a
+        decyzję i odpowiedzialność ponosi użytkownik.
+\end{itemize}
