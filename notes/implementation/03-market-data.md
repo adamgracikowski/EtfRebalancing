@@ -112,3 +112,25 @@ Każdy podkrok kończy się `ruff check`, `ruff format --check` i `pytest` (prze
 - skrypt kontrolny (liczby robocze): roczna średnia i zmienność każdej klasy, najgorszy miesiąc, stopy za 2008 r. w USD i w PLN, porównanie kursu z końca kilku miesięcy z tabelą NBP, brak skoków powyżej 30% w miesiącu,
 - `uv run streamlit run app.py`: ostrzeżenie o danych syntetycznych znika,
 - `uv build`: `swd/marketdata/` w paczce, `swd-download` w entry points.
+
+## Wykonanie
+
+- Zależność `requests>=2.34.2` dodana przez `uv add requests`. Pobranie `uv run swd-download` (2026-12-02) dało 264 stopy od 2004-12 do 2026-11 (265 miesięcy cen od 2004-11), czas ok. 11 s.
+- Odstępstwa od planu:
+  - `last_complete_month_end` w ostatnim dniu miesiąca zwraca koniec poprzedniego miesiąca (2026-11-30 daje 2026-10-31), bo zamknięcia notowań z tego dnia może jeszcze nie być. Bieżący miesiąc nigdy nie jest pełny,
+  - `NbpRates` przyjmuje w konstruktorze sesję HTTP (`session`), test podaje fałszywą sesję zamiast podmieniać `requests.get`,
+  - kontrola wieku kursu: kurs NBP starszy niż 10 dni przed końcem miesiąca (`MAX_RATE_AGE_DAYS`) daje `ValueError`,
+  - dodatki: `MarketData.load(directory)`, walidacja formatu w `MarketData.__post_init__` (kolumny, kolejne końce miesięcy, brak NaN), stała `RATE_COLUMN`, test `test_yahoo.py` z podmienionym `yf.download`,
+  - bez `--start` ceny są pobierane od `HISTORY_START` (2000-01-01), a kursy NBP dopiero od 10 dni przed pierwszym miesiącem z kompletem cen (mniej zapytań do NBP).
+- Liczby robocze (skrypt kontrolny w scratchpadzie, dane z 2026-12-02, stopy w PLN, 264 miesiące):
+
+| Klasa | Średnia roczna | Zmienność roczna | CAGR PLN | CAGR USD | Najgorszy miesiąc | Maks. obsunięcie PLN |
+|---|---|---|---|---|---|---|
+| akcje (IOO) | 0,1102 | 0,1237 | 0,1076 | 0,0948 | -0,1068 (2008-06) | -0,3645 |
+| obligacje (AGG) | 0,0493 | 0,1310 | 0,0418 | 0,0298 | -0,0870 (2010-07) | -0,3129 |
+| złoto (GLD) | 0,1188 | 0,1814 | 0,1078 | 0,0950 | -0,1408 (2010-07) | -0,3997 |
+
+- stopy roczne w PLN (w USD): 2008 akcje -0,2228 (-0,3610), obligacje 0,3124 (0,0790), złoto 0,2762 (0,0492), kurs USD/PLN +0,2163. 2022: akcje -0,0930 (-0,1634), obligacje -0,0570 (-0,1302), złoto 0,0758 (-0,0077), kurs +0,0842,
+- brak miesięcy ze stopą powyżej 30% co do modułu, stopy przeliczone z `prices.csv` zgadzają się z `returns.csv`,
+- kurs NBP a Yahoo `PLN=X` na końcach miesięcy: mediana różnicy względnej 0,0026, maksimum 0,0184 (2005-08),
+- obserwacja: w PLN obligacje AGG mają zmienność roczną (0,1310) wyższą niż akcje IOO (0,1237). W USD zmienność wynosi: akcje 0,1533, obligacje 0,0449, złoto 0,1739, a kurs USD/PLN ma 0,1341. Korelacja miesięcznych zmian kursu z miesięcznymi stopami w USD: akcje -0,6353, obligacje -0,2351, złoto -0,3329. Zmienność obligacji w PLN pochodzi więc głównie z kursu, a ujemna korelacja kursu z akcjami (złoty słabnie, gdy akcje spadają) obniża zmienność akcji w PLN. To skutek uproszczenia z karty Z1 (obligacje amerykańskie zamiast polskich, bez zabezpieczenia walutowego), do omówienia w ograniczeniach raportu.
