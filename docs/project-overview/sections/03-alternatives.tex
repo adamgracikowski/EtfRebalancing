@@ -1,0 +1,37 @@
+\section{Warianty decyzji}
+\label{sec:alternatives}
+
+Rozdział opisuje cztery reguły rebalansingu, spośród których inwestor wybierze jedną
+(Tabela~\ref{tab:alternatives}). Oceny w tabeli to oczekiwania przed symulacją, prototyp zastąpi je
+liczbami.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Warianty decyzji i oczekiwane skutki reguł rebalansingu.}
+\label{tab:alternatives}
+\begin{tabularx}{\linewidth}{@{}P{0.75cm}P{2.2cm}LLLP{1.9cm}@{}}
+\toprule
+\textbf{Kod} & \textbf{Wariant} & \textbf{Reguła działania} & \textbf{Podatek i prowizje} &
+\textbf{Kontrola ryzyka} & \textbf{Nakład pracy} \\
+\midrule
+A0 & Brak rebalansingu (ang.\ \textit{buy and hold}) & Zakup portfela startowego, dopłaty dzielone
+według wag docelowych, brak sprzedaży & Najniższe, podatek dopiero przy likwidacji & Najsłabsza,
+wagi dryfują w stronę akcji & Minimalny \\
+A1 & Kalendarzowy (raz w roku) & W styczniu sprzedaż nadwyżek i zakup niedoważonych klas do wag
+docelowych & Najwyższe, zysk realizowany co roku & Dobra w dniu rebalansingu, między datami dryf
+bez limitu & 1 przegląd na rok \\
+A2 & Progowy $\pm\delta$ (domyślnie 5~p.p.) & Co miesiąc kontrola wag, transakcje tylko wtedy, gdy
+któraś waga odchyli się o więcej niż $\delta$, wtedy powrót do wag docelowych & Średnie, transakcje tylko przy dużych ruchach
+rynku & Najlepsza, dryf ograniczony do $\delta$ & Comiesięczny podgląd, rzadkie transakcje \\
+A3 & Dopłatami (ang.\ \textit{cash-flow rebalancing}) & Bez sprzedaży, cała dopłata trafia do
+najbardziej niedoważonej klasy & Niskie, tylko prowizje od zakupów & Dobra przy małym portfelu,
+słabnie, gdy portfel rośnie względem dopłat & Jedna decyzja zakupowa w miesiącu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Typ konta (zwykłe z podatkiem \qty{19}{\percent} albo IKE z podatkiem \qty{0}{\percent}) nie jest
+osobnym wariantem, tylko przełącznikiem z podrozdziału~\ref{sec:scope}. Dotyczy wyboru konta, a nie
+reguły, więc każdą regułę A0--A3 będzie można sprawdzić w obu typach kont. Próg $\delta$ w A2 jest
+parametrem, który zostanie skalibrowany dla wartości 3, 5 i 10~p.p.

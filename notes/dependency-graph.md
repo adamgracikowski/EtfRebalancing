@@ -10,7 +10,7 @@ flowchart TD
         S00["<s>00. Szkielet repozytorium<br/>AG</s>"]
     end
     subgraph E1["Etap 1 - karta problemu"]
-        S01{{"01. Karta Z1<br/>MF"}}
+        S01{{"<s>01. Karta Z1<br/>MF</s>"}}
     end
     subgraph E2["Etap 2 - implementacja"]
         S02["02. Repo i interfejsy<br/>AG"]
@@ -50,7 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00 done
+    class S00,S01 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -68,7 +68,7 @@ flowchart TD
 | Krok | Osoba | Zależy od | Odblokowuje | Równolegle z |
 |---|---|---|---|---|
 | ~~00. Szkielet repozytorium~~ | AG | brak | 01, 02 | brak |
-| 01. Karta problemu Z1 | MF | 00 | 03 | 02, 06, 07 |
+| ~~01. Karta problemu Z1~~ | MF | 00 | 03 | 02, 06, 07 |
 | 02. Repozytorium i interfejsy | AG | 00 | 03, 04, 05, 06, 07 | 01 |
 | 03. Pobranie danych | AG | 01, 02 | 04, 05 | 06, 07 |
 | 04. Silnik symulacji A0-A3 | MK | 02, 03 | 08, 09 | 05, 06, 07 |
