@@ -13,7 +13,7 @@ flowchart TD
         S01{{"<s>01. Karta Z1<br/>MF</s>"}}
     end
     subgraph E2["Etap 2 - implementacja"]
-        S02["02. Repo i interfejsy<br/>AG"]
+        S02["<s>02. Repo i interfejsy<br/>AG</s>"]
         S03["03. Pobranie danych<br/>AG"]
         S04["04. Silnik A0-A3<br/>MK"]
         S05["05. Monte Carlo i K1-K4<br/>MF"]
@@ -50,7 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01 done
+    class S00,S01,S02 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -69,7 +69,7 @@ flowchart TD
 |---|---|---|---|---|
 | ~~00. Szkielet repozytorium~~ | AG | brak | 01, 02 | brak |
 | ~~01. Karta problemu Z1~~ | MF | 00 | 03 | 02, 06, 07 |
-| 02. Repozytorium i interfejsy | AG | 00 | 03, 04, 05, 06, 07 | 01 |
+| ~~02. Repozytorium i interfejsy~~ | AG | 00 | 03, 04, 05, 06, 07 | 01 |
 | 03. Pobranie danych | AG | 01, 02 | 04, 05 | 06, 07 |
 | 04. Silnik symulacji A0-A3 | MK | 02, 03 | 08, 09 | 05, 06, 07 |
 | 05. Monte Carlo i wskaźniki K1-K4 | MF | 02, 03 | 08, 09 | 04 |

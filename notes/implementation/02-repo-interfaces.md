@@ -1,6 +1,6 @@
 # Krok 02. Repozytorium i interfejsy
 
-Status: w trakcie. Branch `feature/repo-interfaces` z `origin/main` (merge PR #2: `5ebfc0a`).
+Status: w review (PR #3). Commity: `c8d517f add repo interfaces plan`, `aa148ec add python project`, `225a7fb add interface contracts and stubs`, `c6f955b add i18n and stub app`, `c7d5b75 add ci pipeline`. Branch `feature/repo-interfaces` z `origin/main` (merge PR #2: `5ebfc0a`).
 
 ## Context
 
@@ -93,8 +93,8 @@ synthetic_returns(months=264, seed=42) -> DataFrame
 # rules.py
 class RebalancingRule(Protocol):
     code: Rule
-    def target_trades(self, date, values: Series, target_weights: Series,
-                      contribution: float) -> Series       # PLN na klasę, + kupno, - sprzedaż
+    def target_trades(self, date, values: ndarray, target_weights: ndarray,
+                      contribution: float) -> ndarray      # PLN na klasę, + kupno, - sprzedaż
 class BuyAndHold, Calendar, Threshold(delta), CashFlow     # A0, A1, A2, A3
 make_rule(code: Rule | str, params: Params) -> RebalancingRule
 
@@ -191,3 +191,16 @@ Zależności dodawane przez `uv add numpy pandas streamlit yfinance` i `uv add -
 ## Do zrobienia przez zespół
 
 Spotkanie (ok. 1 h): zatwierdzenie struktury i kontraktów z sekcji Kontrakty. Uwagi zespołu wchodzą do PR przed mergem.
+
+## Wykonanie
+
+- Wersje z `uv.lock` w chwili dodania: numpy 2.5.5, pandas 3.1.2, streamlit 1.68.0, yfinance 1.8.0, pytest 9.2.0, ruff 0.17.6. CI: `actions/checkout@v7`, `astral-sh/setup-uv` v10.4.1 przypięty po SHA (tak zaleca jego README, tag główny `v10` nie istnieje).
+- Odstępstwa od planu:
+  - `RebalancingRule.target_trades` przyjmuje i zwraca tablice `numpy` w kolejności `ASSETS` zamiast `Series`. Reguła jest wołana co miesiąc na każdej ścieżce (500 ścieżek razy 4 reguły razy 180 miesięcy, czyli 360000 wywołań), a operacje na `Series` są o rząd wielkości wolniejsze.
+  - kontrakt `Simulator.run` ustala kolejność zdarzeń w miesiącu: dopłata (w pierwszym miesiącu kapitał początkowy) i transakcje na początku miesiąca, potem stopy zwrotu, wiersz `t` to stan na koniec miesiąca `t`. Suma transakcji reguły równa się dopłacie (portfel nie trzyma gotówki).
+  - dodatki do kontraktów: `Params.months` i `Params.weights`, `History.years`, `Metrics.as_series()`, stałe `HISTORY_COLUMNS`, `PERCENTILES`, `CR_THRESHOLD`, `DEFAULT_RETURNS_PATH`, w `i18n` funkcja `messages(lang)` i wstawianie wartości `t(key, lang, **values)`.
+  - zaślepka `Evaluator` liczy K2 (maksymalne obsunięcie `value`) i K3 (średni dryf wag) prostymi wzorami, CAGR i Sharpe to 0. Krok 05 sprawdza je lub zastępuje, m.in. wpływ dopłat na obsunięcie.
+  - zaślepka `Ranker` daje każdemu wariantowi wynik 0.5, miejsca według kolejności wejścia.
+  - aplikacja: horyzont 10-20 lat (zakres z karty), próg A2 1-20 p.p., limit MDD 5-60%.
+- `uv build`: paczka zawiera `swd/locales/pl.toml` i `en.toml`.
+- Liczby robocze (Windows, lokalnie): przebieg zaślepek dla 500 ścieżek, 4 reguł i 180 miesięcy trwa ok. 5,8 s (ścieżki 0,04 s). 42 testy trwają ok. 16 s, głównie `test_app.py` (dwa pełne przebiegi aplikacji).
