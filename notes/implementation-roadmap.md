@@ -24,7 +24,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 03 | Pobranie danych | AG | `feature/market-data` | `planned` | | | |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `planned` | | | |
-| 06 | AHP i ranking | MF | `feature/ahp-ranking` | `in progress` | | | `06-ahp-ranking.md` |
+| 06 | AHP i ranking | MF | `feature/ahp-ranking` | `in review` | #4 | | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `planned` | | | |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |

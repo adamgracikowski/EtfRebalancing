@@ -1,6 +1,6 @@
 # Krok 06. AHP i ranking
 
-Status: w trakcie. Branch `feature/ahp-ranking` z `origin/main` (merge PR #3: `5d548fa`).
+Status: w review (PR #4). Commity: `f91185d add ahp ranking plan`, `7d717cb implement ahp and ranker`. Branch `feature/ahp-ranking` z `origin/main` (merge PR #3: `5d548fa`).
 
 ## Zakres
 
@@ -48,4 +48,5 @@ Profile (porównania i wynikowe wagi K1, K2, K3, K4):
 - `src/swd/__init__.py`: eksport `PAIRS` i `comparison_matrix`,
 - `tests/test_ahp.py`: testy wag, CR, walidacji, profili, normalizacji, rankingu, remisów i flagi MDD,
 - `tests/test_interfaces.py`: dane testu formatu `Ranker` bez remisu (zaślepka dawała zawsze różne pozycje),
-- `notes/implementation-roadmap.md`: krok 02 `merged`, krok 06 `in progress`.
+- `notes/implementation-roadmap.md`: krok 02 `merged`, krok 06 `in review`,
+- `notes/dependency-graph.md`: krok 06 oznaczony jako wykonany.
