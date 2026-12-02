@@ -1,0 +1,105 @@
+\section{Decyzja i decydent}
+\label{sec:decision}
+
+Rozdział opisuje decyzję, którą będzie wspierał system, uczestników procesu decyzyjnego
+(podrozdział~\ref{sec:roles}), kluczowe pytanie decyzyjne (podrozdział~\ref{sec:key-question})
+oraz zakres i ograniczenia problemu (podrozdział~\ref{sec:scope}). Uzasadnienie systemu
+przedstawiono w rozdziale~\ref{sec:justification}, warianty decyzji w
+rozdziale~\ref{sec:alternatives}, kryteria i preferencje w rozdziale~\ref{sec:criteria}, dane i
+niepewność w rozdziale~\ref{sec:data}, szkic rozwiązania w rozdziale~\ref{sec:solution}, a
+założenia prototypu w rozdziale~\ref{sec:prototype}.
+
+Inwestor indywidualny ma portfel funduszy ETF (ang.\ \textit{exchange-traded fund}) o zadanych
+wagach docelowych, np.\ \qty{60}{\percent} akcji, \qty{30}{\percent} obligacji i \qty{10}{\percent}
+złota. Z czasem wagi odchylają się od docelowych, a ich przywracanie, czyli rebalansing
+(ang.\ \textit{rebalancing}), kosztuje podatek od zysków i prowizje. System zasymuluje cztery reguły
+rebalansingu na danych historycznych i w scenariuszach Monte Carlo, policzy dla nich cztery
+wskaźniki, a metodą AHP (ang.\ \textit{Analytic Hierarchy Process})~\cite{saaty1980} ułoży ranking
+zgodny z preferencjami inwestora.
+
+Decyzję podejmuje inwestor: wybiera jedną regułę rebalansingu portfela ETF na cały horyzont
+inwestycji. System policzy skutki każdej reguły i ułoży ranking, ale nie da wiążącej rekomendacji
+inwestycyjnej.
+
+\subsection{Role}
+\label{sec:roles}
+
+Interesariusze wpływają na warunki decyzji (koszty, podatek, tolerancję ryzyka), ale decyzję
+podejmuje i ponosi jej skutki wyłącznie inwestor (Tabela~\ref{tab:roles}). Ten sam inwestor jest
+zwykle użytkownikiem systemu.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Role uczestników procesu decyzyjnego.}
+\label{tab:roles}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}LL@{}}
+\toprule
+\textbf{Rola} & \textbf{Kto} & \textbf{Co robi w procesie} \\
+\midrule
+Decydent & Inwestor indywidualny z horyzontem 10--20 lat, kapitałem początkowym i stałymi
+miesięcznymi dopłatami & Zadaje wagi docelowe i preferencje, wybiera strategię, sam składa
+zlecenia \\
+Użytkownik systemu & Ten sam inwestor, opcjonalnie doradca finansowy pracujący z klientem &
+Wprowadza parametry, czyta wyniki symulacji i ranking \\
+Interesariusz & Dom maklerski prowadzący konto zwykłe lub Indywidualne Konto Emerytalne (IKE) &
+Pobiera prowizje, może oferować narzędzie jako usługę dla klientów \\
+Interesariusz & Urząd Skarbowy & Pobiera \qty{19}{\percent} podatku od zrealizowanego zysku na
+koncie zwykłym \\
+Interesariusz & Gospodarstwo domowe inwestora & Odczuwa skutki spadków wartości portfela, wpływa
+na tolerancję ryzyka \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kluczowe pytanie decyzyjne}
+\label{sec:key-question}
+
+\begin{quote}
+\itshape Którą regułę rebalansingu (A0--A3) powinien stosować inwestor przy swoim portfelu,
+dopłatach i horyzoncie, aby uzyskać najlepszy dla siebie kompromis między wartością końcową netto,
+ryzykiem, zgodnością z profilem ryzyka i nakładem pracy?
+\end{quote}
+
+Problem jest wielokryterialny i podejmowany w warunkach niepewności, bo przyszłe stopy zwrotu są
+losowe. Wybór strategii jest decyzją strategiczną, podejmowaną raz i weryfikowaną co rok, a jej
+wykonanie to okresowe decyzje operacyjne.
+
+\subsection{Zakres i ograniczenia}
+\label{sec:scope}
+
+Zakres obejmuje to, co system będzie modelował, a ograniczenia to warunki, które musi spełniać
+każda symulowana transakcja.
+
+\paragraph{W zakresie}
+\begin{itemize}
+  \item portfel z 3 klas aktywów: akcje globalne, obligacje i złoto, z wagami docelowymi zadanymi
+        przez inwestora (np.\ 60/30/10),
+  \item horyzont 10--20 lat, symulacja z krokiem miesięcznym,
+  \item konto zwykłe (podatek \qty{19}{\percent}) albo konto bez podatku (IKE) jako przełącznik,
+  \item koszty: prowizja maklerska (procent z kwotą minimalną), podatek od zysku przy sprzedaży
+        i podatek przy likwidacji portfela na końcu horyzontu.
+\end{itemize}
+
+\paragraph{Poza zakresem}
+\begin{itemize}
+  \item dobór samych wag docelowych, które przyjmuje się od inwestora,
+  \item wybór konkretnych funduszy, prognozowanie kursów i wybór momentu wejścia na rynek
+        (ang.\ \textit{market timing}),
+  \item limity wpłat na IKE i Indywidualne Konto Zabezpieczenia Emerytalnego (IKZE), ulga
+        podatkowa IKZE, rozliczanie strat między latami,
+  \item składanie zleceń u brokera.
+\end{itemize}
+
+\paragraph{Ograniczenia}
+\begin{itemize}
+  \item brak dźwigni finansowej i krótkiej sprzedaży: wagi są nieujemne, a ich suma wynosi
+        \qty{100}{\percent},
+  \item zakupy finansowane tylko z dopłat lub ze sprzedaży innych ETF,
+  \item brak transakcji poniżej kwoty minimalnej (domyślnie \num{500}~PLN), bo przy minimalnej
+        prowizji są nieopłacalne: dopłata lub jej część poniżej tej kwoty czeka jako gotówka, aż
+        uzbiera się kwota minimalna,
+  \item opcjonalny limit ryzyka inwestora, np.\ maksymalny spadek wartości portfela od
+        szczytu nie większy niż \qty{25}{\percent}: strategie, które go przekraczają, dostaną
+        ostrzeżenie.
+\end{itemize}

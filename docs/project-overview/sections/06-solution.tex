@@ -1,0 +1,74 @@
+\section{Szkic rozwiązania}
+\label{sec:solution}
+
+Rozdział opisuje architekturę systemu i miejsce inwestora w procesie decyzyjnym. System składa się
+z trzech modułów w jednym przepływie: symulacja policzy skutki reguł, ocena zamieni je na wskaźniki
+K1--K4 z Tabeli~\ref{tab:criteria}, a AHP zważy je preferencjami inwestora zgodnie z
+podrozdziałem~\ref{sec:preferences}. Decyzję podejmuje inwestor, tak jak opisano w
+rozdziale~\ref{sec:decision}, a jego korekty wracają do systemu
+(Rysunek~\ref{fig:architecture}).
+
+\begin{figure}[H]
+\centering
+\ifrysunki
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=gray!70, rounded corners=3pt, align=center, text width=3.5cm,
+              minimum height=1.75cm, fill=white, line width=0.6pt},
+  dec/.style={box, draw=blue!60!black, fill=blue!8, line width=1.2pt},
+  arr/.style={-{Stealth[length=2.2mm]}, draw=gray!60!black, line width=0.7pt},
+  lbl/.style={font=\scriptsize\itshape, text=gray!40!black}
+]
+  % wejścia
+  \node[box] (dane)  at (0,0)   {\textbf{Dane i parametry}\\notowania ETF (CSV)\\kapitał, dopłata, wagi\\konto, podatek, prowizja};
+  \node[box] (limit) at (4.5,0) {\textbf{Limit ryzyka}\\maks.\ obsunięcie (MDD)\\podany przez inwestora};
+  \node[box] (pref)  at (9,0)   {\textbf{Preferencje}\\porównania parami\\kryteriów K1--K4\\albo gotowy profil};
+
+  % moduły SWD
+  \node[box] (sym) at (0,-2.9)   {\textbf{1. Symulacja}\\reguły A0--A3 na historii\\Monte Carlo, 500 ścieżek\\podatek i prowizje};
+  \node[box] (oc)  at (4.5,-2.9) {\textbf{2. Ocena wariantów}\\wskaźniki K1--K4\\percentyle 10, 50, 90\\ostrzeżenie: limit MDD};
+  \node[box] (ahp) at (9,-2.9)   {\textbf{3. AHP i ranking}\\wagi kryteriów, test CR\\suma ważona wyników\\ranking A0--A3};
+
+  \coordinate (cb) at ($(sym.south)+(0,-0.45)$);
+  \begin{scope}[on background layer]
+    \node[draw=gray!50, fill=gray!10, rounded corners=4pt, inner sep=7pt,
+          fit=(sym)(oc)(ahp)(cb)] (swd) {};
+  \end{scope}
+  \node[anchor=south west, font=\scriptsize\bfseries, text=gray!45!black]
+    at ($(swd.south west)+(0.1,0.05)$) {SWD -- prototyp (Python, Streamlit)};
+
+  % decyzja i wykonanie
+  \node[dec] (dec) at (9,-6.3)   {\textbf{Inwestor: decyzja}\\wybiera regułę A0--A3\\lub zmienia preferencje};
+  \node[box] (wyk) at (4.5,-6.3) {\textbf{Wykonanie}\\zlecenia u brokera\\według wybranej reguły};
+  \node[box] (prz) at (0,-6.3)   {\textbf{Przegląd co rok}\\nowe dane i wyniki\\porównane z planem};
+
+  % przepływy
+  \draw[arr] (dane) -- (sym);
+  \draw[arr] (limit) -- (oc);
+  \draw[arr] (pref) -- (ahp);
+  \draw[arr] (sym) -- (oc);
+  \draw[arr] (oc) -- (ahp);
+  \draw[arr] (ahp) -- node[lbl, left] {ranking i wykresy} (dec);
+  \draw[arr] (dec) -- (wyk);
+  \draw[arr] (wyk) -- (prz);
+
+  % pętle zwrotne
+  \draw[arr] (prz.west) -- ++(-0.6,0) coordinate (l1) -- (l1 |- dane.west) -- (dane.west);
+  \node[lbl, rotate=90, anchor=south] at ($(l1)!0.5!(l1 |- dane.west)$) {informacja zwrotna};
+  \draw[arr] (dec.east) -- ++(0.6,0) coordinate (r1) -- (r1 |- pref.east) -- (pref.east);
+  \node[lbl, rotate=90, anchor=north] at ($(r1)!0.5!(r1 |- pref.east)$) {korekta preferencji};
+\end{tikzpicture}
+\fi
+\caption{Architektura SWD i proces decyzyjny. Symulacja liczy skutki reguł, AHP waży je
+preferencjami, a decyzję podejmuje inwestor.}
+\label{fig:architecture}
+\end{figure}
+
+Proces zacznie się przy zakładaniu portfela i będzie powtarzany przy corocznym przeglądzie. Inwestor
+może też zmienić preferencje i od razu zobaczyć nowy ranking. Podział pracy między system i
+człowieka wygląda następująco:
+\begin{itemize}
+  \item automatyzowane: pobieranie danych, symulacja i liczenie wskaźników,
+  \item wspomagane: ważenie kryteriów (AHP) i ranking wariantów,
+  \item pozostawione człowiekowi: wybór reguły i składanie zleceń.
+\end{itemize}
