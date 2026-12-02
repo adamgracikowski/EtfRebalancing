@@ -1,0 +1,140 @@
+\documentclass{article}
+%----------------------------------------------------------------------
+\usepackage[polish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{etoolbox}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=black, citecolor=black]{hyperref}
+\usepackage{xurl}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=4]{biblatex}
+\addbibresource{references.bib}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{newfloat}
+\usepackage{fancyvrb}
+\usepackage{multirow}
+\usepackage{siunitx}
+
+% Liczby po polsku: przecinek dziesiętny, spójniki i półpauza w listach i zakresach
+\sisetup{
+    output-decimal-marker = {,},
+    exponent-product = \cdot,
+    group-separator = {\,},
+    group-minimum-digits = 5,
+    uncertainty-mode = separate,
+    list-separator = {,~},
+    list-pair-separator = {~i~},
+    list-final-separator = {~i~},
+    range-phrase = {--},
+    range-units = single,
+    per-mode = symbol,
+}
+% Procent bez odstępu, jak na wykresach (94,1%)
+\DeclareSIUnit[quantity-product = {}]\percent{\%}
+
+% Wykresy brane wprost z katalogu data/ (eksperymenty, badania, eksploracja danych),
+% ścieżka względem docs/abstract/
+\graphicspath{{../../data/}}
+
+% Przełącznik obrazów: \rysunkifalse ukrywa wykresy i diagramy (podpisy i numeracja
+% zostają), żeby ocenić objętość samego tekstu. W repozytorium zawsze \rysunkitrue.
+\newif\ifrysunki
+\rysunkitrue
+\ifrysunki\else
+    \renewcommand{\includegraphics}[2][]{\mbox{}}
+\fi
+
+% Diagramy
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, decorations.pathreplacing}
+
+% Proste apostrofy i grawisy w Verbatim, tak jak w plikach
+\usepackage{upquote}
+
+% Definicje kolorów
+\definecolor{consoleGreen}{RGB}{22, 198, 12}
+\definecolor{consoleRed}{RGB}{197, 15, 31}
+\definecolor{consoleYellow}{RGB}{193, 156, 0}
+\definecolor{consoleBlue}{RGB}{0, 55, 218}
+\definecolor{consoleGray}{RGB}{100, 100, 100}
+\definecolor{consolePurple}{RGB}{136, 23, 152}
+
+% Pomocnicze komendy do kolorowania
+\newcommand{\txtGreen}[1]{\textcolor{consoleGreen}{#1}}
+\newcommand{\txtRed}[1]{\textcolor{consoleRed}{#1}}
+\newcommand{\txtYellow}[1]{\textcolor{consoleYellow}{#1}}
+\newcommand{\txtBlue}[1]{\textcolor{consoleBlue}{#1}}
+\newcommand{\txtGray}[1]{\textcolor{consoleGray}{#1}}
+\newcommand{\txtPurple}[1]{\textcolor{consolePurple}{#1}}
+
+\newfloat{code}{H}{loc}[section]
+\floatname{code}{Listing}
+
+% Algorytmy po polsku
+\floatname{algorithm}{Algorytm}
+\renewcommand{\algorithmicrequire}{\textbf{Wejście:}}
+\renewcommand{\algorithmicensure}{\textbf{Wyjście:}}
+
+\emergencystretch=1.5em
+
+\newcommand{\nazwaprzedmiotu}{Systemy wspomagania decyzji}
+\newcommand{\tytulprojektu}{Wybór strategii rebalansingu portfela ETF dla inwestora indywidualnego}
+\newcommand{\nazwadokumentu}{Karta problemu decyzyjnego}
+\newcommand{\prowadzacy}{dr inż. Grzegorz Kunikowski}
+%----------------------------------------------------------------------
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace{1.5cm}
+    \includegraphics[width=0.9\textwidth]{../university-logo.png} \\
+    \vspace{2.5cm}
+    {\fontsize{30}{20}\selectfont \textbf{\nazwaprzedmiotu} \par}
+    \vspace{1.5cm}
+    {\fontsize{25}{20}\selectfont \tytulprojektu \par}
+    \vspace{1.5cm}
+    {\fontsize{18}{20}\selectfont \nazwadokumentu \par}
+    \vspace{1.5cm}
+    {\fontsize{12}{20}\selectfont Zespół: \\ Marcin Falkowski \par}
+    \vspace{0.5cm}
+    {\fontsize{12}{20}\selectfont Prowadzący: \\ \prowadzacy \par}
+    
+    \vfill
+    Warszawa, \today
+    
+\end{titlepage}
+
+%----------------------------------------------------------------------
+% spis treści na osobnej stronie
+
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------
+% rozdziały
+
+\input{sections/01-introduction}
+\input{sections/02-data}
+\input{sections/03-evaluation}
+\input{sections/04-methods}
+\input{sections/05-hypotheses}
+
+%----------------------------------------------------------------------
+\newpage
+\printbibliography[heading=bibintoc]
+
+\end{document}
