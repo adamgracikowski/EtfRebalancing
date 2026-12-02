@@ -1,6 +1,6 @@
 # Krok 03. Pobranie danych
 
-Status: w trakcie. Branch `feature/market-data` z `origin/main` (merge PR #3: `5d548fa`).
+Status: w review (PR #5). Commity: `a159b2c add market data plan`, `0de39e8 add market data download`, `8b7daa0 add market data files`, `168d0f1 fix review findings`, `dec0958 merge main`. Branch `feature/market-data` z `origin/main` (merge PR #3: `5d548fa`).
 
 ## Context
 

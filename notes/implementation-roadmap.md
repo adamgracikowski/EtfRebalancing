@@ -21,7 +21,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `merged` | #1 | `a704d2f` | `00-project-skeleton.md` |
 | 01 | Karta problemu Z1 | MF | `docs/problem-card` | `merged` | #2 | `5ebfc0a` | `01-problem-card.md` |
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `merged` | #3 | `5d548fa` | `02-repo-interfaces.md` |
-| 03 | Pobranie danych | AG | `feature/market-data` | `in progress` | | | `03-market-data.md` |
+| 03 | Pobranie danych | AG | `feature/market-data` | `in review` | #5 | | `03-market-data.md` |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `planned` | | | |
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `in review` | #4 | | `06-ahp-ranking.md` |
