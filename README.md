@@ -15,7 +15,22 @@ uv sync
 uv run streamlit run app.py
 ```
 
-The application opens in Polish. Switch the language in the sidebar or open it with `?lang=en` in the URL. Until `data/returns.csv` exists, it runs on synthetic returns.
+The application opens in Polish. Switch the language in the sidebar or open it with `?lang=en` in the URL. It reads monthly returns from `data/returns.csv` and falls back to synthetic returns when the file is missing.
+
+## Market data
+
+`data/` holds month-end market data:
+
+- `prices.csv` (from November 2004): prices adjusted for dividends (USD) of the funds IOO (stocks), AGG (bonds) and GLD (gold) from Yahoo Finance, and the NBP average USD/PLN rate (`usdpln`),
+- `returns.csv` (from December 2004, the first month of prices has no return): simple monthly returns in PLN (`date,stocks,bonds,gold`), the input of the simulation.
+
+Download them again up to the last complete month with:
+
+```bash
+uv run swd-download                       # options: --start, --end, --out-dir
+```
+
+Yahoo Finance recomputes adjusted prices after every dividend, so a new download differs slightly from the committed files.
 
 ## Development
 
@@ -32,8 +47,9 @@ Add dependencies with `uv add <package>` (or `uv add --dev <package>` for tools)
 ```
 app.py               Streamlit application
 src/swd/             package: model, data, rules, simulation, Monte Carlo, metrics, AHP
+src/swd/marketdata/  market data download (swd-download)
 tests/               pytest tests
-data/                market data (returns.csv)
+data/                market data (prices.csv, returns.csv)
 docs/                LaTeX documents
 notes/               roadmap and step plans
 ```
