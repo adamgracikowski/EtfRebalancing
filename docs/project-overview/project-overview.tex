@@ -102,6 +102,8 @@
 %----------------------------------------------------------------------
 \begin{document}
 
+% Strona tytułowa bez kotwicy, żeby nie dublowała kotwicy strony 1 ze spisu treści
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \centering
     \vspace{1.5cm}
@@ -121,6 +123,7 @@
     Warszawa, \today
     
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 %----------------------------------------------------------------------
 % spis treści na osobnej stronie

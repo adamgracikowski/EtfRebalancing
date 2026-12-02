@@ -34,7 +34,7 @@ Przykład korzyści (różnica 0,3 p.p. rocznie, 100000 PLN, 15 lat): różnica 
 
 ## Wykonanie
 
-- Rozdziały 1-7 w `docs/project-overview/sections/` (`01-decision` do `07-prototype`). PDF: 9 stron (strona tytułowa, spis treści, 7 stron treści i bibliografii), 7 tabel, 1 rysunek, 2 wzory, 7 pozycji bibliografii.
+- Rozdziały 1-7 w `docs/project-overview/sections/` (`01-decision` do `07-prototype`). PDF: 10 stron (strona tytułowa, spis treści, 7 stron treści, bibliografia), 7 tabel, 1 rysunek, 2 wzory, 7 pozycji bibliografii.
 - Ramka "W skrócie" stała się akapitem po zdaniu otwierającym rozdział 1. Zdanie otwierające rozdział 1 wskazuje pozostałe rozdziały, zdania otwierające rozdziały 2, 4, 5 i 7 wskazują swoje podrozdziały, więc każda etykieta ma odwołanie.
 - Odstępstwa od karty roboczej (bez zmian merytorycznych):
   - zakres danych "około 21 lat" zmieniony na "około 22 lat" (od przełomu 2004 i 2005 r. do grudnia 2026 r.),
@@ -45,4 +45,10 @@ Przykład korzyści (różnica 0,3 p.p. rocznie, 100000 PLN, 15 lat): różnica 
   - rola "Decydent (faktycznie podejmuje decyzję)" skrócona do "Decydent", bo mówi to zdanie przed tabelą.
 - Kontrole: build bez `Overfull`, `undefined` i błędów cytowań, brak średników poza kodem TikZ i listą `\qtylist`, każda etykieta przywołana.
 - Wąska kolumna "Kod" w tabelach 2 i 3 dawała przepełnienie wiersza (0,6 i 2,1 pt), poszerzona.
+- Poprawki po review:
+  - kwota minimalna transakcji (rozdział 1): dopłata lub jej część poniżej 500 PLN czeka jako gotówka, bo bez tego A0 i A3 przy typowych dopłatach łamałyby ograniczenie,
+  - agregacja po ścieżkach ujednolicona: w rankingu mediana dla K1 i K2, średnia dla K3 i K4, percentyle 10, 50 i 90 informacyjnie, ostrzeżenie przy medianie MDD powyżej limitu,
+  - A2 w tabeli wariantów: po przekroczeniu progu powrót do wag docelowych,
+  - przykład A3: w roku bez dopłat brak transakcji,
+  - skład: tabela kryteriów za wzorami (bez pustej przestrzeni na stronie 4), szersza kolumna w tabeli podziału pracy, strona tytułowa bez kotwicy hyperref (zdublowana kotwica `page.1`).
 - BPMN: nie dołączony do karty, przechodzi do raportu (krok 11), o ile prowadzący nie wymaga go w Z1.

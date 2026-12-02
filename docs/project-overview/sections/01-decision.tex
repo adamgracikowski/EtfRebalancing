@@ -97,7 +97,8 @@ każda symulowana transakcja.
         \qty{100}{\percent},
   \item zakupy finansowane tylko z dopłat lub ze sprzedaży innych ETF,
   \item brak transakcji poniżej kwoty minimalnej (domyślnie \num{500}~PLN), bo przy minimalnej
-        prowizji są nieopłacalne,
+        prowizji są nieopłacalne: dopłata lub jej część poniżej tej kwoty czeka jako gotówka, aż
+        uzbiera się kwota minimalna,
   \item opcjonalny limit ryzyka inwestora, np.\ maksymalny spadek wartości portfela od
         szczytu nie większy niż \qty{25}{\percent}: strategie, które go przekraczają, dostaną
         ostrzeżenie.

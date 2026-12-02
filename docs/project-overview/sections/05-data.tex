@@ -49,9 +49,10 @@ podobnie jak użycie obligacji amerykańskich zamiast polskich.
 Każde źródło niepewności ma w systemie osobny mechanizm (Tabela~\ref{tab:uncertainty}). Ścieżki
 Monte Carlo powstaną metodą bootstrapu blokowego (ang.\ \textit{block bootstrap})~\cite{kunsch1989}:
 losuje się ze zwracaniem całe 12-miesięczne fragmenty historii i skleja je w nową ścieżkę, co
-zachowuje zależności między sąsiednimi miesiącami i między klasami aktywów. Wynik każdego kryterium
-z Tabeli~\ref{tab:criteria} zostanie podany jako 10., 50.\ i 90.~percentyl po ścieżkach, czyli
-wartości, poniżej których leży odpowiednio \qtylist{10;50;90}{\percent} ścieżek.
+zachowuje zależności między sąsiednimi miesiącami i między klasami aktywów. Oprócz wartości
+używanych w rankingu (Tabela~\ref{tab:criteria}) system pokaże 10., 50.\ i 90.~percentyl każdego
+kryterium po ścieżkach, czyli wartości, poniżej których leży odpowiednio
+\qtylist{10;50;90}{\percent} ścieżek.
 
 \begin{table}[H]
 \centering
@@ -63,7 +64,7 @@ wartości, poniżej których leży odpowiednio \qtylist{10;50;90}{\percent} ści
 \textbf{Źródło niepewności} & \textbf{Jak system ją uwzględnia} \\
 \midrule
 Przyszłe stopy zwrotu & Monte Carlo: bootstrap blokowy historycznych miesięcy (bloki
-12-miesięczne), 500 ścieżek, wynik jako 10., 50.\ i 90.~percentyl \\
+12-miesięczne), 500 ścieżek, rozrzut wyniku jako 10., 50.\ i 90.~percentyl \\
 Czy historia się powtórzy & Osobne scenariusze historyczne (2008, 2020, 2022) i wpis w
 ograniczeniach \\
 Parametry kosztowe (prowizje, zmiana prawa) & Analiza wrażliwości: prowizja \qty{0}{\percent} i
@@ -109,8 +110,8 @@ Po roku & \num{72000}~PLN (\qty{64.6}{\percent}) & \num{30000}~PLN (\qty{26.9}{\
         \num{850}~PLN daje \num{161.50}~PLN podatku, a prowizje wynoszą około \num{30}~PLN.
   \item \textbf{A2} ($\delta = 5$~p.p.): Dryf \num{4.6}~p.p.\ jest poniżej progu, więc nie ma
         transakcji.
-  \item \textbf{A3:} Kolejne dopłaty trafiają do obligacji, aż ich waga wróci do
-        \qty{30}{\percent}. Nie powstaje podatek.
+  \item \textbf{A3:} W tym roku nie ma transakcji, bo nie było dopłat. Kolejne dopłaty trafią do
+        obligacji, aż ich waga wróci do \qty{30}{\percent}. Nie powstaje podatek.
 \end{itemize}
 
 W roku krachu (spadek akcji o \qty{30}{\percent}) te same reguły prowadzą do innych wniosków: A1

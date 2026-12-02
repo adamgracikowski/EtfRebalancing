@@ -9,8 +9,23 @@ Rozdział definiuje cztery kryteria oceny wariantów z rozdziału~\ref{sec:alter
 \label{sec:criteria-measures}
 
 Kryterium K1 jest maksymalizowane, a K2--K4 minimalizowane (Tabela~\ref{tab:criteria}). Wynik
-każdego kryterium zostanie policzony na 500 ścieżkach Monte Carlo, a do rankingu trafi mediana lub
-średnia po ścieżkach.
+każdego kryterium zostanie policzony na 500 ścieżkach Monte Carlo. Do rankingu trafi mediana po
+ścieżkach dla K1 i K2 oraz średnia dla K3 i K4, a 10.\ i 90.~percentyl system pokaże informacyjnie.
+
+Maksymalne obsunięcie (ang.\ \textit{maximum drawdown}, MDD) to największy względny spadek
+wartości portfela od wcześniejszego szczytu:
+\begin{equation}
+  \text{MDD} = \max_{t} \left( 1 - \frac{V_t}{\max_{s \le t} V_s} \right),
+  \label{eq:mdd}
+\end{equation}
+gdzie $V_t$ to wartość portfela w miesiącu $t$. Tego wskaźnika dotyczy limit ryzyka inwestora z
+podrozdziału~\ref{sec:scope}. Dryf wag w miesiącu $t$ to największe odchylenie bieżącej wagi
+którejkolwiek klasy od jej wagi docelowej:
+\begin{equation}
+  \text{Dryf}_t = \max_j \left| w_{j,t} - w^*_j \right|,
+  \label{eq:drift}
+\end{equation}
+gdzie $w_{j,t}$ to bieżąca waga klasy $j$, a $w^*_j$ jej waga docelowa.
 
 \begin{table}[H]
 \centering
@@ -28,25 +43,10 @@ K2 & Ryzyko obsunięcia & min & Maksymalne obsunięcie, wzór~\eqref{eq:mdd} & M
 wynik w kryzysie 2008 na danych historycznych informacyjnie & \% \\
 K3 & Zgodność z profilem ryzyka & min & Średni dryf wag, wzór~\eqref{eq:drift} & Średnia z
 miesięcy i ścieżek & p.p. \\
-K4 & Nakład pracy & min & Liczba transakcji w roku & Licznik transakcji w symulacji & szt./rok \\
+K4 & Nakład pracy & min & Liczba transakcji w roku & Średnia z 500 ścieżek & szt./rok \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-Maksymalne obsunięcie (ang.\ \textit{maximum drawdown}, MDD) to największy względny spadek
-wartości portfela od wcześniejszego szczytu:
-\begin{equation}
-  \text{MDD} = \max_{t} \left( 1 - \frac{V_t}{\max_{s \le t} V_s} \right),
-  \label{eq:mdd}
-\end{equation}
-gdzie $V_t$ to wartość portfela w miesiącu $t$. Tego wskaźnika dotyczy limit ryzyka inwestora z
-podrozdziału~\ref{sec:scope}. Dryf wag w miesiącu $t$ to największe odchylenie bieżącej wagi
-którejkolwiek klasy od jej wagi docelowej:
-\begin{equation}
-  \text{Dryf}_t = \max_j \left| w_{j,t} - w^*_j \right|,
-  \label{eq:drift}
-\end{equation}
-gdzie $w_{j,t}$ to bieżąca waga klasy $j$, a $w^*_j$ jej waga docelowa.
 
 Sumę podatków i prowizji, średnioroczną stopę wzrostu netto (ang.\ \textit{compound annual growth
 rate}, CAGR) oraz wskaźnik Sharpe'a, czyli nadwyżkę stopy zwrotu nad stopą wolną od ryzyka
@@ -65,8 +65,8 @@ Preferencje inwestora wejdą do modelu jako wagi kryteriów wyznaczone metodą A
         losowych. Przy CR $\ge \num{0.10}$ system poprosi o poprawienie porównań.
   \item Wyniki wariantów zostaną znormalizowane do przedziału 0--1 (dla kryteriów
         minimalizowanych odwrotnie) i zsumowane z wagami AHP.
-  \item Wynikiem będzie ranking A0--A3 oraz ostrzeżenie przy strategiach, które przekraczają
-        limit MDD inwestora.
+  \item Wynikiem będzie ranking A0--A3 oraz ostrzeżenie przy strategiach, których mediana MDD
+        przekracza limit inwestora.
 \end{enumerate}
 Na szybki start będą dostępne 3 gotowe profile: ostrożny (najważniejsze K2 i K3), zrównoważony
 oraz nastawiony na zysk (najważniejsze K1).
