@@ -19,10 +19,10 @@ The application opens in Polish. Switch the language in the sidebar or open it w
 
 ## Market data
 
-`data/` holds month-end market data from December 2004:
+`data/` holds month-end market data:
 
-- `prices.csv`: prices adjusted for dividends (USD) of the funds IOO (stocks), AGG (bonds) and GLD (gold) from Yahoo Finance, and the NBP average USD/PLN rate (`usdpln`),
-- `returns.csv`: simple monthly returns in PLN (`date,stocks,bonds,gold`), the input of the simulation.
+- `prices.csv` (from November 2004): prices adjusted for dividends (USD) of the funds IOO (stocks), AGG (bonds) and GLD (gold) from Yahoo Finance, and the NBP average USD/PLN rate (`usdpln`),
+- `returns.csv` (from December 2004, the first month of prices has no return): simple monthly returns in PLN (`date,stocks,bonds,gold`), the input of the simulation.
 
 Download them again up to the last complete month with:
 

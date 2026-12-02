@@ -28,7 +28,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--end",
         type=date.fromisoformat,
-        help="last day to include, YYYY-MM-DD (default: end of the last complete month)",
+        help="last day to include, YYYY-MM-DD (default and maximum: last complete month end)",
     )
     parser.add_argument(
         "--out-dir",
