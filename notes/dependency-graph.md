@@ -7,7 +7,7 @@ Zależności między krokami z `notes/implementation-roadmap.md`. Krawędź od k
 ```mermaid
 flowchart TD
     subgraph E0["Etap 0 - przygotowanie"]
-        S00["00. Szkielet repozytorium<br/>AG"]
+        S00["<s>00. Szkielet repozytorium<br/>AG</s>"]
     end
     subgraph E1["Etap 1 - karta problemu"]
         S01{{"01. Karta Z1<br/>MF"}}
@@ -50,6 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
+    class S00 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -66,7 +67,7 @@ flowchart TD
 
 | Krok | Osoba | Zależy od | Odblokowuje | Równolegle z |
 |---|---|---|---|---|
-| 00. Szkielet repozytorium | AG | brak | 01, 02 | brak |
+| ~~00. Szkielet repozytorium~~ | AG | brak | 01, 02 | brak |
 | 01. Karta problemu Z1 | MF | 00 | 03 | 02, 06, 07 |
 | 02. Repozytorium i interfejsy | AG | 00 | 03, 04, 05, 06, 07 | 01 |
 | 03. Pobranie danych | AG | 01, 02 | 04, 05 | 06, 07 |

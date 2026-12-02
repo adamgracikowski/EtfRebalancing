@@ -18,7 +18,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 
 | Krok | Nazwa | Osoba | Branch | Status | PR | Merge | Plan |
 |---|---|---|---|---|---|---|---|
-| 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `in progress` | | | `00-project-skeleton.md` |
+| 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `in review` | #1 | | `00-project-skeleton.md` |
 | 01 | Karta problemu Z1 | MF | `docs/problem-card` | `planned` | | | |
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `planned` | | | |
 | 03 | Pobranie danych | AG | `feature/market-data` | `planned` | | | |
