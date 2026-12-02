@@ -24,7 +24,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 03 | Pobranie danych | AG | `feature/market-data` | `in progress` | | | `03-market-data.md` |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `planned` | | | |
-| 06 | AHP i ranking | MF | `feature/ahp-ranking` | `planned` | | | |
+| 06 | AHP i ranking | MF | `feature/ahp-ranking` | `in review` | #4 | | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `planned` | | | |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |
@@ -156,9 +156,9 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - `src/swd/ahp.py` (`Ahp`): macierz porównań 4 $\times$ 4 w skali Saaty'ego, wagi z wektora własnego, współczynnik CR,
   - 3 gotowe profile (ostrożny, zrównoważony, nastawiony na zysk) z CR < 0,10,
   - `Ranker`: normalizacja K1-K4 do 0-1 (kryteria minimalizowane odwrotnie), suma ważona, ranking, flaga przekroczenia limitu MDD,
-  - test: przykład AHP z wykładu lub literatury daje te same wagi i CR.
+  - testy referencyjne AHP: macierz spójna odtwarza zadane wagi z CR = 0, macierz cykliczna z analitycznie wyliczoną $\lambda_{max}$ daje oczekiwane CI i CR, tablica RI zgodna z tablicą Saaty'ego.
 - **Rezultaty:** `Ahp` i `Ranker` zgodne z kontraktami, testy.
-- **Gotowe, gdy:** test na przykładzie referencyjnym przechodzi.
+- **Gotowe, gdy:** testy referencyjne AHP przechodzą.
 
 #### Krok 07. Aplikacja Streamlit
 
