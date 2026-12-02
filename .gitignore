@@ -1,3 +1,10 @@
 # Local-only AI agent instructions and skills
 CLAUDE.md
 .claude/*
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
