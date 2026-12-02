@@ -19,8 +19,8 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | Krok | Nazwa | Osoba | Branch | Status | PR | Merge | Plan |
 |---|---|---|---|---|---|---|---|
 | 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `merged` | #1 | `a704d2f` | `00-project-skeleton.md` |
-| 01 | Karta problemu Z1 | MF | `docs/problem-card` | `in review` | #2 | | `01-problem-card.md` |
-| 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `planned` | | | |
+| 01 | Karta problemu Z1 | MF | `docs/problem-card` | `merged` | #2 | `5ebfc0a` | `01-problem-card.md` |
+| 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `in review` | #3 | | `02-repo-interfaces.md` |
 | 03 | Pobranie danych | AG | `feature/market-data` | `planned` | | | |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `planned` | | | |
@@ -89,29 +89,32 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `feature/repo-interfaces`. **Osoba:** AG. **Zależy od:** 00. **Czas:** 1-2 h.
 - **Cel:** wspólny fundament kodu, dzięki któremu kroki 05-07 ruszają przed końcem kroku 04.
 - **Zakres:**
-  - godzinne spotkanie zespołu: zatwierdzić strukturę projektu i sygnatury funkcji,
-  - pakiet `swd`, katalog `tests/`, plik `app.py`, zależności (pandas, numpy, streamlit, yfinance), `README.md` z instrukcją uruchomienia,
-  - zaślepki wszystkich funkcji, które zwracają dane w ustalonym formacie:
+  - godzinne spotkanie zespołu: zatwierdzić strukturę projektu i kontrakty klas,
+  - projekt `uv` (`pyproject.toml`, `uv.lock`), pakiet `src/swd/`, katalog `tests/`, plik `app.py`, zależności (pandas, numpy, streamlit, yfinance), ruff, pytest, CI, `README.md` z instrukcją uruchomienia,
+  - kontrakty obiektowe z zaślepkami, które zwracają dane w ustalonym formacie (szczegóły w planie kroku):
 
     ```python
-    simulate(returns, rule, params) -> DataFrame   # wiersz na miesiąc: wartosc, wartosc_netto, 3 wagi, transakcje, podatek, prowizje
-    monte_carlo(returns, n=500, blok=12, miesiace=180, seed=42) -> list[DataFrame]
-    metrics(history, params) -> dict               # K1-K4 + CAGR, Sharpe, suma kosztów
-    ahp_weights(macierz_4x4) -> (wagi, cr)
-    rank(wyniki, wagi) -> DataFrame                # wyniki: wiersz na wariant, kolumny K1-K4
+    Params, Rule (A0-A3)                               # parametry inwestora, kody wariantów
+    RebalancingRule: BuyAndHold, Calendar, Threshold, CashFlow
+    Simulator.run(returns, rule) -> History            # wiersz na miesiąc: value, net_value, 3 wagi, trades, tax, commission
+    MonteCarlo(n=500, block=12, months=180, seed=42).paths(returns) -> list[DataFrame]
+    Evaluator(params).evaluate(history) -> Metrics     # K1-K4 + CAGR, Sharpe, podatki, prowizje
+    VariantResult.summary(), .value_bands()            # percentyle 10, 50, 90 po ścieżkach
+    Ahp(matrix) -> weights, cr
+    Ranker(weights, mdd_limit).rank(results) -> DataFrame   # results: wiersz na wariant, kolumny K1-K4
     ```
 
+  - tłumaczenia PL/EN aplikacji (`src/swd/locales/`).
 - **Rezultaty:** szkielet kodu z zaślepkami i testem dymnym.
 - **Gotowe, gdy:** każda osoba uruchamia testy i `app.py` na zaślepkach.
-- **Do decyzji w planie:** układ pakietu względem istniejącego katalogu `src/`, `requirements.txt` czy `pyproject.toml` z `uv`, linter i CI.
 
 #### Krok 03. Pobranie danych
 
 - **Branch:** `feature/market-data`. **Osoba:** AG. **Zależy od:** 01, 02. **Czas:** 1-2 h.
 - **Cel:** jeden plik z miesięcznymi stopami zwrotu 3 klas aktywów w PLN.
 - **Zakres:**
-  - skrypt `swd/data.py` dla tickerów wybranych w kroku 01: miesięczne ceny skorygowane o dywidendy, przeliczenie na PLN, miesięczne stopy zwrotu, wspólny zakres dat.
-- **Rezultaty:** `data/returns.csv` (kolumny `date, akcje, obligacje, zloto`).
+  - skrypt `src/swd/data.py` dla tickerów wybranych w kroku 01: miesięczne ceny skorygowane o dywidendy, przeliczenie na PLN, miesięczne stopy zwrotu, wspólny zakres dat.
+- **Rezultaty:** `data/returns.csv` (kolumny `date, stocks, bonds, gold`).
 - **Gotowe, gdy:** plik powstaje jednym poleceniem, zakres dat obejmuje kryzys 2008.
 
 #### Krok 04. Silnik symulacji A0-A3
@@ -119,29 +122,29 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `feature/simulation-engine`. **Osoba:** MK. **Zależy od:** 02, 03. **Czas:** 5-7 h.
 - **Cel:** przebieg portfela miesiąc po miesiącu dla każdej reguły, z podatkiem i prowizjami.
 - **Zakres:**
-  - `swd/simulate.py`: stan portfela (liczba jednostek i koszt nabycia każdej klasy), comiesięczne dopłaty,
-  - reguły: A0 bez sprzedaży, A1 rebalansing w styczniu, A2 przy odchyleniu większym niż $\delta$, A3 dopłata do najbardziej niedoważonej klasy,
-  - koszty: prowizja procentowa z minimum, pomijanie transakcji poniżej kwoty minimalnej, podatek 19% od zysku liczony od średniej ceny zakupu (0% dla IKE), kolumna `wartosc_netto` po podatku przy likwidacji,
+  - `src/swd/simulate.py`: klasa implementująca `Simulator`, stan portfela (liczba jednostek i koszt nabycia każdej klasy), comiesięczne dopłaty,
+  - reguły w `src/swd/rules.py` (zaślepki z kroku 02): A0 bez sprzedaży, A1 rebalansing w styczniu, A2 przy odchyleniu większym niż $\delta$, A3 dopłata do najbardziej niedoważonej klasy,
+  - koszty: prowizja procentowa z minimum, pomijanie transakcji poniżej kwoty minimalnej (kwota czeka jako gotówka, kolumna `cash`), podatek 19% od zysku liczony od średniej ceny zakupu (0% dla IKE), kolumna `net_value` po podatku przy likwidacji,
   - testy:
     - przykład z karty (161,50 PLN podatku, około 30 PLN prowizji),
     - A0 bez kosztów: wartość = suma (kwota początkowa $\times$ wzrost ceny),
-    - przy podatku 0% kolumny `wartosc` i `wartosc_netto` są równe,
+    - przy podatku 0% kolumny `value` i `net_value` są równe,
     - wagi sumują się do 100%.
-- **Rezultaty:** `simulate` zgodne z interfejsem z kroku 02, testy.
-- **Gotowe, gdy:** testy przechodzą, zaślepka `simulate` zastąpiona.
+- **Rezultaty:** symulator i reguły zgodne z kontraktami z kroku 02, testy.
+- **Gotowe, gdy:** testy przechodzą, zaślepki reguł zastąpione.
 
 #### Krok 05. Monte Carlo i wskaźniki K1-K4
 
 - **Branch:** `feature/monte-carlo-metrics`. **Osoba:** MF. **Zależy od:** 02, 03. **Czas:** 2-3 h.
 - **Cel:** rozkład wyników każdego wariantu zamiast jednej ścieżki historycznej.
 - **Zakres:**
-  - `swd/montecarlo.py`: bootstrap blokowy (12-miesięczne bloki z historii), 500 ścieżek, stały seed, te same ścieżki dla wszystkich 4 reguł,
-  - `swd/metrics.py`:
+  - `src/swd/montecarlo.py` (`MonteCarlo`): bootstrap blokowy (12-miesięczne bloki z historii), 500 ścieżek, stały seed, te same ścieżki dla wszystkich 4 reguł,
+  - `src/swd/metrics.py` (`Evaluator`):
     - K1 wartość netto, K2 maksymalne obsunięcie, K3 średni dryf wag, K4 transakcje na rok,
     - informacyjnie CAGR, wskaźnik Sharpe'a, suma podatków i prowizji,
-  - agregacja po ścieżkach: mediana oraz 10. i 90. percentyl dla każdego wariantu,
-  - do czasu kroku 04 testy na zaślepce `simulate`.
-- **Rezultaty:** `monte_carlo` i `metrics` zgodne z interfejsem, testy.
+  - agregacja po ścieżkach (`VariantResult`): mediana oraz 10. i 90. percentyl dla każdego wariantu,
+  - do czasu kroku 04 testy na `StubSimulator`.
+- **Rezultaty:** `MonteCarlo`, `Evaluator` i `VariantResult` zgodne z kontraktami, testy.
 - **Gotowe, gdy:** testy przechodzą, wynik powtarzalny przy tym samym ziarnie.
 
 #### Krok 06. AHP i ranking
@@ -149,11 +152,11 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `feature/ahp-ranking`. **Osoba:** MF. **Zależy od:** 02. **Czas:** 1-2 h.
 - **Cel:** wagi kryteriów z preferencji inwestora i ranking A0-A3.
 - **Zakres:**
-  - `swd/ahp.py`: macierz porównań 4 $\times$ 4 w skali Saaty'ego, wagi z wektora własnego, współczynnik CR,
+  - `src/swd/ahp.py` (`Ahp`): macierz porównań 4 $\times$ 4 w skali Saaty'ego, wagi z wektora własnego, współczynnik CR,
   - 3 gotowe profile (ostrożny, zrównoważony, nastawiony na zysk) z CR < 0,10,
-  - `rank`: normalizacja K1-K4 do 0-1 (kryteria minimalizowane odwrotnie), suma ważona, ranking, flaga przekroczenia limitu MDD,
+  - `Ranker`: normalizacja K1-K4 do 0-1 (kryteria minimalizowane odwrotnie), suma ważona, ranking, flaga przekroczenia limitu MDD,
   - test: przykład AHP z wykładu lub literatury daje te same wagi i CR.
-- **Rezultaty:** `ahp_weights` i `rank` zgodne z interfejsem, testy.
+- **Rezultaty:** `Ahp` i `Ranker` zgodne z kontraktami, testy.
 - **Gotowe, gdy:** test na przykładzie referencyjnym przechodzi.
 
 #### Krok 07. Aplikacja Streamlit
@@ -165,6 +168,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - preferencje: wybór gotowego profilu albo 6 porównań parami z bieżącym CR,
   - wyniki: wykres wartości A0-A3 (mediana i pasmo 10-90 percentyla), tabela K1-K4, ranking,
   - `st.cache_data` na wynikach symulacji, żeby zmiana wag nie uruchamiała Monte Carlo od nowa,
+  - wszystkie teksty przez `t()` z kluczami w `src/swd/locales/pl.toml` i `en.toml`,
   - do czasu kroku 08 aplikacja działa na zaślepkach.
 - **Rezultaty:** `app.py`.
 - **Gotowe, gdy:** cały przepływ da się przejść w aplikacji na zaślepkach.
@@ -174,7 +178,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `feature/integration`. **Osoba:** MF. **Zależy od:** 04, 05, 07. **Czas:** 1-2 h.
 - **Cel:** działający prototyp na prawdziwych modułach.
 - **Zakres:**
-  - podmienić zaślepki na prawdziwe moduły i przejść cały przepływ: parametry, symulacja, wskaźniki, AHP, ranking,
+  - podmienić `StubSimulator` na prawdziwy symulator i przejść cały przepływ: parametry, symulacja, wskaźniki, AHP, ranking,
   - sprawdzić czas obliczeń (500 ścieżek $\times$ 4 reguły) i przyspieszyć, jeśli aplikacja reaguje wolno,
   - każdy uruchamia prototyp na swoim komputerze.
 - **Rezultaty:** prototyp bez zaślepek.
