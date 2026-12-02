@@ -1,0 +1,118 @@
+\section{Dane i niepewność}
+\label{sec:data}
+
+Rozdział opisuje źródła danych (podrozdział~\ref{sec:sources}), sposób uwzględnienia niepewności
+(podrozdział~\ref{sec:uncertainty}) i przykład liczbowy działania reguł
+(podrozdział~\ref{sec:example}). Dane rynkowe są publiczne i zostaną pobrane raz do pliku CSV, a
+reszta to parametry wpisywane przez inwestora. Główną niepewnością są przyszłe stopy zwrotu, dlatego
+warianty zostaną ocenione na rozkładzie wielu ścieżek, a nie na jednej historii.
+
+\subsection{Źródła}
+\label{sec:sources}
+
+Każdej z trzech klas aktywów odpowiada jeden fundusz ETF notowany w USA, a pozostałe dane pochodzą
+z przepisów, tabeli opłat brokera i od samego inwestora (Tabela~\ref{tab:sources}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Źródła danych i ich rola w systemie.}
+\label{tab:sources}
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}LL@{}}
+\toprule
+\textbf{Dane} & \textbf{Źródło} & \textbf{Rola w systemie} \\
+\midrule
+Akcje globalne & iShares Global 100 ETF (IOO), notowany od grudnia 2000~r.~\cite{ishares-ioo} &
+Stopy zwrotu do symulacji na danych historycznych i Monte Carlo \\
+Obligacje & iShares Core U.S.\ Aggregate Bond ETF (AGG), notowany od września
+2003~r.~\cite{ishares-agg} & jw. \\
+Złoto & SPDR Gold Shares (GLD), notowany od listopada 2004~r.~\cite{spdr-gld} & jw. \\
+Kurs USD/PLN & Narodowy Bank Polski (NBP) lub serwis stooq.pl & Przeliczenie wyników na PLN \\
+Podatek \qty{19}{\percent}, prowizja maklerska (procent i minimum) & Ustawa o podatku dochodowym od
+osób fizycznych, tabela opłat wybranego brokera & Koszty transakcji \\
+Stopa wolna od ryzyka & NBP & Wskaźnik Sharpe'a (informacyjnie) \\
+Kapitał, dopłata, wagi, horyzont, porównania AHP & Inwestor & Dane i preferencje decydenta \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Notowania to miesięczne ceny skorygowane o dywidendy z serwisu Yahoo Finance (biblioteka
+\texttt{yfinance}), zapisane raz do pliku CSV. Wspólny zakres zaczyna się na przełomie 2004 i
+2005~r.\ (ogranicza go GLD), więc obejmuje około 22 lat, w tym kryzys 2008, pandemię 2020 i spadki
+2022. Fundusz na indeks MSCI World (URTH) jest notowany dopiero od 2012~r.~\cite{ishares-urth},
+dlatego akcje globalne przybliża fundusz IOO (100 największych spółek świata). To uproszczenie,
+podobnie jak użycie obligacji amerykańskich zamiast polskich.
+
+\subsection{Niepewność}
+\label{sec:uncertainty}
+
+Każde źródło niepewności ma w systemie osobny mechanizm (Tabela~\ref{tab:uncertainty}). Ścieżki
+Monte Carlo powstaną metodą bootstrapu blokowego (ang.\ \textit{block bootstrap})~\cite{kunsch1989}:
+losuje się ze zwracaniem całe 12-miesięczne fragmenty historii i skleja je w nową ścieżkę, co
+zachowuje zależności między sąsiednimi miesiącami i między klasami aktywów. Wynik każdego kryterium
+z Tabeli~\ref{tab:criteria} zostanie podany jako 10., 50.\ i 90.~percentyl po ścieżkach, czyli
+wartości, poniżej których leży odpowiednio \qtylist{10;50;90}{\percent} ścieżek.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Źródła niepewności i sposób ich uwzględnienia.}
+\label{tab:uncertainty}
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}L@{}}
+\toprule
+\textbf{Źródło niepewności} & \textbf{Jak system ją uwzględnia} \\
+\midrule
+Przyszłe stopy zwrotu & Monte Carlo: bootstrap blokowy historycznych miesięcy (bloki
+12-miesięczne), 500 ścieżek, wynik jako 10., 50.\ i 90.~percentyl \\
+Czy historia się powtórzy & Osobne scenariusze historyczne (2008, 2020, 2022) i wpis w
+ograniczeniach \\
+Parametry kosztowe (prowizje, zmiana prawa) & Analiza wrażliwości: prowizja \qty{0}{\percent} i
+\qty{0.29}{\percent}, podatek \qty{19}{\percent} i \qty{0}{\percent} \\
+Preferencje inwestora & Kontrola CR oraz sprawdzenie, czy ranking zmienia się przy zmianie wag o
+$\pm\qty{10}{\percent}$ \\
+Kurs walutowy & Uproszczenie: jedna seria USD/PLN \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Przykład}
+\label{sec:example}
+
+Przykład na liczbach ilustracyjnych pokazuje, jak reguły z Tabeli~\ref{tab:alternatives} reagują na
+ten sam rok rynkowy. Portfel \num{100000}~PLN o wagach 60/30/10 przechodzi rok hossy bez dopłat:
+akcje rosną o \qty{20}{\percent}, obligacje stoją w miejscu, a złoto traci \qty{5}{\percent}.
+Prowizja wynosi \qty{0.29}{\percent}, minimum \num{5}~PLN. Po roku waga akcji rośnie do
+\qty{64.6}{\percent} (Tabela~\ref{tab:example}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wartość i waga klas aktywów w przykładzie przed rokiem hossy i po nim.}
+\label{tab:example}
+\begin{tabularx}{\linewidth}{@{}lLLLL@{}}
+\toprule
+\textbf{Stan} & \textbf{Akcje} & \textbf{Obligacje} & \textbf{Złoto} & \textbf{Razem} \\
+\midrule
+Start & \num{60000}~PLN (\qty{60}{\percent}) & \num{30000}~PLN (\qty{30}{\percent}) &
+\num{10000}~PLN (\qty{10}{\percent}) & \num{100000}~PLN \\
+Po roku & \num{72000}~PLN (\qty{64.6}{\percent}) & \num{30000}~PLN (\qty{26.9}{\percent}) &
+\num{9500}~PLN (\qty{8.5}{\percent}) & \num{111500}~PLN \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{A0:} Nie ma transakcji. Dryf \num{4.6}~p.p.\ (wzór~\eqref{eq:drift}) zostaje i rośnie
+        w kolejnych latach hossy.
+  \item \textbf{A1:} Sprzedaż akcji za \num{5100}~PLN, zakup obligacji za \num{3450}~PLN i złota za
+        \num{1650}~PLN. Sprzedane akcje kosztowały \num{4250}~PLN, więc zrealizowany zysk
+        \num{850}~PLN daje \num{161.50}~PLN podatku, a prowizje wynoszą około \num{30}~PLN.
+  \item \textbf{A2} ($\delta = 5$~p.p.): Dryf \num{4.6}~p.p.\ jest poniżej progu, więc nie ma
+        transakcji.
+  \item \textbf{A3:} Kolejne dopłaty trafiają do obligacji, aż ich waga wróci do
+        \qty{30}{\percent}. Nie powstaje podatek.
+\end{itemize}
+
+W roku krachu (spadek akcji o \qty{30}{\percent}) te same reguły prowadzą do innych wniosków: A1
+dokupuje tanie akcje, a w A0 akcje zostają niedoważone. Dlatego o rankingu zdecyduje rozkład
+wyników, a nie jeden rok.
