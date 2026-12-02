@@ -1,6 +1,6 @@
 # Krok 01. Karta problemu Z1
 
-Status: w realizacji. Branch `docs/problem-card` z `origin/main` (merge PR #1: `a704d2f`).
+Status: w review (PR #2). Commity: `facc404 add problem card decision section`, `adc4090 add problem card justification section`, `183cefa add problem card alternatives and criteria sections`, `b28bd90 add problem card data section`, `78f9303 add problem card solution section`, `aa7e8e1 add problem card prototype section`. PDF karty commituje osobno MF. Branch `docs/problem-card` z `origin/main` (merge PR #1: `a704d2f`).
 
 ## Context
 
