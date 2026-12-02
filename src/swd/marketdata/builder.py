@@ -1,5 +1,6 @@
 """Assembly of the month-end market data set from a price source and a rate source."""
 
+from collections.abc import Callable
 from datetime import date, timedelta
 
 import pandas as pd
@@ -28,17 +29,23 @@ HISTORY_START = date(2000, 1, 1)
 class MarketDataBuilder:
     """Builds ``MarketData`` from daily fund prices and daily USD/PLN rates.
 
-    ``tickers`` maps every asset class in ``ASSETS`` to a ticker of ``prices``.
+    ``tickers`` maps every asset class in ``ASSETS`` to a ticker of ``prices``. ``today``
+    returns the current date, which decides the last complete month.
     """
 
     def __init__(
-        self, prices: PriceSource, rates: RateSource, tickers: dict[str, str] = TICKERS
+        self,
+        prices: PriceSource,
+        rates: RateSource,
+        tickers: dict[str, str] = TICKERS,
+        today: Callable[[], date] = date.today,
     ) -> None:
         if set(tickers) != set(ASSETS):
             raise ValueError(f"tickers must map exactly the asset classes {ASSETS}")
         self.prices = prices
         self.rates = rates
         self.tickers = dict(tickers)
+        self.today = today
 
     def build(self, start: date | None = None, end: date | None = None) -> MarketData:
         """Month-end prices of every month end from ``start`` to ``end``.
@@ -47,12 +54,13 @@ class MarketDataBuilder:
         published on or before the month end (NBP fixes around noon Polish time, US markets
         close in the evening, a simplification accepted in the model). ``start`` defaults to
         the first month in which every fund has a quote, ``end`` to the last complete month
-        before today. A partial last month (``end`` not a month end) is dropped. Raises
+        before today. A later ``end`` is clamped to that month, so the current month never
+        enters the data. A partial last month (``end`` not a month end) is dropped. Raises
         ``ValueError`` when no month has all prices, when a month inside the range lacks a
         price, or when a month end has no rate from the last ``MAX_RATE_AGE_DAYS`` days.
         """
-        if end is None:
-            end = last_complete_month_end(date.today())
+        last_complete = last_complete_month_end(self.today())
+        end = last_complete if end is None else min(end, last_complete)
         fetch_start = start.replace(day=1) if start is not None else HISTORY_START
         daily = self.prices.daily_close(list(self.tickers.values()), fetch_start, end)
         by_ticker = {ticker: asset for asset, ticker in self.tickers.items()}

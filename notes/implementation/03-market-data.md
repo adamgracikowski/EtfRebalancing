@@ -134,3 +134,9 @@ Każdy podkrok kończy się `ruff check`, `ruff format --check` i `pytest` (prze
 - brak miesięcy ze stopą powyżej 30% co do modułu, stopy przeliczone z `prices.csv` zgadzają się z `returns.csv`,
 - kurs NBP a Yahoo `PLN=X` na końcach miesięcy: mediana różnicy względnej 0,0026, maksimum 0,0184 (2005-08),
 - obserwacja: w PLN obligacje AGG mają zmienność roczną (0,1310) wyższą niż akcje IOO (0,1237). W USD zmienność wynosi: akcje 0,1533, obligacje 0,0449, złoto 0,1739, a kurs USD/PLN ma 0,1341. Korelacja miesięcznych zmian kursu z miesięcznymi stopami w USD: akcje -0,6353, obligacje -0,2351, złoto -0,3329. Zmienność obligacji w PLN pochodzi więc głównie z kursu, a ujemna korelacja kursu z akcjami (złoty słabnie, gdy akcje spadają) obniża zmienność akcji w PLN. To skutek uproszczenia z karty Z1 (obligacje amerykańskie zamiast polskich, bez zabezpieczenia walutowego), do omówienia w ograniczeniach raportu.
+- Poprawki po review (PR #5):
+  - L1: `MarketDataBuilder.build` przycina jawne `end` do ostatniego pełnego miesiąca, więc `--end` w bieżącym miesiącu nie zapisuje niepełnego miesiąca jako pełnego. Bieżąca data przychodzi z parametru konstruktora `today` (domyślnie `date.today`), test na fałszywych źródłach,
+  - L2: konflikt w roadmapie z PR #4 rozwiązany przez merge `origin/main` do brancha, zachowane wiersze kroków 03 i 06,
+  - L3: commit `mark market data in review` (roadmapa, plan, graf zależności),
+  - L4: README podaje osobno początek `prices.csv` (listopad 2004) i `returns.csv` (grudzień 2004),
+  - Q1: efekt walutowy (obserwacja w liczbach roboczych) do omówienia z zespołem przed krokami 04 i 10, bez zmian w kodzie i danych.

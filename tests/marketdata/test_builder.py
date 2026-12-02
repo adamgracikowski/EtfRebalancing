@@ -37,6 +37,15 @@ def test_build_respects_start_and_drops_partial_last_month(daily_prices, daily_r
     assert prices.calls[0][1] == date(2020, 5, 1)
 
 
+def test_build_clamps_end_to_last_complete_month(daily_prices, daily_rates):
+    up_to_today = daily_prices.loc[:"2020-12-24"]
+    builder = MarketDataBuilder(
+        FakePrices(up_to_today), FakeRates(daily_rates), today=lambda: date(2020, 12, 24)
+    )
+    data = builder.build(end=date(2020, 12, 31))
+    assert data.prices.index[-1] == pd.Timestamp("2020-11-30")
+
+
 def test_build_rejects_month_without_price(daily_prices, daily_rates):
     gap = (daily_prices.index >= "2020-06-01") & (daily_prices.index <= "2020-06-30")
     daily_prices.loc[gap, "AGG"] = float("nan")
