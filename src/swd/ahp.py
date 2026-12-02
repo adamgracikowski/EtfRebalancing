@@ -15,6 +15,9 @@ RANDOM_INDEX: dict[int, float] = {1: 0.0, 2: 0.0, 3: 0.58, 4: 0.90, 5: 1.12, 6: 
 """Saaty's random consistency index: mean consistency index of random reciprocal matrices of
 size n, the denominator of the consistency ratio."""
 
+CONSTANT_RTOL = 1e-9
+"""Relative difference below which ``Ranker`` treats the values of a criterion as equal."""
+
 SAATY_MIN = 1 / 9
 SAATY_MAX = 9.0
 
@@ -54,18 +57,25 @@ def comparison_matrix(comparisons: Sequence[float]) -> np.ndarray:
     return matrix
 
 
+def _read_only(array: np.ndarray) -> np.ndarray:
+    array.setflags(write=False)
+    return array
+
+
 PROFILES: dict[str, np.ndarray] = {
-    name: comparison_matrix(values) for name, values in PROFILE_COMPARISONS.items()
+    name: _read_only(comparison_matrix(values)) for name, values in PROFILE_COMPARISONS.items()
 }
-"""Ready-made investor profiles: pairwise comparison matrices of K1-K4 on the Saaty scale."""
+"""Ready-made investor profiles: read-only pairwise comparison matrices of K1-K4 on the Saaty
+scale."""
 
 
 class Ahp:
     """Criteria weights from a pairwise comparison matrix (eigenvector method).
 
     Attributes:
-        matrix: 4 x 4 reciprocal matrix on the Saaty scale (1/9-9), rows and columns in the
-            order K1-K4, ``matrix[i, j]`` says how much more important criterion i is than j.
+        matrix: read-only copy of the 4 x 4 reciprocal matrix on the Saaty scale (1/9-9), rows
+            and columns in the order K1-K4, ``matrix[i, j]`` says how much more important
+            criterion i is than j.
         weights: criteria weights in the order K1-K4, summing to 1: the principal eigenvector
             of ``matrix`` normalized to sum 1.
         lambda_max: principal eigenvalue of ``matrix`` (equal to 4 for a consistent matrix).
@@ -74,7 +84,9 @@ class Ahp:
     """
 
     def __init__(self, matrix: np.ndarray) -> None:
-        matrix = np.asarray(matrix, dtype=float)
+        # A copy, so that editing the matrix later cannot change the computed weights or the
+        # caller's array (e.g. one of PROFILES).
+        matrix = _read_only(np.array(matrix, dtype=float))
         n = len(CRITERIA)
         if matrix.shape != (n, n):
             raise ValueError(f"matrix must be {n} x {n}")
@@ -119,8 +131,9 @@ class Ranker:
 
     Every criterion is min-max normalized across the alternatives to 0-1, where 1 is the best
     value: ``(x - min) / (max - min)`` for maximized criteria and ``(max - x) / (max - min)``
-    for minimized ones. A criterion on which all alternatives are equal does not discriminate
-    and gives every alternative 1. The score is the weighted sum of the normalized values.
+    for minimized ones. A criterion on which all alternatives are equal (up to a relative
+    difference of ``CONSTANT_RTOL``, i.e. float rounding) does not discriminate and gives
+    every alternative 1. The score is the weighted sum of the normalized values.
 
     Attributes:
         weights: criteria weights in the order K1-K4, summing to 1 (e.g. ``Ahp.weights``).
@@ -150,7 +163,7 @@ class Ranker:
         spread = high - low
         normalized = pd.DataFrame(index=criteria.index, columns=criteria.columns, dtype=float)
         for code, direction in CRITERIA.items():
-            if spread[code] == 0:
+            if np.isclose(high[code], low[code], rtol=CONSTANT_RTOL, atol=0.0):
                 normalized[code] = 1.0
             elif direction == "max":
                 normalized[code] = (criteria[code] - low[code]) / spread[code]

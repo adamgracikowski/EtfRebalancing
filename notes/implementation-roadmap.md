@@ -155,9 +155,9 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - `src/swd/ahp.py` (`Ahp`): macierz porównań 4 $\times$ 4 w skali Saaty'ego, wagi z wektora własnego, współczynnik CR,
   - 3 gotowe profile (ostrożny, zrównoważony, nastawiony na zysk) z CR < 0,10,
   - `Ranker`: normalizacja K1-K4 do 0-1 (kryteria minimalizowane odwrotnie), suma ważona, ranking, flaga przekroczenia limitu MDD,
-  - test: przykład AHP z wykładu lub literatury daje te same wagi i CR.
+  - testy referencyjne AHP: macierz spójna odtwarza zadane wagi z CR = 0, macierz cykliczna z analitycznie wyliczoną $\lambda_{max}$ daje oczekiwane CI i CR, tablica RI zgodna z tablicą Saaty'ego.
 - **Rezultaty:** `Ahp` i `Ranker` zgodne z kontraktami, testy.
-- **Gotowe, gdy:** test na przykładzie referencyjnym przechodzi.
+- **Gotowe, gdy:** testy referencyjne AHP przechodzą.
 
 #### Krok 07. Aplikacja Streamlit
 

@@ -46,6 +46,54 @@ def test_inconsistent_matrix_matches_power_method():
     assert not ahp.is_consistent
 
 
+def test_random_index_matches_saaty_table():
+    assert {n: RANDOM_INDEX[n] for n in range(3, 8)} == {
+        3: 0.58,
+        4: 0.90,
+        5: 1.12,
+        6: 1.24,
+        7: 1.32,
+    }
+
+
+@pytest.mark.parametrize("x", [2.0, 3.0, 5.0])
+def test_circulant_matrix_has_analytic_eigenvalue_and_cr(x):
+    # The reciprocal circulant matrix with first row (1, x, 1, 1/x) has the principal
+    # eigenvector of ones and the eigenvalue 1 + x + 1 + 1/x, so the expected values are
+    # derived by hand, independently of the implementation and of RANDOM_INDEX.
+    row = [1.0, x, 1.0, 1 / x]
+    matrix = np.array([np.roll(row, shift) for shift in range(4)])
+    ahp = Ahp(matrix)
+    lambda_max = 2 + x + 1 / x
+    assert ahp.weights == pytest.approx(np.full(4, 0.25))
+    assert ahp.lambda_max == pytest.approx(lambda_max)
+    assert ahp.ci == pytest.approx((lambda_max - 4) / 3)
+    assert ahp.cr == pytest.approx((lambda_max - 4) / 3 / 0.90)
+
+
+def test_circulant_cr_values():
+    # x = 2: CI = 0.5 / 3, CR = 0.185185...
+    matrix = np.array([np.roll([1.0, 2.0, 1.0, 0.5], shift) for shift in range(4)])
+    assert Ahp(matrix).cr == pytest.approx(0.185185185, abs=1e-9)
+
+
+def test_ahp_keeps_a_read_only_copy_of_the_matrix():
+    matrix = comparison_matrix([2, 3, 4, 2, 3, 2])
+    ahp = Ahp(matrix)
+    assert ahp.matrix is not matrix
+    matrix[0, 1] = 9.0
+    assert ahp.matrix[0, 1] == 2.0
+    with pytest.raises(ValueError):
+        ahp.matrix[0, 1] = 5.0
+
+
+@pytest.mark.parametrize("name", list(PROFILES))
+def test_profiles_are_read_only(name):
+    assert Ahp.from_profile(name).matrix is not PROFILES[name]
+    with pytest.raises(ValueError):
+        PROFILES[name][0, 1] = 9.0
+
+
 def test_comparison_matrix_layout():
     matrix = comparison_matrix([2, 3, 4, 5, 6, 7])
     index = {code: i for i, code in enumerate(CRITERIA)}
@@ -156,6 +204,12 @@ def test_constant_criterion_does_not_change_order(results):
     without = Ranker(np.array([0.4, 0.3, 0.2, 0.0]) / 0.9).rank(results)
     assert list(ranking.index) == list(without.index)
     assert (Ranker(weights).normalize(constant)["K4"] == 1.0).all()
+
+
+def test_criterion_equal_up_to_rounding_is_constant(results):
+    noisy = results.assign(K2=[0.2, 0.2 + 1e-15, 0.2, 0.2])
+    normalized = Ranker(np.full(4, 0.25)).normalize(noisy)
+    assert (normalized["K2"] == 1.0).all()
 
 
 def test_equal_scores_share_rank():
