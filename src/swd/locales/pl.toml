@@ -1,0 +1,75 @@
+# Polish texts of the user interface. Keys must match en.toml.
+
+[app]
+title = "Wybór strategii rebalansingu portfela ETF"
+language = "Język"
+stub_notice = "Wersja na zaślepkach: wyniki mają poprawny format, ale nie są jeszcze wiarygodne."
+synthetic_data = "Brak pliku {path}, użyto syntetycznych stóp zwrotu."
+parameters = "Parametry"
+preferences = "Preferencje"
+value_chart = "Mediana wartości netto portfela [PLN]"
+criteria_table = "Kryteria K1-K4 (mediana po ścieżkach)"
+ranking = "Ranking wariantów"
+
+[asset]
+stocks = "Akcje"
+bonds = "Obligacje"
+gold = "Złoto"
+
+[rule.A0]
+name = "A0. Brak rebalansingu"
+description = "Zakup portfela startowego, dopłaty dzielone według wag docelowych, brak sprzedaży."
+
+[rule.A1]
+name = "A1. Kalendarzowy (raz w roku)"
+description = "W styczniu sprzedaż nadwyżek i zakup niedoważonych klas do wag docelowych."
+
+[rule.A2]
+name = "A2. Progowy"
+description = "Transakcje tylko wtedy, gdy któraś waga odchyli się od docelowej o więcej niż próg."
+
+[rule.A3]
+name = "A3. Dopłatami"
+description = "Bez sprzedaży, cała dopłata trafia do najbardziej niedoważonej klasy."
+
+[criterion.K1]
+name = "K1. Wartość końcowa netto"
+unit = "PLN"
+
+[criterion.K2]
+name = "K2. Ryzyko obsunięcia"
+unit = "%"
+
+[criterion.K3]
+name = "K3. Zgodność z profilem ryzyka"
+unit = "p.p."
+
+[criterion.K4]
+name = "K4. Nakład pracy"
+unit = "szt./rok"
+
+[metric]
+cagr = "CAGR"
+sharpe = "Wskaźnik Sharpe'a"
+tax = "Suma podatków"
+commission = "Suma prowizji"
+
+[profile]
+cautious = "Ostrożny"
+balanced = "Zrównoważony"
+growth = "Nastawiony na zysk"
+
+[param]
+initial_capital = "Kapitał początkowy [PLN]"
+monthly_contribution = "Miesięczna dopłata [PLN]"
+horizon_years = "Horyzont [lata]"
+ike = "Konto IKE (podatek 0%)"
+delta = "Próg A2 [p.p.]"
+mdd_limit = "Limit maksymalnego obsunięcia [%]"
+profile = "Profil inwestora"
+
+[result]
+rule = "Wariant"
+score = "Wynik"
+rank = "Miejsce"
+mdd_breach = "Przekroczony limit obsunięcia"

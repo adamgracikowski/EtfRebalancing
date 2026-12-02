@@ -1,0 +1,75 @@
+# English texts of the user interface. Keys must match pl.toml.
+
+[app]
+title = "Choosing an ETF portfolio rebalancing strategy"
+language = "Language"
+stub_notice = "Stub version: results have the correct format but are not reliable yet."
+synthetic_data = "File {path} not found, synthetic returns are used."
+parameters = "Parameters"
+preferences = "Preferences"
+value_chart = "Median net portfolio value [PLN]"
+criteria_table = "Criteria K1-K4 (median across paths)"
+ranking = "Ranking of alternatives"
+
+[asset]
+stocks = "Stocks"
+bonds = "Bonds"
+gold = "Gold"
+
+[rule.A0]
+name = "A0. No rebalancing"
+description = "Buy the initial portfolio, split contributions by target weights, never sell."
+
+[rule.A1]
+name = "A1. Calendar (once a year)"
+description = "Every January sell overweight classes and buy underweight ones back to target weights."
+
+[rule.A2]
+name = "A2. Threshold"
+description = "Trade only when a weight deviates from its target by more than the threshold."
+
+[rule.A3]
+name = "A3. Cash-flow"
+description = "No sales, the whole contribution goes to the most underweight class."
+
+[criterion.K1]
+name = "K1. Final net value"
+unit = "PLN"
+
+[criterion.K2]
+name = "K2. Drawdown risk"
+unit = "%"
+
+[criterion.K3]
+name = "K3. Risk profile consistency"
+unit = "pp"
+
+[criterion.K4]
+name = "K4. Effort"
+unit = "trades/year"
+
+[metric]
+cagr = "CAGR"
+sharpe = "Sharpe ratio"
+tax = "Total tax"
+commission = "Total commissions"
+
+[profile]
+cautious = "Cautious"
+balanced = "Balanced"
+growth = "Growth-oriented"
+
+[param]
+initial_capital = "Initial capital [PLN]"
+monthly_contribution = "Monthly contribution [PLN]"
+horizon_years = "Horizon [years]"
+ike = "IKE account (0% tax)"
+delta = "A2 threshold [pp]"
+mdd_limit = "Maximum drawdown limit [%]"
+profile = "Investor profile"
+
+[result]
+rule = "Alternative"
+score = "Score"
+rank = "Rank"
+mdd_breach = "Drawdown limit exceeded"

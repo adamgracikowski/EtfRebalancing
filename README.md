@@ -9,6 +9,14 @@ The project is managed with [uv](https://docs.astral.sh/uv/). uv downloads the P
 uv sync
 ```
 
+## Running the application
+
+```bash
+uv run streamlit run app.py
+```
+
+The application opens in Polish. Switch the language in the sidebar or open it with `?lang=en` in the URL. Until `data/returns.csv` exists, it runs on synthetic returns.
+
 ## Development
 
 ```bash
