@@ -73,7 +73,8 @@ class Ranker:
         """Rank alternatives by the weighted sum of their normalized criteria.
 
         ``results`` has one row per alternative (index A0-A3) and the columns ``K1``-``K4``,
-        e.g. the ``p50`` column of ``VariantResult.summary`` per rule. Returns a DataFrame with
+        i.e. ``VariantResult.criteria()`` of each rule (medians of K1 and K2, means of K3 and
+        K4). Returns a DataFrame with
         the same index and the columns ``score`` (0-1, higher is better), ``rank`` (1 is the
         best) and ``mdd_breach`` (K2 above ``mdd_limit``), sorted by ``rank``.
 

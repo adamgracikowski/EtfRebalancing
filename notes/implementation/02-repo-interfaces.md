@@ -83,7 +83,8 @@ class VariantResult:
     rule: Rule
     histories: list[History]
     metrics: list[Metrics]
-    def summary(self) -> DataFrame                   # wiersz na wskaźnik, kolumny p10, p50, p90
+    def summary(self) -> DataFrame                   # wiersz na wskaźnik, kolumny p10, p50, p90, mean
+    def criteria(self) -> Series                     # K1-K4 do rankingu: mediana K1, K2, średnia K3, K4
     def value_bands(self, column="net_value") -> DataFrame   # indeks dat, kolumny p10, p50, p90
 
 # data.py
@@ -94,7 +95,7 @@ synthetic_returns(months=264, seed=42) -> DataFrame
 class RebalancingRule(Protocol):
     code: Rule
     def target_trades(self, date, values: ndarray, target_weights: ndarray,
-                      contribution: float) -> ndarray      # PLN na klasę, + kupno, - sprzedaż
+                      cash: float) -> ndarray              # PLN na klasę, + kupno, - sprzedaż
 class BuyAndHold, Calendar, Threshold(delta), CashFlow     # A0, A1, A2, A3
 make_rule(code: Rule | str, params: Params) -> RebalancingRule
 
@@ -133,15 +134,15 @@ t(key: str, lang: str = "pl") -> str
 Formaty danych:
 
 - **Stopy zwrotu** (`load_returns`, `synthetic_returns`, `MonteCarlo.paths`): indeks `DatetimeIndex` końców miesięcy o nazwie `date`, kolumny `ASSETS`, proste miesięczne stopy w PLN. CSV z kroku 03: `date,stocks,bonds,gold`. Ścieżki Monte Carlo mają daty od miesiąca po ostatnim miesiącu historii (A1 potrzebuje stycznia).
-- **`History.frame`**: wiersz na miesiąc, ten sam indeks co `returns`, kolumny `value`, `net_value` (po podatku przy likwidacji), `w_stocks`, `w_bonds`, `w_gold`, `trades` (liczba w miesiącu), `tax`, `commission` (PLN w miesiącu). Symulacja obejmuje wszystkie wiersze `returns`.
+- **`History.frame`**: wiersz na miesiąc, ten sam indeks co `returns`, kolumny `value` (ETF i gotówka), `net_value` (po podatku przy likwidacji), `cash` (niezainwestowana gotówka), `w_stocks`, `w_bonds`, `w_gold` (wagi samych ETF, bez gotówki), `trades` (liczba wykonanych zakupów i sprzedaży w miesiącu, łącznie z zakupem startowym i zakupami z dopłat), `tax`, `commission` (PLN w miesiącu). Symulacja obejmuje wszystkie wiersze `returns`.
 - **`Metrics`**: `k1` (PLN), `k2`, `k3` (ułamki), `k4` (transakcje na rok), `cagr`, `sharpe`, `tax`, `commission` (sumy w PLN).
-- **Reguła**: `target_trades` zwraca zamierzone kwoty transakcji. Prowizje, podatek, kwotę minimalną i stan portfela (jednostki, koszt nabycia) obsługuje symulator, wspólnie dla wszystkich reguł.
-- **`Ranker.rank`**: `results` z indeksem A0-A3 i kolumnami K1-K4 (np. `p50` z `VariantResult.summary()`), wynik: kolumny `score` (0-1), `rank` (1 = najlepszy), `mdd_breach` (bool), posortowany po `rank`.
+- **Reguła**: `target_trades` dostaje dostępną gotówkę (trzymaną z poprzednich miesięcy plus dopłatę) i zwraca zamierzone kwoty transakcji o sumie równej tej gotówce. Prowizje, podatek, kwotę minimalną i stan portfela (jednostki, koszt nabycia, gotówka) obsługuje symulator, wspólnie dla wszystkich reguł. Transakcje poniżej `min_trade` nie są wykonywane, ich kwota czeka jako nieoprocentowana gotówka (karta Z1, ograniczenia).
+- **`Ranker.rank`**: `results` z indeksem A0-A3 i kolumnami K1-K4 z `VariantResult.criteria()` (mediana K1 i K2, średnia K3 i K4 według karty Z1, stała `RANKING_STATISTICS`), wynik: kolumny `score` (0-1), `rank` (1 = najlepszy), `mdd_breach` (bool), posortowany po `rank`.
 
 Zaślepki (zastępowane w krokach 04-06, do tego czasu deterministyczne i w poprawnym formacie):
 
 - reguły: `BuyAndHold` dzieli dopłatę według wag docelowych, `Calendar`, `Threshold` i `CashFlow` przywracają wagi co miesiąc, żeby wykres i ranking różniły się między wariantami (krok 04),
-- `StubSimulator`: wykonuje transakcje reguł bez kosztów, `net_value = value`, `tax = commission = 0` (krok 04 dodaje prawdziwy symulator jako osobną klasę),
+- `StubSimulator`: wykonuje wszystkie transakcje reguł bez kosztów i kwoty minimalnej, `cash = 0`, `net_value = value`, `tax = commission = 0` (krok 04 dodaje prawdziwy symulator jako osobną klasę),
 - `MonteCarlo.paths`: losowanie miesięcy ze zwracaniem z `numpy.random.default_rng(seed)` (bootstrap blokowy to krok 05),
 - `Evaluator.evaluate`: `k1` z ostatniej `net_value`, `k4` z sumy `trades`, reszta prostymi wzorami lub stałymi (krok 05),
 - `VariantResult.summary`, `value_bands`: percentyle pandas (krok 05 może je zostawić),
@@ -204,3 +205,9 @@ Spotkanie (ok. 1 h): zatwierdzenie struktury i kontraktów z sekcji Kontrakty. U
   - aplikacja: horyzont 10-20 lat (zakres z karty), próg A2 1-20 p.p., limit MDD 5-60%.
 - `uv build`: paczka zawiera `swd/locales/pl.toml` i `en.toml`.
 - Liczby robocze (Windows, lokalnie): przebieg zaślepek dla 500 ścieżek, 4 reguł i 180 miesięcy trwa ok. 5,8 s (ścieżki 0,04 s). 42 testy trwają ok. 16 s, głównie `test_app.py` (dwa pełne przebiegi aplikacji).
+- Poprawki po review (raport w PR #3):
+  - M1: gotówka w kontrakcie. Kolumna `cash` w `History.frame`, `value` obejmuje gotówkę, argument reguły `contribution` zmieniony na `cash` (gotówka trzymana plus dopłata), w `Simulator.run` opisane pomijanie transakcji poniżej `min_trade`. Uzgodnione: wagi liczone względem samych ETF, bez gotówki.
+  - M2: `VariantResult.summary()` ma kolumnę `mean`, nowa metoda `VariantResult.criteria()` i stała `RANKING_STATISTICS` (mediana K1 i K2, średnia K3 i K4), z nich korzystają `Ranker.rank` i aplikacja.
+  - L1: sygnatura reguły w planie zgodna z kodem (`ndarray`).
+  - L3: aplikacja zapisuje wyniki w cache osobno dla każdej reguły, a `mdd_limit` i `delta` (poza A2) nie wchodzą do klucza. Liczby robocze (lokalnie): pierwsze uruchomienie ok. 8,5 s, zmiana limitu MDD ok. 0,7 s, zmiana progu delta ok. 2,5 s (tylko A2).
+  - Q1: uzgodnione, że K4 liczy wszystkie wykonane transakcje, łącznie z zakupem startowym i zakupami z dopłat. Opisane w `History`.

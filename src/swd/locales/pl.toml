@@ -8,7 +8,7 @@ synthetic_data = "Brak pliku {path}, użyto syntetycznych stóp zwrotu."
 parameters = "Parametry"
 preferences = "Preferencje"
 value_chart = "Mediana wartości netto portfela [PLN]"
-criteria_table = "Kryteria K1-K4 (mediana po ścieżkach)"
+criteria_table = "Kryteria K1-K4 (mediana K1 i K2, średnia K3 i K4 po ścieżkach)"
 ranking = "Ranking wariantów"
 
 [asset]

@@ -124,7 +124,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Zakres:**
   - `src/swd/simulate.py`: klasa implementująca `Simulator`, stan portfela (liczba jednostek i koszt nabycia każdej klasy), comiesięczne dopłaty,
   - reguły w `src/swd/rules.py` (zaślepki z kroku 02): A0 bez sprzedaży, A1 rebalansing w styczniu, A2 przy odchyleniu większym niż $\delta$, A3 dopłata do najbardziej niedoważonej klasy,
-  - koszty: prowizja procentowa z minimum, pomijanie transakcji poniżej kwoty minimalnej, podatek 19% od zysku liczony od średniej ceny zakupu (0% dla IKE), kolumna `net_value` po podatku przy likwidacji,
+  - koszty: prowizja procentowa z minimum, pomijanie transakcji poniżej kwoty minimalnej (kwota czeka jako gotówka, kolumna `cash`), podatek 19% od zysku liczony od średniej ceny zakupu (0% dla IKE), kolumna `net_value` po podatku przy likwidacji,
   - testy:
     - przykład z karty (161,50 PLN podatku, około 30 PLN prowizji),
     - A0 bez kosztów: wartość = suma (kwota początkowa $\times$ wzrost ceny),

@@ -28,21 +28,23 @@ class RebalancingRule(Protocol):
         date: pd.Timestamp,
         values: np.ndarray,
         target_weights: np.ndarray,
-        contribution: float,
+        cash: float,
     ) -> np.ndarray:
         """Return the intended trade amount per asset class for the month starting at ``date``.
 
         Arrays follow the ``ASSETS`` order. ``values`` holds the current value of each class in
-        PLN (all zeros before the first purchase), ``contribution`` the cash paid in this month
-        (the initial capital in the first month). The result holds amounts in PLN, positive for
-        purchases and negative for sales. Its sum equals ``contribution``: the portfolio holds
-        no cash.
+        PLN (all zeros before the first purchase). ``cash`` is the cash available for purchases:
+        cash held from earlier months plus this month's contribution (the initial capital in
+        the first month). The result holds amounts in PLN, positive for purchases and negative
+        for sales. Its sum equals ``cash``: the rule intends to invest all available cash. The
+        simulator may execute less (e.g. it skips trades below the minimum trade amount), and
+        the rest stays as cash.
         """
         ...
 
 
-def _to_target(values: np.ndarray, target_weights: np.ndarray, contribution: float) -> np.ndarray:
-    total = values.sum() + contribution
+def _to_target(values: np.ndarray, target_weights: np.ndarray, cash: float) -> np.ndarray:
+    total = values.sum() + cash
     return total * target_weights - values
 
 
@@ -51,8 +53,8 @@ class BuyAndHold:
 
     code = Rule.A0
 
-    def target_trades(self, date, values, target_weights, contribution):
-        return contribution * target_weights
+    def target_trades(self, date, values, target_weights, cash):
+        return cash * target_weights
 
 
 class Calendar:
@@ -63,8 +65,8 @@ class Calendar:
 
     code = Rule.A1
 
-    def target_trades(self, date, values, target_weights, contribution):
-        return _to_target(values, target_weights, contribution)
+    def target_trades(self, date, values, target_weights, cash):
+        return _to_target(values, target_weights, cash)
 
 
 class Threshold:
@@ -78,8 +80,8 @@ class Threshold:
     def __init__(self, delta: float = 0.05) -> None:
         self.delta = delta
 
-    def target_trades(self, date, values, target_weights, contribution):
-        return _to_target(values, target_weights, contribution)
+    def target_trades(self, date, values, target_weights, cash):
+        return _to_target(values, target_weights, cash)
 
 
 class CashFlow:
@@ -90,8 +92,8 @@ class CashFlow:
 
     code = Rule.A3
 
-    def target_trades(self, date, values, target_weights, contribution):
-        return _to_target(values, target_weights, contribution)
+    def target_trades(self, date, values, target_weights, cash):
+        return _to_target(values, target_weights, cash)
 
 
 def make_rule(code: Rule | str, params: Params) -> RebalancingRule:
