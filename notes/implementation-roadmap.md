@@ -23,9 +23,9 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `merged` | #3 | `5d548fa` | `02-repo-interfaces.md` |
 | 03 | Pobranie danych | AG | `feature/market-data` | `merged` | #5 | `66ce5aa` | `03-market-data.md` |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
-| 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `in review` | #6 | | `05-monte-carlo-metrics.md` |
+| 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `merged` | #6 | `ee7000f` | `05-monte-carlo-metrics.md` |
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
-| 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `planned` | | | |
+| 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `in progress` | | | `07-streamlit-app.md` |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `planned` | | | |

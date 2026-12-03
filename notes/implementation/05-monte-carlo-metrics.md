@@ -1,6 +1,6 @@
 # Krok 05. Monte Carlo i wskaźniki K1-K4
 
-Status: w review (PR #6). Commity: `616680b add monte carlo metrics plan`, `d861f8b implement block bootstrap`, `a158498 implement criteria metrics`. Branch `feature/monte-carlo-metrics` z `origin/main` (merge PR #5: `66ce5aa`).
+Status: zmergowany (PR #6, squash `ee7000f`). Commity: `616680b add monte carlo metrics plan`, `d861f8b implement block bootstrap`, `a158498 implement criteria metrics`, `9d9bec2 mark monte carlo metrics in review`, `78f6a1b fix monte carlo review findings`. Branch `feature/monte-carlo-metrics` z `origin/main` (merge PR #5: `66ce5aa`).
 
 ## Zakres
 
