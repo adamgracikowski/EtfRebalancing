@@ -1,6 +1,6 @@
 # Krok 06. AHP i ranking
 
-Status: w review (PR #4). Commity: `f91185d add ahp ranking plan`, `7d717cb implement ahp and ranker`, `90eae17 mark ahp ranking in review`. Branch `feature/ahp-ranking` z `origin/main` (merge PR #3: `5d548fa`).
+Status: zmergowany (PR #4, squash `3b7b857`). Commity: `f91185d add ahp ranking plan`, `7d717cb implement ahp and ranker`, `90eae17 mark ahp ranking in review`. Branch `feature/ahp-ranking` z `origin/main` (merge PR #3: `5d548fa`).
 
 ## Zakres
 
