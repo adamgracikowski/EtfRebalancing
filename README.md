@@ -17,6 +17,13 @@ uv run streamlit run app.py
 
 The application opens in Polish. Switch the language in the sidebar or open it with `?lang=en` in the URL. It reads monthly returns from `data/returns.csv` and falls back to synthetic returns when the file is missing.
 
+- Sidebar: simulation parameters (capital, contribution, horizon, target weights, account type, A2 threshold, transaction costs) take effect after **Recompute**. The optional drawdown limit applies at once.
+- **Preferences** tab: a ready-made investor profile or 6 pairwise comparisons on the Saaty scale, with the AHP weights and the consistency ratio (CR). For CR of 0.10 or more the app names the comparison to revise.
+- **Results** tab: net value of A0-A3 (median and 10-90 percentile band), criteria K1-K4 and their distribution across Monte Carlo paths.
+- **Ranking** tab: weighted-sum ranking, contribution of each criterion to the score and the drawdown limit flag.
+
+After changing code in `src/swd/`, restart the server: Streamlit reloads `app.py` only.
+
 ## Market data
 
 `data/` holds month-end market data:

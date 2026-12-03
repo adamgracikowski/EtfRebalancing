@@ -24,6 +24,14 @@ RANKING_STATISTICS: dict[str, str] = {"K1": "p50", "K2": "p50", "K3": "mean", "K
 """Statistic across paths that enters the ranking for each criterion (median or mean)."""
 
 
+def ranking_criteria(summary: pd.DataFrame) -> pd.Series:
+    """Criteria K1-K4 picked from a ``VariantResult.summary()`` table by ``RANKING_STATISTICS``.
+
+    Returns a Series indexed by ``K1``-``K4``.
+    """
+    return pd.Series({code: summary.at[code, stat] for code, stat in RANKING_STATISTICS.items()})
+
+
 @dataclass(frozen=True, eq=False)
 class History:
     """Month-by-month course of one portfolio under one rule.
@@ -115,10 +123,7 @@ class VariantResult:
         K1 and K2 are medians across paths, K3 and K4 are means. Returns a Series indexed by
         ``K1``-``K4``.
         """
-        summary = self.summary()
-        return pd.Series(
-            {code: summary.at[code, stat] for code, stat in RANKING_STATISTICS.items()}
-        )
+        return ranking_criteria(self.summary())
 
     def value_bands(self, column: str = "net_value") -> pd.DataFrame:
         """Percentiles of one ``History.frame`` column across paths, month by month.
