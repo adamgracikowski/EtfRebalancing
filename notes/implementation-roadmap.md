@@ -25,7 +25,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `merged` | #6 | `ee7000f` | `05-monte-carlo-metrics.md` |
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
-| 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `in progress` | | | `07-streamlit-app.md` |
+| 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `in review` | #7 | | `07-streamlit-app.md` |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `planned` | | | |
@@ -171,7 +171,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - `st.cache_data` na wynikach symulacji, żeby zmiana wag nie uruchamiała Monte Carlo od nowa,
   - wszystkie teksty przez `t()` z kluczami w `src/swd/locales/pl.toml` i `en.toml`,
   - do czasu kroku 08 aplikacja działa na zaślepkach.
-- **Rezultaty:** `app.py`.
+- **Rezultaty:** `app.py`, `src/swd/ui.py`.
 - **Gotowe, gdy:** cały przepływ da się przejść w aplikacji na zaślepkach.
 
 #### Krok 08. Integracja, prototyp działa (kamień milowy)
