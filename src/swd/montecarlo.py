@@ -1,4 +1,4 @@
-"""Monte Carlo scenarios of future monthly returns."""
+"""Monte Carlo scenarios of future monthly returns (moving block bootstrap)."""
 
 import numpy as np
 import pandas as pd
@@ -8,6 +8,14 @@ from swd.model import ASSETS
 
 class MonteCarlo:
     """Generator of return paths resampled from historical monthly returns.
+
+    Paths are built with the moving block bootstrap (Kunsch, 1989): every path is a sequence
+    of blocks of ``block`` consecutive historical months, each block starting at a month drawn
+    uniformly with replacement from all ``len(returns) - block + 1`` possible starts. Blocks
+    are concatenated and the result is cut to ``months``. A block keeps the dependence between
+    neighbouring months and the joint moves of the three asset classes, since whole rows of
+    history are copied. Months near the start and the end of the history fall into fewer
+    blocks than the others, a known property of this variant.
 
     The same instance (same ``seed``) gives the same paths on every call, so all four rules
     can be evaluated on identical scenarios.
@@ -27,20 +35,32 @@ class MonteCarlo:
         self.months = months
         self.seed = seed
 
+    def sample_indices(self, history_length: int) -> np.ndarray:
+        """Row positions in a history of ``history_length`` months used by the paths.
+
+        Returns an integer array of shape ``(n, months)``: row ``i`` lists the historical
+        months of path ``i`` in order. Raises ``ValueError`` when the history is shorter than
+        one block.
+        """
+        if history_length < self.block:
+            raise ValueError(
+                f"history of {history_length} months is shorter than one block ({self.block})"
+            )
+        rng = np.random.default_rng(self.seed)
+        blocks_per_path = -(-self.months // self.block)  # ceiling division
+        starts = rng.integers(0, history_length - self.block + 1, size=(self.n, blocks_per_path))
+        offsets = np.arange(self.block)
+        indices = (starts[:, :, None] + offsets).reshape(self.n, -1)
+        return indices[:, : self.months]
+
     def paths(self, returns: pd.DataFrame) -> list[pd.DataFrame]:
         """Return ``n`` paths of ``months`` monthly returns in the format of ``returns``.
 
         Every path is indexed by the month-end dates that follow the last month of
         ``returns`` and has the columns ``ASSETS``.
-
-        Stub: draws single months with replacement and ignores ``block``.
         """
-        rng = np.random.default_rng(self.seed)
         data = returns[list(ASSETS)].to_numpy()
+        indices = self.sample_indices(len(data))
         start = returns.index[-1] + pd.offsets.MonthEnd(1)
         dates = pd.date_range(start, periods=self.months, freq="ME", name="date")
-        result = []
-        for _ in range(self.n):
-            rows = rng.integers(0, len(data), size=self.months)
-            result.append(pd.DataFrame(data[rows], index=dates, columns=list(ASSETS)))
-        return result
+        return [pd.DataFrame(data[rows], index=dates, columns=list(ASSETS)) for rows in indices]
