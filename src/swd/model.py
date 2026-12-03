@@ -47,8 +47,9 @@ class Params:
         tax_rate: capital gains tax (0.19 for a regular account, 0.0 for IKE).
         delta: threshold of rule A2, maximum allowed weight deviation.
         mdd_limit: investor's maximum drawdown limit, ``None`` when not set.
-        risk_free_rate: annual risk-free rate for the Sharpe ratio. The value from NBP
-            is set together with the metrics module, 0.0 until then.
+        risk_free_rate: annual risk-free rate for the Sharpe ratio. The default 0.035 is the
+            time-weighted mean NBP reference rate over the months of the return data
+            (December 2004 - November 2026, 3.45%), rounded to half a percentage point.
     """
 
     initial_capital: float = 100_000.0
@@ -61,7 +62,7 @@ class Params:
     tax_rate: float = 0.19
     delta: float = 0.05
     mdd_limit: float | None = 0.25
-    risk_free_rate: float = 0.0
+    risk_free_rate: float = 0.035
 
     def __post_init__(self) -> None:
         if len(self.target_weights) != len(ASSETS):

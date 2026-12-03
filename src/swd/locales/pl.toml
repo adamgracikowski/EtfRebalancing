@@ -65,7 +65,7 @@ monthly_contribution = "Miesięczna dopłata [PLN]"
 horizon_years = "Horyzont [lata]"
 ike = "Konto IKE (podatek 0%)"
 delta = "Próg A2 [p.p.]"
-mdd_limit = "Limit maksymalnego obsunięcia [%]"
+mdd_limit = "Limit obsunięcia wartości jednostki [%]"
 profile = "Profil inwestora"
 
 [result]

@@ -16,7 +16,7 @@ flowchart TD
         S02["<s>02. Repo i interfejsy<br/>AG</s>"]
         S03["<s>03. Pobranie danych<br/>AG</s>"]
         S04["04. Silnik A0-A3<br/>MK"]
-        S05["05. Monte Carlo i K1-K4<br/>MF"]
+        S05["<s>05. Monte Carlo i K1-K4<br/>MF</s>"]
         S06["<s>06. AHP i ranking<br/>MF</s>"]
         S07["07. Streamlit<br/>MF"]
         S08{{"08. Integracja - prototyp działa<br/>MF"}}
@@ -50,7 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S06 done
+    class S00,S01,S02,S03,S05,S06 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -72,7 +72,7 @@ flowchart TD
 | ~~02. Repozytorium i interfejsy~~ | AG | 00 | 03, 04, 05, 06, 07 | 01 |
 | ~~03. Pobranie danych~~ | AG | 01, 02 | 04, 05 | 06, 07 |
 | 04. Silnik symulacji A0-A3 | MK | 02, 03 | 08, 09 | 05, 06, 07 |
-| 05. Monte Carlo i wskaźniki K1-K4 | MF | 02, 03 | 08, 09 | 04 |
+| ~~05. Monte Carlo i wskaźniki K1-K4~~ | MF | 02, 03 | 08, 09 | 04 |
 | ~~06. AHP i ranking~~ | MF | 02 | 07 | 01, 03, 04 |
 | 07. Aplikacja Streamlit | MF | 02, 06 | 08 | 01, 03, 04 |
 | 08. Integracja, prototyp działa | MF | 04, 05, 07 | 10, 11 | 09 |

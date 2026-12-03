@@ -21,10 +21,10 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 00 | Szkielet repozytorium | AG | `feature/project-skeleton` | `merged` | #1 | `a704d2f` | `00-project-skeleton.md` |
 | 01 | Karta problemu Z1 | MF | `docs/problem-card` | `merged` | #2 | `5ebfc0a` | `01-problem-card.md` |
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `merged` | #3 | `5d548fa` | `02-repo-interfaces.md` |
-| 03 | Pobranie danych | AG | `feature/market-data` | `in review` | #5 | | `03-market-data.md` |
+| 03 | Pobranie danych | AG | `feature/market-data` | `merged` | #5 | `66ce5aa` | `03-market-data.md` |
 | 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `planned` | | | |
-| 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `planned` | | | |
-| 06 | AHP i ranking | MF | `feature/ahp-ranking` | `in review` | #4 | | `06-ahp-ranking.md` |
+| 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `in review` | #6 | | `05-monte-carlo-metrics.md` |
+| 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `planned` | | | |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |
@@ -139,10 +139,10 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `feature/monte-carlo-metrics`. **Osoba:** MF. **Zależy od:** 02, 03. **Czas:** 2-3 h.
 - **Cel:** rozkład wyników każdego wariantu zamiast jednej ścieżki historycznej.
 - **Zakres:**
-  - `src/swd/montecarlo.py` (`MonteCarlo`): bootstrap blokowy (12-miesięczne bloki z historii), 500 ścieżek, stały seed, te same ścieżki dla wszystkich 4 reguł,
+  - `src/swd/montecarlo.py` (`MonteCarlo`): bootstrap blokowy krawędziowy (12-miesięczne bloki z historii), 500 ścieżek, stały seed, te same ścieżki dla wszystkich 4 reguł,
   - `src/swd/metrics.py` (`Evaluator`):
-    - K1 wartość netto, K2 maksymalne obsunięcie, K3 średni dryf wag, K4 transakcje na rok,
-    - informacyjnie CAGR, wskaźnik Sharpe'a, suma podatków i prowizji,
+    - K1 wartość netto, K2 maksymalne obsunięcie wartości jednostki (stopy bez wpływu dopłat), K3 średni dryf wag, K4 transakcje na rok,
+    - informacyjnie CAGR (IRR netto dopłat i wartości końcowej netto), wskaźnik Sharpe'a (stopa wolna od ryzyka 3,5%), suma podatków i prowizji,
   - agregacja po ścieżkach (`VariantResult`): mediana oraz 10. i 90. percentyl dla każdego wariantu,
   - do czasu kroku 04 testy na `StubSimulator`.
 - **Rezultaty:** `MonteCarlo`, `Evaluator` i `VariantResult` zgodne z kontraktami, testy.
@@ -219,7 +219,9 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - implementacja prototypu (12 pkt): opis działania, pseudokod reguł A0-A3, zrzuty ekranu, instrukcja uruchomienia,
   - testowanie, walidacja i kalibracja (4 pkt): wyniki kroków 09 i 10, wnioski, ograniczenia (średnia cena zamiast FIFO, brak rozliczania strat, historia może się nie powtórzyć, uproszczony kurs walutowy),
   - wykorzystanie GenAI: zebrane z podsumowań kroków w `notes/implementation/`,
-  - nazwy wariantów i kryteriów takie same jak w karcie Z1.
+  - nazwy wariantów i kryteriów takie same jak w karcie Z1,
+  - odstępstwo od karty Z1 opisane wprost: K2 i limit MDD inwestora dotyczą wartości jednostki (stopy bez wpływu dopłat), a nie salda konta (krok 05),
+  - stopa wolna od ryzyka 3,5%: średnia stopa referencyjna NBP ważona czasem (źródło i wynik w `notes/implementation/05-monte-carlo-metrics.md`).
 - **Rezultaty:** `docs/project-report/`, PDF.
 - **Gotowe, gdy:** PDF buduje się bez ostrzeżeń, raport oddany.
 
