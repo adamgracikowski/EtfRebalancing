@@ -115,6 +115,24 @@ class Ahp:
         """True when ``cr`` is below ``CR_THRESHOLD``."""
         return self.cr < CR_THRESHOLD
 
+    def worst_pair(self) -> tuple[int, float]:
+        """The comparison that departs most from the weights, a hint for an inconsistent matrix.
+
+        For each pair (Ki, Kj) of ``PAIRS`` the departure is ``|ln(a_ij * w_j / w_i)|``, where
+        ``a_ij`` is the comparison and ``w`` the weights, so a comparison twice as large and
+        one twice as small as ``w_i / w_j`` count the same. Returns the index in ``PAIRS`` of
+        the largest departure and ``w_i / w_j``, the comparison that agrees with the weights.
+        Replacing the comparison with this value usually lowers ``cr``.
+        """
+        index = {code: i for i, code in enumerate(CRITERIA)}
+        departures = []
+        for first, second in PAIRS:
+            i, j = index[first], index[second]
+            consistent = self.weights[i] / self.weights[j]
+            departures.append((abs(np.log(self.matrix[i, j] / consistent)), consistent))
+        worst = max(range(len(PAIRS)), key=lambda k: departures[k][0])
+        return worst, float(departures[worst][1])
+
     @classmethod
     def from_comparisons(cls, comparisons: Sequence[float]) -> "Ahp":
         """Build from the 6 pairwise comparisons in ``PAIRS`` order (see ``comparison_matrix``)."""

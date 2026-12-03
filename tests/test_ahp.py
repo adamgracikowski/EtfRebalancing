@@ -110,6 +110,30 @@ def test_from_comparisons_equals_matrix_constructor():
     )
 
 
+@pytest.mark.parametrize("factor", [1 / 6, 6])
+@pytest.mark.parametrize("pair", range(len(PAIRS)))
+def test_worst_pair_finds_perturbed_comparison(pair, factor):
+    weights = np.array([0.4, 0.3, 0.2, 0.1])
+    index = {code: i for i, code in enumerate(CRITERIA)}
+    consistent = [weights[index[a]] / weights[index[b]] for a, b in PAIRS]
+    comparisons = list(consistent)
+    comparisons[pair] = float(np.clip(consistent[pair] * factor, 1 / 9, 9))
+    ahp = Ahp.from_comparisons(comparisons)
+    worst, suggestion = ahp.worst_pair()
+    assert worst == pair
+    # The hint moves the comparison back towards the consistent value and lowers CR.
+    low, high = sorted([comparisons[pair], consistent[pair]])
+    assert low < suggestion < high
+    comparisons[pair] = suggestion
+    assert Ahp.from_comparisons(comparisons).cr < ahp.cr
+
+
+def test_worst_pair_of_consistent_matrix_suggests_the_same_value():
+    ahp = Ahp.from_comparisons([2, 4, 8, 2, 4, 2])
+    worst, suggestion = ahp.worst_pair()
+    assert suggestion == pytest.approx([2, 4, 8, 2, 4, 2][worst])
+
+
 @pytest.mark.parametrize("name", list(PROFILES))
 def test_profiles_are_consistent(name):
     ahp = Ahp.from_profile(name)
