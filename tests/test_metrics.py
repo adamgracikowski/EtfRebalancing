@@ -112,6 +112,8 @@ def test_irr_negative_and_edge_cases():
     assert irr(flows, final) == pytest.approx(-0.02, abs=1e-12)
     assert irr(flows, 0.0) == -1.0
     assert math.isnan(irr(np.zeros(3), 100.0))
+    assert math.isnan(irr(flows, math.nan))
+    assert math.isnan(irr(flows, math.inf))
 
 
 def test_cagr_uses_net_value():

@@ -219,7 +219,9 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - implementacja prototypu (12 pkt): opis działania, pseudokod reguł A0-A3, zrzuty ekranu, instrukcja uruchomienia,
   - testowanie, walidacja i kalibracja (4 pkt): wyniki kroków 09 i 10, wnioski, ograniczenia (średnia cena zamiast FIFO, brak rozliczania strat, historia może się nie powtórzyć, uproszczony kurs walutowy),
   - wykorzystanie GenAI: zebrane z podsumowań kroków w `notes/implementation/`,
-  - nazwy wariantów i kryteriów takie same jak w karcie Z1.
+  - nazwy wariantów i kryteriów takie same jak w karcie Z1,
+  - odstępstwo od karty Z1 opisane wprost: K2 i limit MDD inwestora dotyczą wartości jednostki (stopy bez wpływu dopłat), a nie salda konta (krok 05),
+  - stopa wolna od ryzyka 3,5%: średnia stopa referencyjna NBP ważona czasem (źródło i wynik w `notes/implementation/05-monte-carlo-metrics.md`).
 - **Rezultaty:** `docs/project-report/`, PDF.
 - **Gotowe, gdy:** PDF buduje się bez ostrzeżeń, raport oddany.
 

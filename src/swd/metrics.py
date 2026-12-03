@@ -15,11 +15,12 @@ def irr(flows: np.ndarray, final: float) -> float:
     ``flows[k]`` is the amount paid in at the start of month ``k`` (``k = 0, ..., T - 1``) and
     ``final`` the value received at the end of month ``T - 1``, i.e. at time ``T``. Returns the
     monthly rate ``r`` solving ``final = sum_k flows[k] * (1 + r) ** (T - k)``. The right-hand
-    side grows with ``r``, so the root is unique and found by bisection. Returns -1.0 when
-    ``final`` is not positive and NaN when nothing was paid in.
+    side grows with ``r``, so the root is unique and found by bisection, stopped when the
+    interval no longer shrinks in floating point. Returns -1.0 when ``final`` is not
+    positive and NaN when nothing was paid in or ``final`` is not finite.
     """
     flows = np.asarray(flows, dtype=float)
-    if flows.sum() <= 0:
+    if flows.sum() <= 0 or not math.isfinite(final):
         return math.nan
     if final <= 0:
         return -1.0
@@ -33,6 +34,8 @@ def irr(flows: np.ndarray, final: float) -> float:
         high *= 2
     for _ in range(200):
         middle = (low + high) / 2
+        if middle in (low, high):
+            break
         if surplus(middle) < 0:
             low = middle
         else:

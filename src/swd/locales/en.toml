@@ -65,7 +65,7 @@ monthly_contribution = "Monthly contribution [PLN]"
 horizon_years = "Horizon [years]"
 ike = "IKE account (0% tax)"
 delta = "A2 threshold [pp]"
-mdd_limit = "Maximum drawdown limit [%]"
+mdd_limit = "Unit value drawdown limit [%]"
 profile = "Investor profile"
 
 [result]

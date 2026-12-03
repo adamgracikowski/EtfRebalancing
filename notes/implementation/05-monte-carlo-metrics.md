@@ -29,9 +29,10 @@ Wzory:
 |---|---|
 | K2 | obsunięcie wartości jednostki (stopy bez wpływu dopłat), a nie salda konta: dopłaty nie maskują spadków, K2 nie zależy od wielkości dopłat ani momentu w horyzoncie |
 | CAGR | IRR netto: kapitał początkowy, dopłaty i końcowa wartość netto, więc obejmuje podatki, prowizje i podatek przy likwidacji |
-| Stopa wolna od ryzyka | 3,5% rocznie, w przybliżeniu średnia stopa referencyjna NBP w okresie danych 2005-2026, zwykły parametr `Params.risk_free_rate` |
+| Stopa wolna od ryzyka | 3,5% rocznie: średnia stopa referencyjna NBP ważona czasem w okresie danych (3,45%, wyliczenie niżej) zaokrąglona do 0,5 p.p., zwykły parametr `Params.risk_free_rate` |
+| Limit MDD inwestora | dotyczy tej samej wielkości co K2, czyli wartości jednostki. Etykieta suwaka w aplikacji to "Limit obsunięcia wartości jednostki [%]", raport opisze to jako odstępstwo od karty Z1 (zakres kroku 11) |
 | Bootstrap | krawędziowy (ang. *moving block*), jak w cytowanej w karcie pracy Kunscha, bez zawijania historii w pętlę |
-| Brakujące wartości | Sharpe to NaN przy mniej niż 2 stopach lub stałych stopach, CAGR to NaN, gdy nic nie wpłacono, i -1, gdy wartość końcowa nie jest dodatnia. Miesiąc bez niczego zainwestowanego ma dryf równy największej wadze docelowej |
+| Brakujące wartości | Sharpe to NaN przy mniej niż 2 stopach lub stałych stopach, CAGR to NaN, gdy nic nie wpłacono lub wartość końcowa nie jest skończona (błąd symulatora nie udaje całkowitej straty), i -1, gdy wartość końcowa nie jest dodatnia. Miesiąc bez niczego zainwestowanego ma dryf równy największej wadze docelowej |
 
 ## Uproszczenia
 
@@ -39,6 +40,13 @@ Wzory:
 - ścieżki łączą bloki z różnych okresów, więc na styku bloków nie ma ciągłości poziomu cen (ścieżka składa się ze stóp zwrotu, nie z cen),
 - stopa wolna od ryzyka stała w całym horyzoncie,
 - K2 i Sharpe liczone z wartości brutto (bez podatku przy likwidacji), podatek i prowizje obniżają wartość dopiero przy transakcji.
+
+## Stopa wolna od ryzyka
+
+- źródło: archiwum podstawowych stóp procentowych NBP, `https://static.nbp.pl/dane/stopy/stopy_procentowe_archiwum.xml` (pozycja `ref`, ostatnia zmiana w pliku: 3,75% od 2026-03-05, pobrane 2026-12-03),
+- metoda: stopa obowiązująca w każdym dniu od 2004-12-01 do 2026-11-30 (te same 264 miesiące co `data/returns.csv`), średnia arytmetyczna po dniach,
+- wynik: 3,45% (średnia ze średnich miesięcznych też 3,45%, średnia geometryczna 3,44%), zakres od 0,10% (2020-2021) do 6,75% (2022-2023),
+- średnie roczne [%]: 2005 5,34, 2006 4,06, 2007 4,41, 2008 5,72, 2009 3,77, 2010 3,50, 2011 4,22, 2012 4,61, 2013 2,94, 2014 2,38, 2015 1,59, 2016-2019 1,50, 2020 0,50, 2021 0,34, 2022 5,28, 2023 6,45, 2024 5,75, 2025 5,10, 2026 (do listopada) 3,80.
 
 ## Podkroki i commity
 
@@ -50,6 +58,7 @@ Każdy commit po `ruff check`, `ruff format --check` i `pytest` (przez `uv run`)
 | `implement block bootstrap` | `src/swd/montecarlo.py`, `tests/test_montecarlo.py` |
 | `implement criteria metrics` | `src/swd/metrics.py`, `src/swd/model.py`, `tests/test_metrics.py` |
 | `mark monte carlo metrics in review` (po push i PR) | roadmapa (`in review`, PR), plan (status, commity), `notes/dependency-graph.md` (S05 `done`) |
+| `fix monte carlo review findings` | `src/swd/metrics.py`, `tests/test_metrics.py`, `src/swd/model.py`, `src/swd/locales/pl.toml`, `src/swd/locales/en.toml`, `notes/implementation-roadmap.md` (zakres kroku 11), plan |
 
 ## Wykonanie
 
@@ -62,13 +71,15 @@ Liczby robocze (dane `data/returns.csv`, 264 miesiące, domyślne `Params`, 500 
 
 - portfel 60/30/10 z miesięcznym rebalansingiem na samej historii: średnioroczna stopa 0,0916, maksymalne obsunięcie 0,3051,
 - czas: losowanie 500 ścieżek ok. 0,06 s, symulacja i ocena 2 wariantów ok. 9 s (zaślepka symulatora).
+- poprawki po review PR #6: bisekcja w `irr` kończy się, gdy przedział przestaje się zmniejszać (ok. 60 zamiast 200 kroków, `irr` dla 180 miesięcy ok. 0,4 ms zamiast ok. 1,5 ms), NaN dla nieskończonej wartości końcowej, wyliczenie stopy wolnej od ryzyka z danych NBP, etykieta limitu MDD.
 
 ## Pliki
 
 - `src/swd/montecarlo.py`: bootstrap blokowy, `sample_indices`,
 - `src/swd/metrics.py`: `Evaluator` (K1-K4, CAGR, Sharpe), `irr`,
-- `src/swd/model.py`: domyślna stopa wolna od ryzyka,
+- `src/swd/model.py`: domyślna stopa wolna od ryzyka i jej źródło w docstringu,
+- `src/swd/locales/pl.toml`, `src/swd/locales/en.toml`: etykieta limitu obsunięcia wartości jednostki,
 - `tests/test_montecarlo.py`: kształt i zakres indeksów, ciągłość bloków, osiągalność każdego początku bloku, blok równy historii, kopiowanie całych wierszy i korelacji, powtarzalność,
-- `tests/test_metrics.py`: stopy bez dopłat, K2 na przykładzie, w którym saldo spada o 1,8%, a jednostka o 10%, K2 zgodne ze wzorem karty bez dopłat, K3, IRR na znanej stopie, CAGR z wartości netto, Sharpe z $r_f$ i bez, stopy z symulacji portfela o stałych wagach równe ważonym stopom klas,
-- `notes/implementation-roadmap.md`: statusy kroków 03, 05 i 06, zakres kroku 05,
+- `tests/test_metrics.py`: stopy bez dopłat, K2 na przykładzie, w którym saldo spada o 1,8%, a jednostka o 10%, K2 zgodne ze wzorem karty bez dopłat, K3, IRR na znanej stopie, IRR dla wartości końcowej NaN i nieskończonej, CAGR z wartości netto, Sharpe z $r_f$ i bez, stopy z symulacji portfela o stałych wagach równe ważonym stopom klas,
+- `notes/implementation-roadmap.md`: statusy kroków 03, 05 i 06, zakres kroków 05 i 11,
 - `notes/implementation/06-ahp-ranking.md`: status po merge'u.
