@@ -1,8 +1,8 @@
 """Streamlit application: from investor parameters to the ranking of rules A0-A3.
 
 Run with ``uv run streamlit run app.py``. The language is chosen in the sidebar or with the
-URL parameter ``?lang=en``. Simulation parameters take effect after the Recompute button,
-preferences and the drawdown limit change the ranking at once.
+URL parameter ``?lang=en``. Simulation parameters in the sidebar take effect after the
+Recompute button; preferences and the drawdown limit in the main area change the ranking at once.
 """
 
 from dataclasses import replace
@@ -15,7 +15,9 @@ from swd import (
     CRITERIA,
     DEFAULT_RETURNS_PATH,
     PAIRS,
+    PROFILE_COMPARISONS,
     PROFILES,
+    SAATY_SCALE,
     Ahp,
     Evaluator,
     MonteCarlo,
@@ -24,17 +26,21 @@ from swd import (
     Rule,
     StubSimulator,
     VariantResult,
+    VariantSummary,
     load_returns,
     make_rule,
+    nearest_saaty,
     synthetic_returns,
     ui,
 )
-from swd.ahp import PROFILE_COMPARISONS
-from swd.i18n import DEFAULT_LANGUAGE, LANGUAGES, t
-from swd.results import ranking_criteria
+from swd.i18n import DEFAULT_LANGUAGE, LANGUAGE_NAMES, LANGUAGES, t
 
-# VariantResult.summary() and VariantResult.value_bands() of one rule.
-Summary = tuple[pd.DataFrame, pd.DataFrame]
+# Session state key of comparison k (index in PAIRS) started from a profile. A bare string
+# literal here would be rendered by Streamlit magic, so this is a comment, not a docstring.
+PAIR_KEY = "pair_{k}_{profile}"
+
+# Choice widgets whose option labels depend on the language.
+LOCALIZED_CHOICES = ("account", "pref_mode", "profile")
 
 
 @st.cache_data(show_spinner=False)
@@ -47,7 +53,7 @@ def get_returns() -> tuple[pd.DataFrame, bool]:
 
 
 @st.cache_data(show_spinner=False)
-def simulate_variant(returns: pd.DataFrame, params: Params, code: str) -> Summary:
+def simulate_variant(returns: pd.DataFrame, params: Params, code: str) -> VariantSummary:
     """Simulate and evaluate one rule on the Monte Carlo paths (the same for every rule).
 
     Only the aggregated tables are returned and cached, not the histories of all paths, so
@@ -59,10 +65,10 @@ def simulate_variant(returns: pd.DataFrame, params: Params, code: str) -> Summar
     rule = make_rule(code, params)
     histories = [simulator.run(path, rule) for path in paths]
     result = VariantResult(Rule(code), histories, [evaluator.evaluate(h) for h in histories])
-    return result.summary(), result.value_bands()
+    return result.aggregate()
 
 
-def simulate(returns: pd.DataFrame, params: Params) -> dict[str, Summary]:
+def simulate(returns: pd.DataFrame, params: Params) -> dict[str, VariantSummary]:
     """Results of every rule. ``delta`` is reset for the rules that do not use it before the
     cached call, so changing it reruns only A2.
     """
@@ -77,9 +83,17 @@ def choose_language() -> str:
     requested = st.query_params.get("lang", DEFAULT_LANGUAGE)
     if requested not in LANGUAGES:
         requested = DEFAULT_LANGUAGE
-    lang = st.sidebar.selectbox(
-        "Język / Language", LANGUAGES, index=LANGUAGES.index(requested), format_func=str.upper
+    # After a click the new language is already in the session state.
+    current = st.session_state.get("lang") or requested
+    lang = st.sidebar.segmented_control(
+        f":material/language: {t('app.language', current)}",
+        LANGUAGES,
+        default=requested,
+        format_func=LANGUAGE_NAMES.get,
+        key="lang",
     )
+    # Clicking the selected option clears the selection; keep the current language then.
+    lang = lang or requested
     st.query_params["lang"] = lang
     return lang
 
@@ -156,107 +170,142 @@ def read_params(lang: str) -> Params | None:
             )
         st.form_submit_button(t("app.recompute", lang), type="primary", key="recompute")
     try:
-        weights = ui.target_weights(percent)
+        return Params(
+            initial_capital=initial_capital,
+            monthly_contribution=monthly_contribution,
+            target_weights=tuple(p / 100 for p in percent),
+            horizon_years=horizon_years,
+            commission_rate=commission_rate / 100,
+            commission_min=commission_min,
+            min_trade=min_trade,
+            tax_rate=0.0 if account == "ike" else defaults.tax_rate,
+            delta=delta / 100,
+            mdd_limit=None,
+        )
     except ValueError:
+        # The other inputs are bounded by their widgets, so only the weights can be invalid.
         st.error(t("app.weights_error", lang, total=sum(percent)))
         return None
-    return Params(
-        initial_capital=initial_capital,
-        monthly_contribution=monthly_contribution,
-        target_weights=weights,
-        horizon_years=horizon_years,
-        commission_rate=commission_rate / 100,
-        commission_min=commission_min,
-        min_trade=min_trade,
-        tax_rate=0.0 if account == "ike" else defaults.tax_rate,
-        delta=delta / 100,
-        mdd_limit=None,
+
+
+def keep_widget_state() -> None:
+    """Assign the state of choice widgets again, at the start of every run.
+
+    This keeps two kinds of state that Streamlit would lose:
+
+    - the custom comparisons while their sliders are hidden: Streamlit drops the state of a
+      keyed widget in a run that does not render it, e.g. after switching to a ready-made
+      profile; state assigned by the app survives until the sliders are shown again,
+    - choices after a language switch: Streamlit keeps the label of the chosen option, which
+      in the new language matches no option, so the widget would show no choice and fall back
+      to its default; state assigned by the app is sent again with the new labels.
+    """
+    for key in list(st.session_state):
+        if isinstance(key, str) and (key in LOCALIZED_CHOICES or key.startswith("pair_")):
+            st.session_state[key] = st.session_state[key]
+
+
+def pair_label(first: str, second: str, lang: str) -> str:
+    return t(
+        "pref.pair",
+        lang,
+        first=ui.criterion_name(first, lang),
+        second=ui.criterion_name(second, lang),
     )
+
+
+def read_comparisons(mode: str, profile: str, lang: str) -> list[float]:
+    """The 6 pairwise comparisons: those of ``profile`` shown as disabled sliders, or the
+    investor's own ones, started from ``profile`` and kept separately for each profile.
+    """
+    comparisons = []
+    for k, ((first, second), start) in enumerate(
+        zip(PAIRS, PROFILE_COMPARISONS[profile], strict=True)
+    ):
+        options = {
+            "label": pair_label(first, second, lang),
+            "options": SAATY_SCALE,
+            "format_func": lambda v, a=first, b=second: ui.saaty_label(v, a, b, lang),
+        }
+        if mode == "profile":
+            comparisons.append(
+                st.select_slider(**options, value=nearest_saaty(start), disabled=True)
+            )
+            continue
+        key = PAIR_KEY.format(k=k, profile=profile)
+        if key not in st.session_state:
+            st.session_state[key] = nearest_saaty(start)
+        comparisons.append(st.select_slider(**options, key=key))
+    return comparisons
 
 
 def read_mdd_limit(lang: str) -> float | None:
     """Investor's drawdown limit as a fraction, ``None`` when not set."""
-    sidebar = st.sidebar
-    sidebar.header(t("app.risk_limit", lang))
-    enabled = sidebar.checkbox(t("param.mdd_on", lang), value=True, key="mdd_on")
+    st.subheader(t("app.risk_limit", lang))
+    enabled = st.checkbox(t("param.mdd_on", lang), value=True, key="mdd_on")
     default = round(Params().mdd_limit * 100)
-    limit = sidebar.slider(
+    limit = st.slider(
         t("param.mdd_limit", lang), 5, 60, default, disabled=not enabled, key="mdd_limit"
     )
     return limit / 100 if enabled else None
 
 
-def show_preferences(lang: str) -> Ahp:
-    """Preference widgets: a ready-made profile or 6 pairwise comparisons, then the weights."""
-    mode = st.radio(
-        t("pref.mode", lang),
-        ("profile", "custom"),
-        format_func=lambda m: t(f"pref.mode_{m}", lang),
-        horizontal=True,
-        key="pref_mode",
-    )
-    profile = st.selectbox(
-        t("param.profile", lang),
-        list(PROFILES),
-        format_func=lambda p: t(f"profile.{p}", lang),
-        key="profile",
-    )
-    if mode == "profile":
-        ahp = Ahp.from_profile(profile)
-        comparisons = list(PROFILE_COMPARISONS[profile])
-    else:
-        st.caption(t("pref.custom_help", lang))
-        comparisons = []
-        for k, ((first, second), start) in enumerate(
-            zip(PAIRS, PROFILE_COMPARISONS[profile], strict=True)
-        ):
-            comparisons.append(
-                st.select_slider(
-                    t(
-                        "pref.pair",
-                        lang,
-                        first=ui.criterion_name(first, lang),
-                        second=ui.criterion_name(second, lang),
-                    ),
-                    options=ui.SAATY_SCALE,
-                    value=ui.nearest_saaty(start),
-                    format_func=lambda v, a=first, b=second: ui.saaty_label(v, a, b, lang),
-                    # One slider set per profile, so choosing a profile restarts from its values.
-                    key=f"pair_{k}_{profile}",
-                )
-            )
-        ahp = Ahp.from_comparisons(comparisons)
-
-    st.subheader(t("pref.weights", lang))
-    st.altair_chart(ui.weights_chart(ahp.weights, lang), width="stretch")
+def show_consistency(ahp: Ahp, comparisons: list[float], lang: str) -> None:
     cr = ui.format_number(ahp.cr, 3, lang)
     if ahp.is_consistent:
         st.success(t("pref.consistent", lang, cr=cr))
-    else:
-        worst, consistent = ahp.worst_pair()
-        first, second = PAIRS[worst]
-        current = comparisons[worst]
-        st.warning(
-            t(
-                "pref.inconsistent",
-                lang,
-                cr=cr,
-                first=first,
-                second=second,
-                current=ui.saaty_label(current, first, second, lang),
-                suggestion=ui.saaty_label(
-                    ui.saaty_towards(current, consistent), first, second, lang
-                ),
-            )
+        return
+    worst, suggestion = ahp.revision()
+    first, second = PAIRS[worst]
+    st.warning(
+        t(
+            "pref.inconsistent",
+            lang,
+            cr=cr,
+            first=first,
+            second=second,
+            current=ui.saaty_label(comparisons[worst], first, second, lang),
+            suggestion=ui.saaty_label(suggestion, first, second, lang),
         )
-    return ahp
+    )
+
+
+def show_preferences(lang: str) -> tuple[Ahp, float | None]:
+    """Preference inputs on the left, the resulting weights and CR on the right.
+
+    Returns the AHP weights and the drawdown limit.
+    """
+    inputs, outputs = st.columns(2, gap="large")
+    with inputs:
+        mode = st.radio(
+            t("pref.mode", lang),
+            ("profile", "custom"),
+            format_func=lambda m: t(f"pref.mode_{m}", lang),
+            horizontal=True,
+            key="pref_mode",
+        )
+        profile = st.selectbox(
+            t("param.profile", lang),
+            list(PROFILES),
+            format_func=lambda p: t(f"profile.{p}", lang),
+            key="profile",
+        )
+        st.caption(t(f"pref.{mode}_help", lang))
+        comparisons = read_comparisons(mode, profile, lang)
+        mdd_limit = read_mdd_limit(lang)
+    ahp = Ahp.from_comparisons(comparisons)
+    with outputs:
+        st.subheader(t("pref.weights", lang))
+        st.altair_chart(ui.weights_chart(ahp.weights, lang), width="stretch")
+        show_consistency(ahp, comparisons, lang)
+    return ahp, mdd_limit
 
 
 def show_results(
-    results: dict[str, Summary], criteria: pd.DataFrame, params: Params, lang: str
+    results: dict[str, VariantSummary], criteria: pd.DataFrame, params: Params, lang: str
 ) -> None:
     st.subheader(t("app.value_chart", lang))
-    bands = {code: value_bands for code, (_, value_bands) in results.items()}
+    bands = {code: result.value_bands for code, result in results.items()}
     contributions = Evaluator(params).contributions(params.months)
     data = ui.value_chart_data(bands, contributions, lang)
     st.altair_chart(ui.value_chart(data, lang), width="stretch")
@@ -265,7 +314,7 @@ def show_results(
     st.subheader(t("app.criteria_table", lang))
     st.dataframe(ui.criteria_view(criteria, lang))
     with st.expander(t("app.distribution", lang)):
-        summaries = {code: summary for code, (summary, _) in results.items()}
+        summaries = {code: result.summary for code, result in results.items()}
         st.dataframe(ui.distribution_view(summaries, lang))
     with st.expander(t("app.rule_descriptions", lang)):
         for code in Rule:
@@ -314,8 +363,8 @@ def main() -> None:
     lang = choose_language()
     st.title(t("app.title", lang))
     st.info(t("app.stub_notice", lang))
+    keep_widget_state()
     params = read_params(lang)
-    mdd_limit = read_mdd_limit(lang)
     if params is None:
         st.stop()
 
@@ -324,16 +373,16 @@ def main() -> None:
         st.warning(t("app.synthetic_data", lang, path=DEFAULT_RETURNS_PATH.as_posix()))
     with st.spinner(t("app.running", lang, n=MonteCarlo().n)):
         results = simulate(returns, params)
-    criteria = pd.DataFrame(
-        {code: ranking_criteria(summary) for code, (summary, _) in results.items()}
-    ).T[list(CRITERIA)]
+    criteria = pd.DataFrame({code: result.criteria() for code, result in results.items()}).T[
+        list(CRITERIA)
+    ]
 
     recommendation = st.container()
     preferences_tab, results_tab, ranking_tab = st.tabs(
         [t(f"app.tab_{name}", lang) for name in ("preferences", "results", "ranking")]
     )
     with preferences_tab:
-        ahp = show_preferences(lang)
+        ahp, mdd_limit = show_preferences(lang)
     ranker = Ranker(ahp.weights, mdd_limit)
     ranking = ranker.rank(criteria)
     with results_tab:

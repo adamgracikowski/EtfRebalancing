@@ -1,5 +1,6 @@
 """AHP weights of criteria K1-K4 and the weighted ranking of alternatives A0-A3."""
 
+import math
 from collections.abc import Sequence
 from itertools import combinations
 
@@ -18,8 +19,16 @@ size n, the denominator of the consistency ratio."""
 CONSTANT_RTOL = 1e-9
 """Relative difference below which ``Ranker`` treats the values of a criterion as equal."""
 
-SAATY_MIN = 1 / 9
-SAATY_MAX = 9.0
+SAATY_SCALE: tuple[float, ...] = (
+    *(float(k) for k in range(9, 1, -1)),
+    1.0,
+    *(1 / k for k in range(2, 10)),
+)
+"""Values of one comparison (Ki, Kj) on the Saaty scale, from "Ki 9 times as important" through
+"equally important" to "Kj 9 times as important"."""
+
+SAATY_MIN = SAATY_SCALE[-1]
+SAATY_MAX = SAATY_SCALE[0]
 
 PAIRS: tuple[tuple[str, str], ...] = tuple(combinations(CRITERIA, 2))
 """Criteria pairs compared by the investor, in the order of ``Ahp.from_comparisons``:
@@ -36,6 +45,30 @@ PROFILE_COMPARISONS: dict[str, tuple[float, ...]] = {
 - balanced: final value (K1) and drawdown (K2) equally important, then K3 and K4,
 - growth: final value (K1) clearly first, the rest close to each other.
 """
+
+
+def nearest_saaty(value: float) -> float:
+    """Value of ``SAATY_SCALE`` closest to a positive ``value`` on a logarithmic scale."""
+    if value <= 0:
+        raise ValueError("value must be positive")
+    return min(SAATY_SCALE, key=lambda s: abs(math.log(s / value)))
+
+
+def saaty_towards(current: float, target: float) -> float:
+    """``target`` rounded to ``SAATY_SCALE``, at least one step away from ``current``.
+
+    When rounding gives back the current value, the result is the neighbouring scale value in
+    the direction of ``target``, so a revised comparison always differs from the current one
+    (unless ``target`` equals ``current`` or the scale ends).
+    """
+    current = nearest_saaty(current)
+    suggestion = nearest_saaty(target)
+    if suggestion != current or math.isclose(target, current):
+        return suggestion
+    position = SAATY_SCALE.index(current)
+    # The scale is descending, so a larger value is one position to the left.
+    position += -1 if target > current else 1
+    return SAATY_SCALE[min(max(position, 0), len(SAATY_SCALE) - 1)]
 
 
 def comparison_matrix(comparisons: Sequence[float]) -> np.ndarray:
@@ -132,6 +165,19 @@ class Ahp:
             departures.append((abs(np.log(self.matrix[i, j] / consistent)), consistent))
         worst = max(range(len(PAIRS)), key=lambda k: departures[k][0])
         return worst, float(departures[worst][1])
+
+    def revision(self) -> tuple[int, float]:
+        """``worst_pair`` with the suggested comparison on ``SAATY_SCALE``.
+
+        Returns the index in ``PAIRS`` of the comparison to revise and the scale value closest
+        to the consistent one, at least one step away from the current comparison
+        (``saaty_towards``).
+        """
+        worst, consistent = self.worst_pair()
+        first, second = PAIRS[worst]
+        index = {code: i for i, code in enumerate(CRITERIA)}
+        current = float(self.matrix[index[first], index[second]])
+        return worst, saaty_towards(current, consistent)
 
     @classmethod
     def from_comparisons(cls, comparisons: Sequence[float]) -> "Ahp":

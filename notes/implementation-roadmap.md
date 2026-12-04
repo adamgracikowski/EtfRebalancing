@@ -171,7 +171,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - `st.cache_data` na wynikach symulacji, żeby zmiana wag nie uruchamiała Monte Carlo od nowa,
   - wszystkie teksty przez `t()` z kluczami w `src/swd/locales/pl.toml` i `en.toml`,
   - do czasu kroku 08 aplikacja działa na zaślepkach.
-- **Rezultaty:** `app.py`, `src/swd/ui.py`.
+- **Rezultaty:** `app.py`, `src/swd/ui/`.
 - **Gotowe, gdy:** cały przepływ da się przejść w aplikacji na zaślepkach.
 
 #### Krok 08. Integracja, prototyp działa (kamień milowy)

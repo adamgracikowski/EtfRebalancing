@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from swd import ui
-from swd.i18n import LANGUAGES, t
+from swd import PROFILE_COMPARISONS, SAATY_SCALE, ui
+from swd.i18n import LANGUAGE_NAMES, LANGUAGES, t
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
@@ -31,6 +31,31 @@ def test_app_runs_in_each_language(lang):
     assert t("pref.consistent", lang, cr="").split(":")[0] in app.success[1].value
 
 
+def test_language_switch():
+    app = start()
+    app.selectbox(key="profile").set_value("growth").run()
+    app.radio(key="pref_mode").set_value("custom").run()
+    switch = app.segmented_control(key="lang")
+    assert switch.value == "pl"
+    assert list(switch.options) == [LANGUAGE_NAMES[lang] for lang in LANGUAGES]
+    switch.set_value("en").run()
+    assert not app.exception
+    assert app.title[0].value == t("app.title", "en")
+    assert app.segmented_control(key="lang").label.endswith(t("app.language", "en"))
+    # Choices survive the switch although their labels change.
+    assert app.selectbox(key="profile").value == "growth"
+    assert app.radio(key="pref_mode").value == "custom"
+    assert app.query_params["lang"] == "en"
+
+
+def test_profile_mode_shows_profile_comparisons_disabled():
+    app = start()
+    sliders = app.select_slider
+    assert len(sliders) == 6
+    assert all(slider.disabled for slider in sliders)
+    assert [slider.value for slider in sliders] == pytest.approx(PROFILE_COMPARISONS["cautious"])
+
+
 def test_custom_comparisons_show_cr_and_keep_ranking():
     app = start()
     app.radio(key="pref_mode").set_value("custom").run()
@@ -42,7 +67,7 @@ def test_custom_comparisons_show_cr_and_keep_ranking():
     # K1 > K2 > K3 strongly but K3 > K1: an intransitive set of judgements.
     app.select_slider(key="pair_0_cautious").set_value(9.0)
     app.select_slider(key="pair_3_cautious").set_value(9.0)
-    app.select_slider(key="pair_1_cautious").set_value(ui.SAATY_SCALE[-1])
+    app.select_slider(key="pair_1_cautious").set_value(SAATY_SCALE[-1])
     app.run()
     assert not app.exception
     warning = app.warning[0].value
@@ -51,6 +76,31 @@ def test_custom_comparisons_show_cr_and_keep_ranking():
     assert "CR =" in warning
     # The ranking is still computed.
     assert len(app.dataframe) == 3
+
+
+def test_custom_comparisons_survive_mode_and_profile_changes():
+    app = start()
+    app.radio(key="pref_mode").set_value("custom").run()
+    app.select_slider(key="pair_0_cautious").set_value(9.0).run()
+
+    app.radio(key="pref_mode").set_value("profile").run()
+    assert not app.exception
+    assert app.select_slider[0].value == pytest.approx(PROFILE_COMPARISONS["cautious"][0])
+    app.radio(key="pref_mode").set_value("custom").run()
+    assert app.select_slider(key="pair_0_cautious").value == 9.0
+
+    # Another profile starts from its own comparisons, the first one keeps the changes.
+    app.selectbox(key="profile").set_value("growth").run()
+    assert app.select_slider(key="pair_0_growth").value == PROFILE_COMPARISONS["growth"][0]
+    app.selectbox(key="profile").set_value("cautious").run()
+    assert not app.exception
+    assert app.select_slider(key="pair_0_cautious").value == 9.0
+    # Only the consistency warning, no Streamlit warning about the widget state.
+    assert [w.value.split(":")[0] for w in app.warning] == [
+        t("pref.inconsistent", "pl", cr="", first="", second="", current="", suggestion="").split(
+            ":"
+        )[0]
+    ]
 
 
 def test_mdd_limit_can_be_switched_off():

@@ -134,3 +134,26 @@ class VariantResult:
         result = paths.quantile(list(PERCENTILES.values()), axis=1).T
         result.columns = list(PERCENTILES)
         return result
+
+    def aggregate(self) -> "VariantSummary":
+        """``summary()`` and ``value_bands()`` without the histories of all paths."""
+        return VariantSummary(self.rule, self.summary(), self.value_bands())
+
+
+@dataclass(frozen=True, eq=False)
+class VariantSummary:
+    """Aggregated results of one rule, small enough to cache and pass to the display layer.
+
+    Attributes:
+        rule: the rule.
+        summary: ``VariantResult.summary()``, percentiles and means of every measure.
+        value_bands: ``VariantResult.value_bands()``, percentiles of the net value by month.
+    """
+
+    rule: Rule
+    summary: pd.DataFrame
+    value_bands: pd.DataFrame
+
+    def criteria(self) -> pd.Series:
+        """Criteria K1-K4 as they enter the ranking (``ranking_criteria``)."""
+        return ranking_criteria(self.summary)
