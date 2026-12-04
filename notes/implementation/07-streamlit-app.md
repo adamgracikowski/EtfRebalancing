@@ -1,6 +1,6 @@
 # Krok 07. Aplikacja Streamlit
 
-Status: w review (PR #7). Commity: `a6436c7 add streamlit app plan`, `701f4dc add ahp consistency hint`, `20db3b9 build streamlit app`. Branch `feature/streamlit-app` z `origin/main` (merge PR #6: `ee7000f`).
+Status: w review (PR #7). Commity: `a6436c7 add streamlit app plan`, `701f4dc add ahp consistency hint`, `20db3b9 build streamlit app`, `7287ecf mark streamlit app in review`, `cf0abf4 address streamlit app review`. Branch `feature/streamlit-app` z `origin/main` (merge PR #6: `ee7000f`).
 
 ## Zakres
 
