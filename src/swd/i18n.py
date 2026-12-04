@@ -6,6 +6,8 @@ from importlib import resources
 
 LANGUAGES: tuple[str, ...] = ("pl", "en")
 DEFAULT_LANGUAGE = "pl"
+LANGUAGE_NAMES: dict[str, str] = {"pl": "Polski", "en": "English"}
+"""Name of each language in that language, for the language switch."""
 
 
 def _flatten(table: dict, prefix: str = "") -> dict[str, str]:

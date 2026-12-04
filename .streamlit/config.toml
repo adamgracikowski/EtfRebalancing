@@ -1,0 +1,4 @@
+# Widget theme. primaryColor is the color of rule A0 in swd.ui.theme.PALETTE, so widgets and
+# charts share one palette.
+[theme]
+primaryColor = "#257de0"

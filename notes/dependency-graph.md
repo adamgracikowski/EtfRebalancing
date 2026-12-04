@@ -18,7 +18,7 @@ flowchart TD
         S04["04. Silnik A0-A3<br/>MK"]
         S05["<s>05. Monte Carlo i K1-K4<br/>MF</s>"]
         S06["<s>06. AHP i ranking<br/>MF</s>"]
-        S07["07. Streamlit<br/>MF"]
+        S07["<s>07. Streamlit<br/>MF</s>"]
         S08{{"08. Integracja - prototyp działa<br/>MF"}}
         S09["09. Walidacja i scenariusze<br/>AG"]
         S10["10. Kalibracja i wnioski<br/>MK"]
@@ -50,7 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S05,S06 done
+    class S00,S01,S02,S03,S05,S06,S07 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -74,7 +74,7 @@ flowchart TD
 | 04. Silnik symulacji A0-A3 | MK | 02, 03 | 08, 09 | 05, 06, 07 |
 | ~~05. Monte Carlo i wskaźniki K1-K4~~ | MF | 02, 03 | 08, 09 | 04 |
 | ~~06. AHP i ranking~~ | MF | 02 | 07 | 01, 03, 04 |
-| 07. Aplikacja Streamlit | MF | 02, 06 | 08 | 01, 03, 04 |
+| ~~07. Aplikacja Streamlit~~ | MF | 02, 06 | 08 | 01, 03, 04 |
 | 08. Integracja, prototyp działa | MF | 04, 05, 07 | 10, 11 | 09 |
 | 09. Walidacja silnika i scenariusze historyczne | AG | 04, 05 | 10, 11 | 08 |
 | 10. Kalibracja, wrażliwość i wnioski | MK | 08, 09 | 11 | brak |

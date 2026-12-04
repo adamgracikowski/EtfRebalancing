@@ -199,6 +199,12 @@ def test_full_pipeline(params, returns):
     assert list(bands.columns) == list(PERCENTILES)
     pd.testing.assert_index_equal(bands.index, paths[0].index)
 
+    aggregated = variants[Rule.A1].aggregate()
+    assert aggregated.rule == Rule.A1
+    pd.testing.assert_frame_equal(aggregated.summary, summary)
+    pd.testing.assert_frame_equal(aggregated.value_bands, bands)
+    pd.testing.assert_series_equal(aggregated.criteria(), criteria)
+
     results = pd.DataFrame({code.value: v.criteria() for code, v in variants.items()}).T
     ranking = Ranker(Ahp.from_profile("balanced").weights, params.mdd_limit).rank(results)
     assert set(ranking.index) == {r.value for r in Rule}

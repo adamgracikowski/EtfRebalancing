@@ -5,6 +5,7 @@ description = "Decision support system for choosing an ETF portfolio rebalancing
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "altair>=6.3.0",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "requests>=2.34.2",

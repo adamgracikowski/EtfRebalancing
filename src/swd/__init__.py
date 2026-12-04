@@ -1,6 +1,17 @@
 """Decision support system for choosing an ETF portfolio rebalancing rule (A0-A3)."""
 
-from swd.ahp import CR_THRESHOLD, PAIRS, PROFILES, Ahp, Ranker, comparison_matrix
+from swd.ahp import (
+    CR_THRESHOLD,
+    PAIRS,
+    PROFILE_COMPARISONS,
+    PROFILES,
+    SAATY_SCALE,
+    Ahp,
+    Ranker,
+    comparison_matrix,
+    nearest_saaty,
+    saaty_towards,
+)
 from swd.data import DEFAULT_RETURNS_PATH, load_returns, synthetic_returns
 from swd.metrics import Evaluator
 from swd.model import ASSETS, CRITERIA, Params, Rule
@@ -12,6 +23,8 @@ from swd.results import (
     History,
     Metrics,
     VariantResult,
+    VariantSummary,
+    ranking_criteria,
 )
 from swd.rules import BuyAndHold, Calendar, CashFlow, RebalancingRule, Threshold, make_rule
 from swd.simulate import Simulator, StubSimulator
@@ -25,7 +38,9 @@ __all__ = [
     "PAIRS",
     "PERCENTILES",
     "PROFILES",
+    "PROFILE_COMPARISONS",
     "RANKING_STATISTICS",
+    "SAATY_SCALE",
     "Ahp",
     "BuyAndHold",
     "Calendar",
@@ -42,8 +57,12 @@ __all__ = [
     "StubSimulator",
     "Threshold",
     "VariantResult",
+    "VariantSummary",
     "comparison_matrix",
     "load_returns",
     "make_rule",
+    "nearest_saaty",
+    "ranking_criteria",
+    "saaty_towards",
     "synthetic_returns",
 ]
