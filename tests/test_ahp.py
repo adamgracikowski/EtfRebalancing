@@ -1,8 +1,21 @@
+from itertools import pairwise
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from swd import CRITERIA, PAIRS, PROFILES, Ahp, Ranker, Rule, comparison_matrix
+from swd import (
+    CRITERIA,
+    PAIRS,
+    PROFILES,
+    SAATY_SCALE,
+    Ahp,
+    Ranker,
+    Rule,
+    comparison_matrix,
+    nearest_saaty,
+    saaty_towards,
+)
 from swd.ahp import CR_THRESHOLD, PROFILE_COMPARISONS, RANDOM_INDEX
 
 RULES = [r.value for r in Rule]
@@ -108,6 +121,84 @@ def test_from_comparisons_equals_matrix_constructor():
     assert Ahp.from_comparisons(values).weights == pytest.approx(
         Ahp(comparison_matrix(values)).weights
     )
+
+
+@pytest.mark.parametrize("factor", [1 / 6, 6])
+@pytest.mark.parametrize("pair", range(len(PAIRS)))
+def test_worst_pair_finds_perturbed_comparison(pair, factor):
+    weights = np.array([0.4, 0.3, 0.2, 0.1])
+    index = {code: i for i, code in enumerate(CRITERIA)}
+    consistent = [weights[index[a]] / weights[index[b]] for a, b in PAIRS]
+    comparisons = list(consistent)
+    comparisons[pair] = float(np.clip(consistent[pair] * factor, 1 / 9, 9))
+    ahp = Ahp.from_comparisons(comparisons)
+    worst, suggestion = ahp.worst_pair()
+    assert worst == pair
+    # The hint moves the comparison back towards the consistent value and lowers CR.
+    low, high = sorted([comparisons[pair], consistent[pair]])
+    assert low < suggestion < high
+    comparisons[pair] = suggestion
+    assert Ahp.from_comparisons(comparisons).cr < ahp.cr
+
+
+def test_worst_pair_of_consistent_matrix_suggests_the_same_value():
+    ahp = Ahp.from_comparisons([2, 4, 8, 2, 4, 2])
+    worst, suggestion = ahp.worst_pair()
+    assert suggestion == pytest.approx([2, 4, 8, 2, 4, 2][worst])
+
+
+def test_revision_suggests_a_scale_value_towards_the_weights():
+    # K1 > K2 > K3 strongly, but K3 > K1: an intransitive set of judgements.
+    comparisons = [9, 1 / 9, 4, 9, 3, 2]
+    ahp = Ahp.from_comparisons(comparisons)
+    assert not ahp.is_consistent
+    worst, suggestion = ahp.revision()
+    first_worst, consistent = ahp.worst_pair()
+    assert worst == first_worst
+    assert suggestion in SAATY_SCALE
+    assert suggestion != comparisons[worst]
+    # The suggestion moves from the current comparison towards the consistent value.
+    assert (suggestion > comparisons[worst]) == (consistent > comparisons[worst])
+
+
+def test_saaty_scale_is_descending_and_reciprocal():
+    assert len(SAATY_SCALE) == 17
+    assert SAATY_SCALE[0] == 9 and SAATY_SCALE[8] == 1
+    assert SAATY_SCALE[-1] == pytest.approx(1 / 9)
+    assert all(a > b for a, b in pairwise(SAATY_SCALE))
+    for value, mirrored in zip(SAATY_SCALE, reversed(SAATY_SCALE), strict=True):
+        assert value * mirrored == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(("value", "expected"), [(2.4, 2.0), (0.3, 1 / 3), (12.0, 9.0), (1.1, 1.0)])
+def test_nearest_saaty(value, expected):
+    assert nearest_saaty(value) == pytest.approx(expected)
+
+
+def test_scale_values_and_profiles_round_to_themselves():
+    for value in SAATY_SCALE:
+        assert nearest_saaty(value) == value
+    for comparisons in PROFILE_COMPARISONS.values():
+        for value in comparisons:
+            assert nearest_saaty(value) == pytest.approx(value)
+
+
+def test_nearest_saaty_rejects_non_positive_values():
+    with pytest.raises(ValueError):
+        nearest_saaty(0.0)
+
+
+def test_saaty_towards_rounds_target():
+    assert saaty_towards(1.0, 3.2) == 3.0
+    assert saaty_towards(2.0, 0.26) == pytest.approx(1 / 4)
+
+
+def test_saaty_towards_moves_at_least_one_step():
+    # 3.3 rounds back to the current 3, so the hint moves one step up the scale.
+    assert saaty_towards(3.0, 3.3) == 4.0
+    assert saaty_towards(3.0, 2.8) == 2.0
+    assert saaty_towards(1 / 2, 0.45) == pytest.approx(1 / 3)
+    assert saaty_towards(9.0, 9.5) == 9.0
 
 
 @pytest.mark.parametrize("name", list(PROFILES))

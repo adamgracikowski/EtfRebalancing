@@ -15,7 +15,14 @@ uv sync
 uv run streamlit run app.py
 ```
 
-The application opens in Polish. Switch the language in the sidebar or open it with `?lang=en` in the URL. It reads monthly returns from `data/returns.csv` and falls back to synthetic returns when the file is missing.
+The application opens in Polish. Switch the language at the top of the sidebar or open it with `?lang=en` in the URL. The widget theme is set in `.streamlit/config.toml`, the chart colors in `src/swd/ui/theme.py`. It reads monthly returns from `data/returns.csv` and falls back to synthetic returns when the file is missing.
+
+- Sidebar: simulation parameters (capital, contribution, horizon, target weights, account type, A2 threshold, transaction costs) take effect after **Recompute**. Everything in the main area applies at once.
+- **Preferences** tab: a ready-made investor profile or 6 pairwise comparisons on the Saaty scale and the optional drawdown limit, with the AHP weights and the consistency ratio (CR). For CR of 0.10 or more the app names the comparison to revise.
+- **Results** tab: net value of A0-A3 (median and 10-90 percentile band), criteria K1-K4 and their distribution across Monte Carlo paths.
+- **Ranking** tab: weighted-sum ranking, contribution of each criterion to the score and the drawdown limit flag.
+
+After changing code in `src/swd/`, restart the server: Streamlit reloads `app.py` only.
 
 ## Market data
 
@@ -47,8 +54,9 @@ Add dependencies with `uv add <package>` (or `uv add --dev <package>` for tools)
 ```
 app.py               Streamlit application
 src/swd/             package: model, data, rules, simulation, Monte Carlo, metrics, AHP
+src/swd/ui/          display layer of the app: labels, number formatting, tables, charts
 src/swd/marketdata/  market data download (swd-download)
-tests/               pytest tests
+tests/               pytest tests (tests/ui/ for src/swd/ui/)
 data/                market data (prices.csv, returns.csv)
 docs/                LaTeX documents
 notes/               roadmap and step plans
