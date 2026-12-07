@@ -27,7 +27,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `merged` | #7 | `dfd9dfa` | `07-streamlit-app.md` |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
-| 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `in progress` | | | `09-engine-validation.md` |
+| 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `in review` | #10 | | `09-engine-validation.md` |
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `planned` | | | |
 | 11 | Raport Z2 | AG | `docs/report` | `planned` | | | |
 | 12 | Prezentacja (ok. 8 min) | MK | `docs/presentation` | `planned` | | | |

@@ -1,6 +1,6 @@
 # Krok 09. Walidacja silnika i scenariusze historyczne
 
-Status: w trakcie realizacji. Branch `experiment/engine-validation` z `origin/main` (merge PR #8: `c844f38`).
+Status: w review (PR #10). Commity: `cd8d9a3 add engine validation plan`, `f0c3a3f add engine reference checks`, `27dab59 add crisis scenarios`, `108d3c3 add calculator comparison`. Branch `experiment/engine-validation` z `origin/main` (merge PR #8: `c844f38`). Review na tym etapie pominięte na życzenie.
 
 ## Context
 
