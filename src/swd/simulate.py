@@ -71,11 +71,14 @@ class PortfolioSimulator:
     """Tax- and cost-aware implementation of ``Simulator``.
 
     Tracks the market value and average-cost tax basis of each asset class plus uninvested
-    cash. Each month adds the contribution to cash, asks the rule for intended trades,
-    executes sales before purchases while skipping trades below ``Params.min_trade``, charges
-    broker commissions and capital gains tax on realized gains, and applies the month's
-    returns to the ETF holdings. ``net_value`` deducts the tax a full liquidation at the end
-    of the month would cost (per asset class, without loss offsetting).
+    cash (free cash and per-class earmarked cash from skipped purchases below
+    ``Params.min_trade``). Each month adds the contribution to free cash, asks the rule for
+    intended trades (pooling and clearing earmarks in months that rebalance to target weights,
+    or adding each class's earmarked cash to its new purchase otherwise), executes sales
+    before purchases while earmarking purchases below ``Params.min_trade`` for the same class,
+    charges broker commissions and capital gains tax on realized gains, and applies the
+    month's returns to the ETF holdings. ``net_value`` deducts the tax a full liquidation at
+    the end of the month would cost (per asset class, without loss offsetting).
     """
 
     def __init__(self, params: Params) -> None:
@@ -99,12 +102,33 @@ class PortfolioSimulator:
 
         values = np.zeros(n_assets, dtype=float)
         cost_basis = np.zeros(n_assets, dtype=float)
+        earmarked = np.zeros(n_assets, dtype=float)
         cash = 0.0
         rows = np.zeros((n_months, len(HISTORY_COLUMNS)), dtype=float)
 
         for t, date in enumerate(returns.index):
             cash += initial_capital if t == 0 else monthly_contribution
-            intended = rule.target_trades(date, values, target, cash)
+
+            if hasattr(rule, "rebalances"):
+                rebalancing = rule.rebalances(date, values, target)
+            elif earmarked.sum() > _EPS and values.sum() > 0.0:
+                pooled = cash + float(earmarked.sum())
+                probe = rule.target_trades(date, values, target, pooled)
+                rebalancing = np.allclose(probe, (values.sum() + pooled) * target - values)
+            else:
+                rebalancing = False
+
+            if rebalancing:
+                cash += float(earmarked.sum())
+                earmarked.fill(0.0)
+                intended = np.asarray(rule.target_trades(date, values, target, cash), dtype=float)
+            else:
+                intended_new = np.asarray(
+                    rule.target_trades(date, values, target, cash), dtype=float
+                )
+                intended = intended_new + earmarked
+                cash += float(earmarked.sum())
+                earmarked.fill(0.0)
 
             month_trades = 0
             month_tax = 0.0
@@ -133,47 +157,42 @@ class PortfolioSimulator:
                 month_tax += tax
                 month_comm += comm
 
-            # 2. Execute purchases within available cash (no leverage, cash >= 0).
-            buy_indices = [j for j in range(n_assets) if float(intended[j]) >= trade_floor]
-            if buy_indices and cash > 0.0:
-                buy_amounts = [float(intended[j]) for j in buy_indices]
-                buy_comms = [
-                    max(amt * comm_rate, comm_min) if has_comm else 0.0 for amt in buy_amounts
-                ]
-                total_needed = sum(buy_amounts) + sum(buy_comms)
-                if total_needed <= cash + _EPS:
-                    for j, amt, comm in zip(buy_indices, buy_amounts, buy_comms, strict=True):
-                        values[j] += amt
-                        cost_basis[j] += amt
-                        month_trades += 1
-                        month_comm += comm
-                    cash = max(cash - total_needed, 0.0)
-                else:
-                    intended_sum = sum(buy_amounts)
-                    spent = 0.0
-                    for j, amt in zip(buy_indices, buy_amounts, strict=True):
-                        gross = cash * (amt / intended_sum)
-                        if gross < trade_floor:
+            # 2. Execute purchases within available cash; skipped shares stay earmarked per class.
+            pos_intended = np.maximum(intended, 0.0)
+            pos_sum = float(pos_intended.sum())
+            if pos_sum > _EPS and cash > 0.0:
+                scale = min(1.0, cash / pos_sum)
+                allocated = 0.0
+                for j in range(n_assets):
+                    gross = float(pos_intended[j]) * scale
+                    if gross <= 0.0:
+                        continue
+                    if gross < trade_floor:
+                        earmarked[j] += gross
+                        allocated += gross
+                        continue
+                    if has_comm:
+                        invested = min(gross / (1.0 + comm_rate), gross - comm_min)
+                        if invested <= 0.0:
+                            earmarked[j] += gross
+                            allocated += gross
                             continue
-                        if has_comm:
-                            invested = min(gross / (1.0 + comm_rate), gross - comm_min)
-                            if invested <= 0.0:
-                                continue
-                            comm = gross - invested
-                        else:
-                            invested = gross
-                            comm = 0.0
-                        values[j] += invested
-                        cost_basis[j] += invested
-                        spent += invested + comm
-                        month_trades += 1
-                        month_comm += comm
-                    cash = max(cash - spent, 0.0)
+                        comm = gross - invested
+                    else:
+                        invested = gross
+                        comm = 0.0
+                    values[j] += invested
+                    cost_basis[j] += invested
+                    allocated += invested + comm
+                    month_trades += 1
+                    month_comm += comm
+                cash = max(cash - allocated, 0.0)
 
             # 3. Apply monthly returns to ETF holdings (cash earns no interest).
             values = values * growth[t]
             invested_total = float(values.sum())
-            total = invested_total + cash
+            total_cash = cash + float(earmarked.sum())
+            total = invested_total + total_cash
             if tax_rate > 0.0:
                 liquidation_tax = tax_rate * float(np.maximum(values - cost_basis, 0.0).sum())
             else:
@@ -183,7 +202,7 @@ class PortfolioSimulator:
             rows[t] = [
                 total,
                 net_value,
-                cash,
+                total_cash,
                 *weights,
                 month_trades,
                 month_tax,

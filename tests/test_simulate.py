@@ -217,6 +217,92 @@ def test_min_trade_accumulates_cash_until_threshold():
     np.testing.assert_allclose(frame["w_stocks"], [0.0, 0.0, 1.0, 1.0])
 
 
+def test_default_params_a0_earmarks_cash_and_buys_bonds_and_gold():
+    """Under default Params (1 000 PLN/month, 60/30/10, min_trade = 500 PLN), skipped shares
+    are earmarked per class so bonds (300 PLN/month) are bought every 2nd month and gold
+    (100 PLN/month) every 5th month instead of being redirected to stocks.
+    """
+    params = Params()
+    returns = make_returns([(0.0, 0.0, 0.0)] * 6, start="2024-01-31")
+    frame = PortfolioSimulator(params).run(returns, BuyAndHold()).frame
+
+    # Month 0: all 3 classes bought (cash 0).
+    # Month 1: stocks (600), earmarked [0, 300, 100] -> cash 400, trades 1.
+    # Month 2: stocks (600) + bonds (600), earmarked [0, 0, 200] -> cash 200, trades 2.
+    # Month 3: stocks (600), earmarked [0, 300, 300] -> cash 600, trades 1.
+    # Month 4: stocks (600) + bonds (600), earmarked [0, 0, 400] -> cash 400, trades 2.
+    # Month 5: stocks (600) + gold (500), earmarked [0, 300, 0] -> cash 300, trades 2.
+    assert list(frame["trades"]) == [3, 1, 2, 1, 2, 2]
+    np.testing.assert_allclose(frame["cash"], [0.0, 400.0, 200.0, 600.0, 400.0, 300.0])
+
+    invested = frame["value"] - frame["cash"]
+    bonds_val = invested * frame["w_bonds"]
+    gold_val = invested * frame["w_gold"]
+    # Bonds increased in months 2 and 4 (+595 PLN each after 5 PLN min commission).
+    assert bonds_val.iloc[2] - bonds_val.iloc[1] == pytest.approx(595.0)
+    assert bonds_val.iloc[4] - bonds_val.iloc[3] == pytest.approx(595.0)
+    # Gold increased in month 5 (+495 PLN after 5 PLN min commission).
+    assert gold_val.iloc[5] - gold_val.iloc[4] == pytest.approx(495.0)
+
+
+def test_rebalancing_month_clears_earmarks_without_double_counting():
+    params = Params(
+        initial_capital=100_000.0,
+        monthly_contribution=1_000.0,
+        commission_rate=0.0,
+        commission_min=0.0,
+        min_trade=500.0,
+        tax_rate=0.0,
+    )
+    # Nov (m0): initial 100k -> [60k, 30k, 10k].
+    # Dec (m1): +1k -> stocks +600, earmarked [0, 300, 100]; stocks +20% -> [72720, 30000, 10000].
+    # Jan (m2): +1k -> total wealth 112720 + 400 + 1000 = 114120; Calendar rebalances to exact
+    # 60/30/10 ([68472, 34236, 11412]), all three trades exceed 500 PLN so cash becomes 0.
+    returns = make_returns(
+        [(0.0, 0.0, 0.0), (0.20, 0.0, 0.0), (0.0, 0.0, 0.0)],
+        start="2024-11-30",
+    )
+    frame = PortfolioSimulator(params).run(returns, Calendar()).frame
+    assert frame["cash"].iloc[1] == pytest.approx(400.0)
+    assert frame["cash"].iloc[2] == pytest.approx(0.0)
+    assert frame["value"].iloc[2] == pytest.approx(114_120.0)
+    np.testing.assert_allclose(
+        frame.loc[frame.index[2], [f"w_{asset}" for asset in ASSETS]],
+        [0.6, 0.3, 0.1],
+    )
+
+
+def test_custom_protocol_rule_without_rebalances_method_clears_earmarks():
+    class CustomRebalanceOnMonth2:
+        code = Rule.A1
+
+        def target_trades(self, date, values, target_weights, cash):
+            if date.month == 3 and values.sum() > 0:
+                return (values.sum() + cash) * target_weights - values
+            return cash * target_weights
+
+    params = Params(
+        initial_capital=100_000.0,
+        monthly_contribution=1_000.0,
+        commission_rate=0.0,
+        commission_min=0.0,
+        min_trade=500.0,
+        tax_rate=0.0,
+    )
+    returns = make_returns(
+        [(0.0, 0.0, 0.0), (0.20, 0.0, 0.0), (0.0, 0.0, 0.0)],
+        start="2024-01-31",
+    )
+    rule = CustomRebalanceOnMonth2()
+    frame = PortfolioSimulator(params).run(returns, rule).frame
+    assert frame["cash"].iloc[1] == pytest.approx(400.0)
+    assert frame["cash"].iloc[2] == pytest.approx(0.0)
+    np.testing.assert_allclose(
+        frame.loc[frame.index[2], [f"w_{asset}" for asset in ASSETS]],
+        [0.6, 0.3, 0.1],
+    )
+
+
 def test_minimum_commission_applies_to_small_trades_and_percentage_to_large():
     params = Params(
         initial_capital=1_000.0,

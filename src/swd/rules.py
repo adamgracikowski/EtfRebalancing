@@ -53,6 +53,14 @@ class BuyAndHold:
 
     code = Rule.A0
 
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        return False
+
     def target_trades(self, date, values, target_weights, cash):
         return cash * target_weights
 
@@ -66,6 +74,14 @@ class Calendar:
 
     code = Rule.A1
 
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        return bool(values.sum() > 0 and date.month == 1)
+
     def target_trades(
         self,
         date: pd.Timestamp,
@@ -73,7 +89,7 @@ class Calendar:
         target_weights: np.ndarray,
         cash: float,
     ) -> np.ndarray:
-        if values.sum() > 0 and date.month == 1:
+        if self.rebalances(date, values, target_weights):
             return _to_target(values, target_weights, cash)
         return cash * target_weights
 
@@ -92,6 +108,18 @@ class Threshold:
             raise ValueError("delta must be in (0, 1)")
         self.delta = delta
 
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        invested = values.sum()
+        if invested <= 0:
+            return False
+        drift = float(np.abs(values / invested - target_weights).max())
+        return drift > self.delta + 1e-12
+
     def target_trades(
         self,
         date: pd.Timestamp,
@@ -99,11 +127,8 @@ class Threshold:
         target_weights: np.ndarray,
         cash: float,
     ) -> np.ndarray:
-        invested = values.sum()
-        if invested > 0:
-            drift = float(np.abs(values / invested - target_weights).max())
-            if drift > self.delta + 1e-12:
-                return _to_target(values, target_weights, cash)
+        if self.rebalances(date, values, target_weights):
+            return _to_target(values, target_weights, cash)
         return cash * target_weights
 
 
@@ -115,6 +140,14 @@ class CashFlow:
     """
 
     code = Rule.A3
+
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        return False
 
     def target_trades(
         self,
