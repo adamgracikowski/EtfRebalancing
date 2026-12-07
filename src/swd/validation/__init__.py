@@ -10,11 +10,13 @@ from swd.validation.calculator import (
     usd_returns,
 )
 from swd.validation.invariants import (
+    BALANCE_TOLERANCE,
     BUY_ONLY_RULES,
     INVARIANTS,
     TOLERANCE,
     InvariantAudit,
     check_history,
+    money_balance,
 )
 from swd.validation.plots import FIGURE_FORMATS, calculator_figure, save_figure, scenario_figure
 from swd.validation.reference import ReferenceSimulator, reference_gaps, zero_cost
@@ -28,6 +30,7 @@ from swd.validation.scenarios import (
 from swd.validation.testfolio import SINGLE_ASSET_RUNS, TESTFOLIO_DIR, TestfolioExport
 
 __all__ = [
+    "BALANCE_TOLERANCE",
     "BUY_ONLY_RULES",
     "CALCULATOR_RUNS",
     "FIGURE_FORMATS",
@@ -48,6 +51,7 @@ __all__ = [
     "TestfolioExport",
     "calculator_figure",
     "check_history",
+    "money_balance",
     "rebalancing_dates",
     "reference_gaps",
     "save_figure",

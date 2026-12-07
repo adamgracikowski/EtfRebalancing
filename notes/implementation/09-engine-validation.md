@@ -26,30 +26,38 @@ Krok 04 (silnik `PortfolioSimulator`, reguły A0-A3) i krok 05 (`MonteCarlo`, `E
 
 ## Struktura
 
+Stan po implementacji (pierwotny plan nazywał część elementów inaczej, zmiany opisuje sekcja Wykonanie):
+
 ```
 src/swd/validation/
   __init__.py      # re-eksport publicznych nazw (nie re-eksportowany w swd/__init__.py)
-  reference.py     # ReferenceSimulator: Simulator bez kosztów, własna logika A0-A3 po kodzie Rule
-  invariants.py    # check_history(history, params) -> dict[str, bool]; InvariantAudit(params, simulator).run(paths) -> DataFrame
-  scenarios.py     # Scenario (frozen: key, start, months), SCENARIOS, ScenarioResult (frozen), ScenarioRunner(params, simulator)
-  testfolio.py     # read_testfolio(path) -> Series wartości na koniec miesiąca (format ustalony po pierwszym eksporcie)
-  calculator.py    # usd_returns(market), CalculatorConfig (frozen), CALCULATOR_CONFIGS, CalculatorComparison -> frozen wynik z tabelami 3 poziomów
-  plots.py         # wykresy matplotlib (scenariusz, porównanie z kalkulatorem), teksty przez t(..., "pl")
-  cli.py           # main(argv): --data-dir data, --out-dir wyniki/validation, --testfolio-dir data/validation/testfolio
+  reference.py     # ReferenceSimulator (bez kosztów, własna logika A0-A3), zero_cost, reference_gaps
+  invariants.py    # INVARIANTS, money_balance, check_history(history, params, returns), InvariantAudit(params, simulator).run(paths)
+  scenarios.py     # Scenario (frozen: key, start, months), SCENARIOS, ScenarioResult (frozen), ScenarioRunner, scenario_summary
+  testfolio.py     # TestfolioExport (frozen: history, events; load, month_end, asset_returns, rebalancing_dates, cashflow_dates)
+  calculator.py    # usd_returns, CurrentWeightContributions, CalculatorRun (frozen), CALCULATOR_RUNS, rebalancing_dates,
+                   # CalculatorComparer(export, returns).compare() -> CalculatorComparison (frozen, tabele 3 poziomów)
+  plots.py         # report_style, scenario_figure, calculator_figure, save_figure (matplotlib, Latin Modern, teksty przez t())
+  fonts/           # lmroman10-regular.otf, GUST-FONT-LICENSE.TXT
+  cli.py           # main(argv): --data-dir, --out-dir, --testfolio-dir, --paths
 tests/validation/
-  test_reference.py, test_invariants.py, test_average_cost.py, test_scenarios.py,
-  test_testfolio.py, test_calculator.py, test_plots.py, test_cli.py
+  test_reference.py, test_invariants.py, test_scenarios.py, test_plots.py,
+  test_testfolio.py, test_calculator.py, test_validation_cli.py
+data/validation/testfolio/
+  history.csv, events.json, requests.json
 wyniki/validation/
   reference.csv            # maks. różnica wzorzec vs silnik per reguła
   invariants.csv           # liczba ścieżek z naruszeniem per niezmiennik i reguła
   scenarios/summary.csv    # scenariusz x reguła: K1-K4, CAGR, Sharpe, podatek, prowizje, suma wpłat
   scenarios/<key>.png|pdf
-  calculator/data.csv, engine.csv, end_to_end.csv, <config>.png|pdf
+  calculator/data.csv, engine.csv, end_to_end.csv, differences.png|pdf
 ```
+
+Test średniej ceny zakupu jest w `tests/test_simulate.py`, bo sprawdza tylko `PortfolioSimulator`.
 
 Do wykorzystania: `PortfolioSimulator` (`src/swd/simulate.py`), `Evaluator.evaluate`, `unit_value`, `max_drawdown` (`src/swd/metrics.py`), `MonteCarlo(...).paths` (`src/swd/montecarlo.py`), `make_rule` (`src/swd/rules.py`), `load_returns` (`src/swd/data.py`), `MarketData.load` (`src/swd/marketdata/dataset.py`, stopy USD z kolumn `ASSETS`), `t` i nazwy reguł `rule.<code>.name` (`src/swd/i18n.py`, `locales/*.toml`). Nowe teksty w sekcji `[validation]` w `pl.toml` i `en.toml` (test zgodności kluczy).
 
-Niezmienniki (każda ścieżka i każdy miesiąc, tolerancja $10^{-9}$): `cash` $\ge 0$, `value` $\ge 0$, `net_value` $\le$ `value`, wagi sumują się do 1, gdy coś jest zainwestowane, `trades`, `tax`, `commission` $\ge 0$, A0 i A3 bez podatku (brak sprzedaży), K2 w $[0, 1]$.
+Niezmienniki (każda ścieżka i każdy miesiąc, tolerancja $10^{-9}$): `cash` $\ge 0$, `value` $\ge 0$, `net_value` $\le$ `value`, wagi sumują się do 1, gdy coś jest zainwestowane, `trades`, `tax`, `commission` $\ge 0$, A0 i A3 bez podatku (brak sprzedaży), K2 w $[0, 1]$. Bilans pieniędzy (`cash_balance`, tolerancja $10^{-6}$ PLN): $\sum_j w_{t,j} \frac{V_t - G_t}{1 + r_{t,j}} + G_t = V_{t-1} + c_t - P_t - T_t$, gdzie $V$ to wartość, $G$ gotówka, $c_t$ dopłata, $P_t$ prowizje, $T_t$ podatek, $V_{-1} = 0$.
 
 ## Podkroki i commity
 
@@ -116,7 +124,8 @@ Obserwacje (robocze):
 - w PLN najgłębszy spadek 2008 przypada na lipiec 2008 (obsunięcie jednostki ok. 27,5%), przed upadkiem Lehman Brothers. Od jesieni 2008 słabnący złoty podnosi wartość aktywów w USD, co zgadza się z obserwacją kursową z kroku 03,
 - K2 różni się między regułami najwyżej o 0,3 p.p. w każdym scenariuszu. Spadki zaczynają się w pierwszych miesiącach, zanim wagi zdążą odpłynąć od docelowych, więc rebalansing nie ma czego ograniczać,
 - A0 ma najwyższe K1 we wszystkich trzech scenariuszach, ale też najwyższe K3 (średni dryf 5,8-9,7 p.p.). A1 i A2 płacą 665-1 537 PLN podatku w 5 lat,
-- A3 ma najmniej transakcji (12,4 na rok) i zerowy podatek, a K3 najniższe w scenariuszach 2020 i 2022.
+- A3 ma najmniej transakcji (12,4 na rok) i zerowy podatek, a K3 najniższe w scenariuszach 2020 i 2022,
+- K4 liczy wszystkie transakcje, także zakupy z dopłat: A0, który nigdy nie rebalansuje, ma 20,4 transakcji na rok (przy domyślnym `min_trade` akcje kupowane co miesiąc, obligacje co 2 miesiące, złoto co 5). A1 i A2 dokładają do tego tylko 0,2-0,8 transakcji na rok. A3 ma 12,4, bo każda dopłata trafia do jednej klasy (59 dopłat i 3 zakupy początkowe w 5 lat).
 
 ### Podkrok 3. Porównanie z testfol.io
 
@@ -153,3 +162,15 @@ Opis zgodności (roboczy):
 - różnice danych są małe: do 0,011 p.p. w średniorocznej stopie (obligacje). Trzy największe różnice akcji wypadają w czerwcu, złoto (bez dywidend) różni się najmniej, więc prawdopodobną przyczyną jest odmienne ujęcie dywidend w cenach skorygowanych Yahoo i w danych kalkulatora. Na poziomie całości A0 i A1 różnią się przez to najwyżej o 0,06% w miesiącu,
 - A0 z dopłatami różni się na poziomie całości o 1,13% (maks. 2,02%), bo aplikacja dzieli dopłatę według wag docelowych, a kalkulator według bieżących. Po owinięciu reguły w `CurrentWeightContributions` różnica znika (poziom silnika), więc wynika z reguły rozdziału dopłat, a nie z błędu. W A1 coroczny rebalansing przywraca wagi docelowe, więc ta różnica zostaje mała (0,027%),
 - błędów silnika nie znaleziono, zgłoszenie do MK niepotrzebne.
+
+## Poprawki po review
+
+| Uwaga | Poprawka |
+|---|---|
+| M1. Niezmienniki nie wykrywały pieniędzy powstających lub znikających między miesiącami (błąd w ścieżce kosztów i podatku przeszedłby audyt) | nowy niezmiennik `cash_balance` z funkcji `money_balance`, `check_history` przyjmuje stopy ścieżki. Test: 500 PLN dopisane od miesiąca 13 łamie tylko `cash_balance`, bilans w miesiącu 13 wynosi dokładnie 500 PLN. Audyt na 500 ścieżkach: 0 naruszeń także dla nowego niezmiennika |
+| L1. Konflikt w notatkach z otwartym PR #9 (`feature/integration`) | bez zmian w tym PR: konflikt rozwiązuje PR mergowany jako drugi, zachowując obie zmiany (S08 i S09 przekreślone, `class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09 done`, oba wiersze tabel) |
+| L2. Test średniej ceny w testach walidacji | przeniesiony do `tests/test_simulate.py` |
+| L3. `_number` w `plots.py` dublował `format_number` | `plots.py` używa `swd.ui.formatting.format_number`, wykresy po polsku bez zmian |
+| L4. Test zepsutego miesiąca bez przypadków `value_non_negative` i `drawdown_in_unit_interval` | przypadek z ujemną wartością sprawdza oba niezmienniki |
+| L5. Struktura w planie z nazwami, których nie ma w kodzie | sekcja Struktura opisuje dostarczony kod |
+| Q1. K4 A0 (20,4) to głównie zakupy z dopłat | dopisana obserwacja w podkroku 2 |
