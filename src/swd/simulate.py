@@ -1,4 +1,4 @@
-"""Portfolio simulation contract, stub and tax-aware implementation."""
+"""Portfolio simulation contract and its tax- and cost-aware implementation."""
 
 from typing import Protocol, runtime_checkable
 
@@ -31,40 +31,6 @@ class Simulator(Protocol):
         is the state at the end of month ``t``.
         """
         ...
-
-
-class StubSimulator:
-    """Stub of ``Simulator``: executes all of the rule's trades without commissions, tax or
-    minimum trade amount, so ``cash`` stays zero, ``net_value`` equals ``value`` and ``tax``
-    and ``commission`` are zero.
-    """
-
-    def __init__(self, params: Params) -> None:
-        self.params = params
-
-    def run(self, returns: pd.DataFrame, rule: RebalancingRule) -> History:
-        """Simulate ``rule`` over ``returns`` as described in ``Simulator.run``."""
-        target = np.asarray(self.params.target_weights, dtype=float)
-        growth = 1.0 + returns[list(ASSETS)].to_numpy()
-        values = np.zeros(len(ASSETS))
-        cash = 0.0
-        rows = np.zeros((len(returns), len(HISTORY_COLUMNS)))
-        for t, date in enumerate(returns.index):
-            if t == 0:
-                cash += self.params.initial_capital
-            else:
-                cash += self.params.monthly_contribution
-            trades = rule.target_trades(date, values, target, cash)
-            cash = max(cash - trades.sum(), 0.0)
-            values = (values + trades) * growth[t]
-            invested = values.sum()
-            weights = values / invested if invested > 0 else np.zeros(len(ASSETS))
-            count = np.count_nonzero(np.abs(trades) > 1e-9)
-            total = invested + cash
-            rows[t] = [total, total, cash, *weights, count, 0.0, 0.0]
-        frame = pd.DataFrame(rows, index=returns.index, columns=list(HISTORY_COLUMNS))
-        frame["trades"] = frame["trades"].astype(int)
-        return History(rule=rule.code, frame=frame)
 
 
 class PortfolioSimulator:

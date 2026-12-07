@@ -10,8 +10,8 @@ from swd import (
     Evaluator,
     History,
     Params,
+    PortfolioSimulator,
     Rule,
-    StubSimulator,
     synthetic_returns,
 )
 from swd.metrics import irr
@@ -182,8 +182,15 @@ class MonthlyRebalance:
 def test_period_returns_of_simulated_constant_mix():
     # Without costs and with monthly rebalancing, the portfolio return of a month is the
     # target-weighted return of the asset classes, whatever the contributions.
-    params = Params(initial_capital=10_000.0, monthly_contribution=700.0)
+    params = Params(
+        initial_capital=10_000.0,
+        monthly_contribution=700.0,
+        commission_rate=0.0,
+        commission_min=0.0,
+        min_trade=0.0,
+        tax_rate=0.0,
+    )
     returns = synthetic_returns(months=36, seed=4)
-    history = StubSimulator(params).run(returns, MonthlyRebalance())
+    history = PortfolioSimulator(params).run(returns, MonthlyRebalance())
     expected = returns[list(ASSETS)].to_numpy() @ np.array(params.target_weights)
     np.testing.assert_allclose(Evaluator(params).period_returns(history), expected)

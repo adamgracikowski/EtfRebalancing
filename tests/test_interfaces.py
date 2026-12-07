@@ -1,7 +1,4 @@
-"""Contract tests: every component returns data in the agreed format.
-
-They hold for the stubs and must keep holding for the real implementations.
-"""
+"""Contract tests: every component returns data in the agreed format."""
 
 import numpy as np
 import pandas as pd
@@ -20,11 +17,11 @@ from swd import (
     Metrics,
     MonteCarlo,
     Params,
+    PortfolioSimulator,
     Ranker,
     RebalancingRule,
     Rule,
     Simulator,
-    StubSimulator,
     VariantResult,
     load_returns,
     make_rule,
@@ -91,7 +88,7 @@ def test_make_rule_accepts_string_and_passes_delta():
 
 @pytest.mark.parametrize("code", list(Rule))
 def test_simulator_history_format(code, params, returns):
-    simulator = StubSimulator(params)
+    simulator = PortfolioSimulator(params)
     assert isinstance(simulator, Simulator)
     history = simulator.run(returns, make_rule(code, params))
     assert isinstance(history, History)
@@ -127,7 +124,7 @@ def test_monte_carlo_rejects_non_positive_sizes():
 
 
 def test_evaluator_returns_metrics(params, returns):
-    history = StubSimulator(params).run(returns, make_rule(Rule.A0, params))
+    history = PortfolioSimulator(params).run(returns, make_rule(Rule.A0, params))
     metrics = Evaluator(params).evaluate(history)
     assert isinstance(metrics, Metrics)
     assert list(metrics.criteria()) == list(CRITERIA)
@@ -176,7 +173,7 @@ def test_ranker_rejects_bad_weights():
 def test_full_pipeline(params, returns):
     """Smoke test of the whole flow: scenarios, simulation, metrics, AHP and ranking."""
     paths = MonteCarlo(n=5, months=36, seed=3).paths(returns)
-    simulator = StubSimulator(params)
+    simulator = PortfolioSimulator(params)
     evaluator = Evaluator(params)
     variants = {}
     for code in Rule:
