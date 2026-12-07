@@ -14,6 +14,7 @@ from matplotlib.ticker import FuncFormatter
 from swd.i18n import t
 from swd.metrics import Evaluator
 from swd.model import Params, Rule
+from swd.ui.formatting import format_number
 from swd.ui.theme import PALETTE
 from swd.validation.calculator import CALCULATOR_RUNS, CalculatorComparison, CalculatorRun
 from swd.validation.scenarios import ScenarioResult
@@ -60,11 +61,6 @@ def report_style():
         yield
 
 
-def _number(value: float, decimals: int, lang: str) -> str:
-    text = f"{value:,.{decimals}f}".replace(",", " ")
-    return text.replace(".", ",") if lang == "pl" else text
-
-
 def scenario_figure(result: ScenarioResult, params: Params, lang: str = "pl") -> Figure:
     """Two panels for one scenario: net value of A0-A3 and the drawdown of the unit value.
 
@@ -95,10 +91,12 @@ def scenario_figure(result: ScenarioResult, params: Params, lang: str = "pl") ->
             label=t("validation.contributions", lang),
         )
         value_axis.set_ylabel(t("validation.value_axis", lang))
-        value_axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _number(v, 0, lang)))
+        value_axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: format_number(v, 0, lang)))
         value_axis.legend(loc="upper left")
         drawdown_axis.set_ylabel(t("validation.drawdown_axis", lang))
-        drawdown_axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _number(v, 0, lang)))
+        drawdown_axis.yaxis.set_major_formatter(
+            FuncFormatter(lambda v, _: format_number(v, 0, lang))
+        )
         for axis in (value_axis, drawdown_axis):
             axis.grid(alpha=0.3)
     return figure
@@ -130,7 +128,7 @@ def calculator_figure(
                 axis.plot(differences.index, differences[run.name], color=color, label=name)
             axis.axhline(0.0, color=PALETTE.neutral, linewidth=0.8)
             axis.set_ylabel(t("validation.difference_axis", lang))
-            axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _number(v, 1, lang)))
+            axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: format_number(v, 1, lang)))
             axis.legend(
                 loc="lower left",
                 bbox_to_anchor=(0.0, 1.0),
