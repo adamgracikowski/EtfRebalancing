@@ -8,6 +8,7 @@ from swd import (
     DEFAULT_RETURNS_PATH,
     PROFILE_COMPARISONS,
     SAATY_SCALE,
+    MonteCarlo,
     Params,
     load_returns,
     ui,
@@ -43,12 +44,13 @@ def test_app_runs_in_each_language(lang):
 def test_app_describes_the_data(lang):
     app = start(lang)
     returns = load_returns(DEFAULT_RETURNS_PATH)
+    montecarlo = MonteCarlo()
     notice = t(
         "app.data_notice",
         lang,
-        n=500,
+        n=montecarlo.n,
         years=Params().horizon_years,
-        block=12,
+        block=montecarlo.block,
         start=f"{returns.index[0]:%m.%Y}",
         end=f"{returns.index[-1]:%m.%Y}",
         months=len(returns),

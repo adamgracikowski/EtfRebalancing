@@ -63,20 +63,23 @@ def get_pool() -> ProcessPoolExecutor:
     return process_pool()
 
 
-@st.cache_data(show_spinner=False, max_entries=32)
-def simulate(returns: pd.DataFrame, params: Params) -> dict[str, VariantSummary]:
-    """Results of rules A0-A3 on the same Monte Carlo paths, one rule per worker process.
+# MonteCarlo is a plain class, which Streamlit cannot hash: its settings are the cache key.
+@st.cache_data(show_spinner=False, max_entries=32, hash_funcs={MonteCarlo: vars})
+def simulate(
+    returns: pd.DataFrame, params: Params, montecarlo: MonteCarlo
+) -> dict[str, VariantSummary]:
+    """Results of rules A0-A3 on the paths of ``montecarlo``, one rule per worker process.
 
     Only the aggregated tables are cached, not the histories of all paths, so reading the
     cache stays fast. When the pool is broken (e.g. a worker was killed), it is replaced and
     the rules run in this process.
     """
     try:
-        return run_variants(returns, params, executor=get_pool())
+        return run_variants(returns, params, montecarlo=montecarlo, executor=get_pool())
     except BrokenProcessPool:
         LOGGER.warning("Process pool is broken, running the rules in the server process")
         get_pool.clear()
-        return run_variants(returns, params)
+        return run_variants(returns, params, montecarlo=montecarlo)
 
 
 def choose_language() -> str:
@@ -384,7 +387,7 @@ def main() -> None:
         )
     )
     with st.spinner(t("app.running", lang, n=montecarlo.n)):
-        results = simulate(returns, params)
+        results = simulate(returns, params, montecarlo)
     criteria = pd.DataFrame({code: result.criteria() for code, result in results.items()}).T[
         list(CRITERIA)
     ]

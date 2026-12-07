@@ -111,12 +111,16 @@ Każdy commit po `uv run ruff check`, `uv run ruff format --check` i `uv run pyt
 - **Zgodność z krokiem 04.** K1 (mediana) w aplikacji dla domyślnych parametrów: 681 286 (A0), 636 955 (A1), 637 866 (A2), 657 803 (A3) PLN, tak samo jak w tabeli z notatki kroku 04,
 - **Ranking na prawdziwym silniku** (profil ostrożny): A3 0,842, A2 0,607, A1 0,469, A0 0,166. Na wykresie wkładów K4 pojawia się tylko przy A3 (uwaga o K4 wyżej),
 - **Testy:** 231 (było 188 po kroku 07 i 230 przed testem puli w aplikacji), `pytest` ok. 30 s. Najdłuższe: pierwszy przebieg AppTest ok. 7,6 s (uruchomienie puli i 4 reguły), Przelicz z IKE ok. 4,5 s,
-- sprawdzone ręcznie w przeglądarce (okno 1400 x 900) w PL i EN: informacja o danych, rekomendacja, wykres, tabela K1-K4, ranking, Przelicz z innym typem konta, brak ostrzeżeń w logu serwera.
+- sprawdzone ręcznie w przeglądarce (okno 1400 x 900) w PL i EN: informacja o danych, rekomendacja, wykres, tabela K1-K4, ranking, Przelicz z innym typem konta, brak ostrzeżeń w logu serwera,
+- **Po review (AG):**
+  - merge `origin/main` (krok 09, PR #10) z rozwiązaniem konfliktów w notatkach: S08 i S09 wykonane, wiersz 09 w roadmapie `merged` z `6c19a95`, status w `09-engine-validation.md`,
+  - aplikacja buduje jedną instancję `MonteCarlo` i przekazuje ją do `simulate` i `run_variants`, więc informacja o danych pokazuje te ustawienia, na których liczone są wyniki. `st.cache_data` nie haszuje zwykłej klasy, więc kluczem cache są jej ustawienia (`hash_funcs={MonteCarlo: vars}`). Ponowne uruchomienie z tymi samymi parametrami trwa 0,2 s, z nowymi ok. 4,2 s,
+  - testy po merge: 266.
 
 ## Pliki
 
 - `src/swd/pipeline.py` (nowy): `run_variant`, `run_variants`, `process_pool`,
-- `app.py`: `simulate` na `pipeline`, pula procesów w `st.cache_resource`, informacja o danych, `main()` tylko w module `__main__`, ostrzeżenie w logu przy awaryjnym liczeniu po kolei,
+- `app.py`: `simulate` na `pipeline`, pula procesów w `st.cache_resource`, informacja o danych z tej samej instancji `MonteCarlo`, która liczy wyniki, `main()` tylko w module `__main__`, ostrzeżenie w logu przy awaryjnym liczeniu po kolei,
 - `src/swd/ui/charts.py`: wykres wartości bez etykiet na końcu linii,
 - `src/swd/simulate.py`, `src/swd/__init__.py`: bez `StubSimulator`, eksport `pipeline`,
 - `src/swd/locales/pl.toml`, `en.toml`: `app.data_notice`,

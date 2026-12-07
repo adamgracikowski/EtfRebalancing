@@ -33,8 +33,8 @@ def run_variant(
 ) -> VariantSummary:
     """Simulate and evaluate rule ``code`` on the Monte Carlo paths drawn from ``returns``.
 
-    ``montecarlo`` defaults to ``MonteCarlo(months=params.months)`` (500 paths, 12-month
-    blocks, seed 42). Only the aggregated tables are returned, not the histories of all paths.
+    ``montecarlo`` defaults to ``MonteCarlo(months=params.months)``. Only the aggregated
+    tables are returned, not the histories of all paths.
     """
     code = Rule(code)
     if montecarlo is None:
