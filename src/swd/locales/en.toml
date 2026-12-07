@@ -124,3 +124,10 @@ rule = "Alternative"
 score = "Score"
 rank = "Rank"
 mdd_breach = "Drawdown limit exceeded"
+
+[validation]
+value_axis = "Net value [thousand PLN]"
+drawdown_axis = "Unit value drawdown [%]"
+contributions = "Total contributions"
+difference_axis = "Relative difference [%]"
+with_contributions = "{rule}, contributions"

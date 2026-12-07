@@ -1,6 +1,6 @@
 # Krok 04. Silnik symulacji A0-A3
 
-Status: w trakcie realizacji. Branch `feature/simulation-engine` z `origin/main` (merge PR #7: `dfd9dfa`). Commity: `59a7128 add simulation engine plan`, `d9403bc implement rebalancing rules A1-A3`, `bf7d321 implement portfolio simulator`.
+Status: zmergowany (PR #8, merge `c844f38`). Branch `feature/simulation-engine` z `origin/main` (merge PR #7: `dfd9dfa`). Commity: `59a7128 add simulation engine plan`, `d9403bc implement rebalancing rules A1-A3`, `bf7d321 implement portfolio simulator`.
 
 ## Zakres
 

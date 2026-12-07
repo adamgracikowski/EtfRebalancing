@@ -15,12 +15,12 @@ flowchart TD
     subgraph E2["Etap 2 - implementacja"]
         S02["<s>02. Repo i interfejsy<br/>AG</s>"]
         S03["<s>03. Pobranie danych<br/>AG</s>"]
-        S04["04. Silnik A0-A3<br/>MK"]
+        S04["<s>04. Silnik A0-A3<br/>MK</s>"]
         S05["<s>05. Monte Carlo i K1-K4<br/>MF</s>"]
         S06["<s>06. AHP i ranking<br/>MF</s>"]
         S07["<s>07. Streamlit<br/>MF</s>"]
         S08{{"08. Integracja - prototyp działa<br/>MF"}}
-        S09["09. Walidacja i scenariusze<br/>AG"]
+        S09["<s>09. Walidacja i scenariusze<br/>AG</s>"]
         S10["10. Kalibracja i wnioski<br/>MK"]
     end
     subgraph E2R["Etap 2 - raport"]
@@ -50,7 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S05,S06,S07 done
+    class S00,S01,S02,S03,S04,S05,S06,S07,S09 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -71,12 +71,12 @@ flowchart TD
 | ~~01. Karta problemu Z1~~ | MF | 00 | 03 | 02, 06, 07 |
 | ~~02. Repozytorium i interfejsy~~ | AG | 00 | 03, 04, 05, 06, 07 | 01 |
 | ~~03. Pobranie danych~~ | AG | 01, 02 | 04, 05 | 06, 07 |
-| 04. Silnik symulacji A0-A3 | MK | 02, 03 | 08, 09 | 05, 06, 07 |
+| ~~04. Silnik symulacji A0-A3~~ | MK | 02, 03 | 08, 09 | 05, 06, 07 |
 | ~~05. Monte Carlo i wskaźniki K1-K4~~ | MF | 02, 03 | 08, 09 | 04 |
 | ~~06. AHP i ranking~~ | MF | 02 | 07 | 01, 03, 04 |
 | ~~07. Aplikacja Streamlit~~ | MF | 02, 06 | 08 | 01, 03, 04 |
 | 08. Integracja, prototyp działa | MF | 04, 05, 07 | 10, 11 | 09 |
-| 09. Walidacja silnika i scenariusze historyczne | AG | 04, 05 | 10, 11 | 08 |
+| ~~09. Walidacja silnika i scenariusze historyczne~~ | AG | 04, 05 | 10, 11 | 08 |
 | 10. Kalibracja, wrażliwość i wnioski | MK | 08, 09 | 11 | brak |
 | 11. Raport Z2 | AG | 08, 09, 10 | 12 | brak |
 | 12. Prezentacja (ok. 8 min) | MK | 11 | brak | brak |
