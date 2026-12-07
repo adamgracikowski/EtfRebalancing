@@ -22,11 +22,11 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 01 | Karta problemu Z1 | MF | `docs/problem-card` | `merged` | #2 | `5ebfc0a` | `01-problem-card.md` |
 | 02 | Repozytorium i interfejsy | AG | `feature/repo-interfaces` | `merged` | #3 | `5d548fa` | `02-repo-interfaces.md` |
 | 03 | Pobranie danych | AG | `feature/market-data` | `merged` | #5 | `66ce5aa` | `03-market-data.md` |
-| 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `in progress` | | | `04-simulation-engine.md` |
+| 04 | Silnik symulacji A0-A3 | MK | `feature/simulation-engine` | `merged` | #8 | `c844f38` | `04-simulation-engine.md` |
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `merged` | #6 | `ee7000f` | `05-monte-carlo-metrics.md` |
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `merged` | #7 | `dfd9dfa` | `07-streamlit-app.md` |
-| 08 | Integracja, prototyp działa | MF | `feature/integration` | `planned` | | | |
+| 08 | Integracja, prototyp działa | MF | `feature/integration` | `in progress` | | | `08-integration.md` |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `planned` | | | |
 | 11 | Raport Z2 | AG | `docs/report` | `planned` | | | |
@@ -203,6 +203,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Zakres:**
   - kalibracja $\delta$: wyniki A2 dla 3, 5 i 10 p.p., wybór wartości domyślnej z uzasadnieniem,
   - wrażliwość: prowizja 0% i 0,29%, podatek 19% i 0%, wagi AHP $\pm$10%, inny seed. Czy ranking się zmienia?
+  - K4 a zakupy z dopłat: K4 z karty liczy wszystkie transakcje, więc dla A0-A2 wynosi ok. 20-21 na rok i odróżnia praktycznie tylko A3 (krok 08). Porównać ranking z K4 liczonym tylko z transakcji rebalansujących,
   - 3-5 wniosków, np. kiedy konto IKE zmienia ranking i ile kosztuje rebalansing roczny.
 - **Rezultaty:** tabele i wykresy w `wyniki/`, z których korzystają raport i prezentacja.
 - **Gotowe, gdy:** wnioski zapisane w planie kroku, wyniki odtwarzalne skryptem.
@@ -220,6 +221,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - testowanie, walidacja i kalibracja (4 pkt): wyniki kroków 09 i 10, wnioski, ograniczenia (średnia cena zamiast FIFO, brak rozliczania strat, historia może się nie powtórzyć, uproszczony kurs walutowy),
   - wykorzystanie GenAI: zebrane z podsumowań kroków w `notes/implementation/`,
   - nazwy wariantów i kryteriów takie same jak w karcie Z1,
+  - ograniczenie K4: zakupy z dopłat przykrywają różnice w liczbie transakcji między A0, A1 i A2 (krok 08, wynik z kroku 10),
   - odstępstwo od karty Z1 opisane wprost: K2 i limit MDD inwestora dotyczą wartości jednostki (stopy bez wpływu dopłat), a nie salda konta (krok 05),
   - stopa wolna od ryzyka 3,5%: średnia stopa referencyjna NBP ważona czasem (źródło i wynik w `notes/implementation/05-monte-carlo-metrics.md`).
 - **Rezultaty:** `docs/project-report/`, PDF.
