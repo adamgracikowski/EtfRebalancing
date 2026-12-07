@@ -12,14 +12,36 @@ from swd import (
     History,
     Params,
     PortfolioSimulator,
+    RebalancingRule,
     Rule,
     Simulator,
-    StubSimulator,
     Threshold,
     load_returns,
     make_rule,
     synthetic_returns,
 )
+
+
+def frictionless_frame(
+    params: Params, returns: pd.DataFrame, rule: RebalancingRule
+) -> pd.DataFrame:
+    """Reference history without commissions, tax or minimum trade amount: every trade of the
+    rule is executed in full, so cash stays zero and ``net_value`` equals ``value``.
+    """
+    target = np.asarray(params.target_weights, dtype=float)
+    growth = 1.0 + returns[list(ASSETS)].to_numpy()
+    values = np.zeros(len(ASSETS))
+    rows = np.zeros((len(returns), len(HISTORY_COLUMNS)))
+    for t, date in enumerate(returns.index):
+        cash = params.initial_capital if t == 0 else params.monthly_contribution
+        trades = rule.target_trades(date, values, target, cash)
+        values = (values + trades) * growth[t]
+        invested = values.sum()
+        count = np.count_nonzero(np.abs(trades) > 1e-9)
+        rows[t] = [invested, invested, 0.0, *(values / invested), count, 0.0, 0.0]
+    frame = pd.DataFrame(rows, index=returns.index, columns=list(HISTORY_COLUMNS))
+    frame["trades"] = frame["trades"].astype(int)
+    return frame
 
 
 def make_returns(rows: list[tuple[float, float, float]], start: str = "2024-01-31") -> pd.DataFrame:
@@ -130,7 +152,7 @@ def test_buy_and_hold_without_costs_matches_analytical_growth():
 
 
 @pytest.mark.parametrize("code", list(Rule))
-def test_zero_cost_portfolio_simulator_matches_stub_simulator(code):
+def test_zero_cost_portfolio_simulator_matches_frictionless_reference(code):
     params = Params(
         initial_capital=50_000.0,
         monthly_contribution=1_000.0,
@@ -141,9 +163,9 @@ def test_zero_cost_portfolio_simulator_matches_stub_simulator(code):
     )
     returns = synthetic_returns(months=36, seed=13)
     rule = make_rule(code, params)
-    stub = StubSimulator(params).run(returns, rule).frame
+    expected = frictionless_frame(params, returns, rule)
     real = PortfolioSimulator(params).run(returns, rule).frame
-    pd.testing.assert_frame_equal(real, stub, atol=1e-9, rtol=1e-9)
+    pd.testing.assert_frame_equal(real, expected, atol=1e-9, rtol=1e-9)
 
 
 def test_ike_zero_tax_keeps_value_equal_to_net_value():
