@@ -53,6 +53,14 @@ class BuyAndHold:
 
     code = Rule.A0
 
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        return False
+
     def target_trades(self, date, values, target_weights, cash):
         return cash * target_weights
 
@@ -60,40 +68,102 @@ class BuyAndHold:
 class Calendar:
     """A1: once a year, in January, trade back to the target weights.
 
-    Stub: trades back to the target weights every month.
+    In other months (and for the initial purchase) available cash is invested by the target
+    weights without sales.
     """
 
     code = Rule.A1
 
-    def target_trades(self, date, values, target_weights, cash):
-        return _to_target(values, target_weights, cash)
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        return bool(values.sum() > 0 and date.month == 1)
+
+    def target_trades(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+        cash: float,
+    ) -> np.ndarray:
+        if self.rebalances(date, values, target_weights):
+            return _to_target(values, target_weights, cash)
+        return cash * target_weights
 
 
 class Threshold:
     """A2: trade back to the target weights when any weight deviates by more than ``delta``.
 
-    Stub: trades back to the target weights every month, ignoring ``delta``.
+    When the maximum weight drift does not exceed ``delta`` (or for the initial purchase),
+    available cash is invested by the target weights without sales.
     """
 
     code = Rule.A2
 
     def __init__(self, delta: float = 0.05) -> None:
+        if not 0 < delta < 1:
+            raise ValueError("delta must be in (0, 1)")
         self.delta = delta
 
-    def target_trades(self, date, values, target_weights, cash):
-        return _to_target(values, target_weights, cash)
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        invested = values.sum()
+        if invested <= 0:
+            return False
+        drift = float(np.abs(values / invested - target_weights).max())
+        return drift > self.delta + 1e-12
+
+    def target_trades(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+        cash: float,
+    ) -> np.ndarray:
+        if self.rebalances(date, values, target_weights):
+            return _to_target(values, target_weights, cash)
+        return cash * target_weights
 
 
 class CashFlow:
     """A3: no sales, the whole contribution goes to the most underweight class.
 
-    Stub: trades back to the target weights every month.
+    For the initial purchase (``values.sum() == 0``), available cash is invested by the target
+    weights.
     """
 
     code = Rule.A3
 
-    def target_trades(self, date, values, target_weights, cash):
-        return _to_target(values, target_weights, cash)
+    def rebalances(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+    ) -> bool:
+        return False
+
+    def target_trades(
+        self,
+        date: pd.Timestamp,
+        values: np.ndarray,
+        target_weights: np.ndarray,
+        cash: float,
+    ) -> np.ndarray:
+        invested = values.sum()
+        if invested <= 0:
+            return cash * target_weights
+        trades = np.zeros_like(target_weights, dtype=float)
+        if cash > 0:
+            most_underweight = int(np.argmax(target_weights - values / invested))
+            trades[most_underweight] = cash
+        return trades
 
 
 def make_rule(code: Rule | str, params: Params) -> RebalancingRule:
