@@ -1,6 +1,6 @@
 # Krok 08. Integracja, prototyp działa
 
-Status: w trakcie. Branch `feature/integration` z `origin/main` (merge PR #8: `c844f38`).
+Status: w review (PR #9). Commity: `7b1fa50 add integration plan`, `bf992ec add variant pipeline`, `39534d1 run app on portfolio simulator`, `3768997 remove stub simulator`. Branch `feature/integration` z `origin/main` (merge PR #8: `c844f38`). Przed merge: potwierdzenie AG i MK, że prototyp działa u nich (lista kroków w opisie PR).
 
 ## Zakres
 
