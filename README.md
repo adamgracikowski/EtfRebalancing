@@ -39,6 +39,18 @@ uv run swd-download                       # options: --start, --end, --out-dir
 
 Yahoo Finance recomputes adjusted prices after every dividend, so a new download differs slightly from the committed files.
 
+## Engine validation
+
+```bash
+uv run swd-validate                       # options: --data-dir, --out-dir, --paths
+```
+
+The command writes to `wyniki/validation/`:
+
+- `reference.csv`: differences between the simulator without costs and an independent reference implementation of rules A0-A3,
+- `invariants.csv`: number of Monte Carlo paths (500, seed 42, default parameters) on which a simulated history breaks an invariant, e.g. negative cash or net value above value,
+- `scenarios/summary.csv` and one figure per scenario (PNG and PDF): rules A0-A3 over 60 months from 2007-10 (2008 crisis), 2020-01 (pandemic) and 2021-12 (2022 declines) with the default parameters.
+
 ## Development
 
 ```bash
@@ -56,8 +68,10 @@ app.py               Streamlit application
 src/swd/             package: model, data, rules, simulation, Monte Carlo, metrics, AHP
 src/swd/ui/          display layer of the app: labels, number formatting, tables, charts
 src/swd/marketdata/  market data download (swd-download)
-tests/               pytest tests (tests/ui/ for src/swd/ui/)
+src/swd/validation/  engine validation and historical scenarios (swd-validate)
+tests/               pytest tests (subdirectories mirror the subpackages)
 data/                market data (prices.csv, returns.csv)
+wyniki/              outputs of the validation and experiment scripts
 docs/                LaTeX documents
 notes/               roadmap and step plans
 ```

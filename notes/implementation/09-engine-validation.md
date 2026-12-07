@@ -16,7 +16,7 @@ Krok 04 (silnik `PortfolioSimulator`, reguły A0-A3) i krok 05 (`MonteCarlo`, `E
 | Ustawienia kalkulatora | kapitał 100 000, okres 2004-12-31 do 2026-11-30 (zakup na zamknięciu 31.12.2004 = nasz pierwszy miesiąc 2005-01), bez kosztów. U nas `Params(commission_rate=0, commission_min=0, min_trade=0, tax_rate=0)` |
 | Dodatkowe sprawdzenia | (a) niezależna implementacja wzorcowa A0-A3 bez kosztów (własna logika reguł, bez `swd.rules`) porównana z `PortfolioSimulator` na całej historii PLN, (b) niezmienniki na 500 ścieżkach MC $\times$ 4 reguły przy domyślnych `Params`, (c) test średniej ceny zakupu: dwa zakupy po różnych cenach i częściowa sprzedaż (uwaga L4 z review PR #8) |
 | Scenariusze | stałe daty startu: 2007-10 (kryzys 2008), 2020-01 (pandemia), 2021-12 (spadki 2022). Każdy przebieg trwa 60 miesięcy: 2007-10 do 2012-09, 2020-01 do 2024-12 i 2021-12 do 2026-11. Domyślne `Params` (100 000 PLN, 1000 PLN/mies., 60/30/10, prowizja 0,29% min. 5 PLN, podatek 19%, $\delta$ = 5 p.p.) |
-| Wykres scenariusza | dwa panele: wartość netto A0-A3 w PLN z linią sumy wpłat oraz obsunięcie wartości jednostki (podstawa K2) w czasie. Teksty po polsku |
+| Wykres scenariusza | dwa panele: wartość netto A0-A3 w PLN z linią sumy wpłat oraz obsunięcie wartości jednostki (podstawa K2) w czasie. Teksty po polsku, bez tytułu (opis daje podpis rysunku w raporcie), szerokość 15 cm (szerokość tekstu), czcionka Latin Modern Roman 9 pt jak w dokumentach LaTeX (`lmodern`), plik OTF w `src/swd/validation/fonts/` z licencją GUST |
 | Kod | podpakiet `src/swd/validation/`, jedna odpowiedzialność na plik, polecenie `uv run swd-validate` |
 | Wyniki | `wyniki/validation/` (katalog `wyniki/` z roadmapy, krok 10 doda obok swój podkatalog). matplotlib jako nowa zależność (`uv add matplotlib`), API `Figure` bez `pyplot` (bez zależności od backendu na CI). Wykresy w PNG i PDF |
 | Surowe eksporty | `data/validation/testfolio/*.csv` w repozytorium (8 plików, nazwy wg konfiguracji), żeby porównanie było odtwarzalne |
@@ -74,3 +74,45 @@ Spodziewane źródła różnic do opisania: ceny testfol.io vs skorygowane zamkn
 - implementacja wzorcowa zgodna z `PortfolioSimulator` bez kosztów (różnica rzędu błędu numerycznego), zero naruszeń niezmienników,
 - tabele 3 poziomów porównania z testfol.io i wyjaśnienie różnic w sekcji Wykonanie planu,
 - wykresy scenariuszy obejrzane (PNG), liczby robocze w planie oznaczone jako robocze.
+
+## Wykonanie
+
+### Podkrok 1. Implementacja wzorcowa, niezmienniki, średnia cena zakupu
+
+- `ReferenceSimulator` śledzi liczbę jednostek i indeks cen (silnik śledzi wartości i koszt nabycia), regułę rozpoznaje tylko po kodzie. `reference_gaps` przyjmuje fabrykę symulatora, domyślnie `PortfolioSimulator`, dodatkowo `zero_cost(params)`,
+- `check_history` sprawdza 7 niezmienników (`INVARIANTS`), `InvariantAudit` zlicza ścieżki z naruszeniem per reguła,
+- test średniej ceny: zakupy akcji po cenie 1 i 1,5, częściowa sprzedaż w styczniu. Podatek 356,25 PLN (FIFO dałoby 380 PLN), wartość netto po podatku przy likwidacji 144 300 PLN. Silnik liczy zgodnie ze średnią ceną zakupu, błędów nie znaleziono.
+
+### Podkrok 2. Scenariusze i `swd-validate`
+
+- odstępstwa od planu: opcja `--paths` (liczba ścieżek audytu, w testach 2), test CLI w `tests/validation/test_validation_cli.py`, bo `test_cli.py` jest już w `tests/marketdata/` (pytest bez `__init__.py` nie rozróżnia plików o tej samej nazwie),
+- po uwagach do wykresów: bez tytułów, szerokość 15 cm, czcionka Latin Modern Roman 9 pt z pliku `lmroman10-regular.otf` (kopia z dystrybucji TeX z licencją GUST, dołączona do pakietu, więc wykresy wyglądają tak samo bez LaTeX-a i na CI), PDF bez daty utworzenia, więc ponowne uruchomienie daje identyczne pliki,
+- `uv run swd-validate` trwa ok. 14 s (lokalnie), zapisuje `reference.csv`, `invariants.csv`, `scenarios/summary.csv` i wykresy PNG oraz PDF.
+
+Liczby robocze (wyjście `swd-validate`, dane `data/returns.csv`):
+
+- implementacja wzorcowa a `PortfolioSimulator` bez kosztów na 264 miesiącach w PLN: największa różnica względna wartości od $6{,}4 \cdot 10^{-16}$ (A0) do $1{,}4 \cdot 10^{-15}$ (A1), ta sama liczba transakcji we wszystkich regułach,
+- niezmienniki: 0 naruszeń na 500 ścieżkach po 180 miesięcy $\times$ 4 reguły przy domyślnych `Params`,
+- scenariusze (domyślne `Params`, wpłaty 159 000 PLN w każdym):
+
+| Scenariusz | Wariant | K1 [PLN] | K2 | K3 | K4 | CAGR | Podatek [PLN] | Prowizje [PLN] |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 2008 (2007-10 do 2012-09) | A0 | 204 102 | 0,2743 | 0,0974 | 20,4 | 0,0622 | 0 | 784 |
+| | A1 | 202 089 | 0,2761 | 0,0274 | 20,8 | 0,0597 | 1 176 | 892 |
+| | A2 | 202 839 | 0,2749 | 0,0233 | 21,2 | 0,0607 | 1 537 | 926 |
+| | A3 | 202 534 | 0,2755 | 0,0397 | 12,4 | 0,0603 | 0 | 584 |
+| 2020 (2020-01 do 2024-12) | A0 | 240 481 | 0,1025 | 0,0624 | 20,4 | 0,1042 | 0 | 784 |
+| | A1 | 235 194 | 0,1008 | 0,0256 | 21,0 | 0,0984 | 1 215 | 878 |
+| | A2 | 237 262 | 0,1015 | 0,0269 | 20,8 | 0,1007 | 1 435 | 923 |
+| | A3 | 234 976 | 0,1008 | 0,0160 | 12,4 | 0,0982 | 0 | 584 |
+| 2022 (2021-12 do 2026-11) | A0 | 229 836 | 0,1013 | 0,0580 | 20,4 | 0,0925 | 0 | 784 |
+| | A1 | 226 268 | 0,1008 | 0,0235 | 21,0 | 0,0885 | 1 053 | 875 |
+| | A2 | 226 101 | 0,1013 | 0,0262 | 20,6 | 0,0883 | 665 | 851 |
+| | A3 | 225 298 | 0,1014 | 0,0142 | 12,4 | 0,0874 | 0 | 584 |
+
+Obserwacje (robocze):
+
+- w PLN najgłębszy spadek 2008 przypada na lipiec 2008 (obsunięcie jednostki ok. 27,5%), przed upadkiem Lehman Brothers. Od jesieni 2008 słabnący złoty podnosi wartość aktywów w USD, co zgadza się z obserwacją kursową z kroku 03,
+- K2 różni się między regułami najwyżej o 0,3 p.p. w każdym scenariuszu. Spadki zaczynają się w pierwszych miesiącach, zanim wagi zdążą odpłynąć od docelowych, więc rebalansing nie ma czego ograniczać,
+- A0 ma najwyższe K1 we wszystkich trzech scenariuszach, ale też najwyższe K3 (średni dryf 5,8-9,7 p.p.). A1 i A2 płacą 665-1 537 PLN podatku w 5 lat,
+- A3 ma najmniej transakcji (12,4 na rok) i zerowy podatek, a K3 najniższe w scenariuszach 2020 i 2022.
