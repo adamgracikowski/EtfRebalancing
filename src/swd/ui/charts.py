@@ -129,16 +129,9 @@ def value_chart(data: pd.DataFrame, lang: str, palette: Palette = PALETTE) -> al
         .encode(x="year:Q")
         .transform_filter(hover)
     )
-    last = data["year"].max()
-    labels = (
-        alt.Chart(data)
-        .transform_filter((alt.datum.kind == "rule") & (alt.datum.year == last))
-        .mark_text(align="left", dx=6, fontSize=11, color=palette.neutral)
-        .encode(x="year:Q", y="p50:Q", text="code:N")
-    )
-    return (
-        alt.layer(band, line, crosshair, points, labels).add_params(legend).properties(height=380)
-    )
+    # No labels at the line ends: the medians of the rules are close and the labels would
+    # overlap. The legend and the tooltip identify the series.
+    return alt.layer(band, line, crosshair, points).add_params(legend).properties(height=380)
 
 
 def weights_chart(weights: np.ndarray, lang: str, palette: Palette = PALETTE) -> alt.LayerChart:

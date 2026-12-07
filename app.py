@@ -5,7 +5,9 @@ URL parameter ``?lang=en``. Simulation parameters in the sidebar take effect aft
 Recompute button; preferences and the drawdown limit in the main area change the ranking at once.
 """
 
-from dataclasses import replace
+import logging
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 
 import pandas as pd
 import streamlit as st
@@ -24,12 +26,11 @@ from swd import (
     Params,
     Ranker,
     Rule,
-    StubSimulator,
-    VariantResult,
     VariantSummary,
     load_returns,
-    make_rule,
     nearest_saaty,
+    process_pool,
+    run_variants,
     synthetic_returns,
     ui,
 )
@@ -42,6 +43,8 @@ PAIR_KEY = "pair_{k}_{profile}"
 # Choice widgets whose option labels depend on the language.
 LOCALIZED_CHOICES = ("account", "pref_mode", "profile")
 
+LOGGER = logging.getLogger("swd.app")
+
 
 @st.cache_data(show_spinner=False)
 def get_returns() -> tuple[pd.DataFrame, bool]:
@@ -52,31 +55,31 @@ def get_returns() -> tuple[pd.DataFrame, bool]:
         return synthetic_returns(), True
 
 
-@st.cache_data(show_spinner=False)
-def simulate_variant(returns: pd.DataFrame, params: Params, code: str) -> VariantSummary:
-    """Simulate and evaluate one rule on the Monte Carlo paths (the same for every rule).
-
-    Only the aggregated tables are returned and cached, not the histories of all paths, so
-    reading the cache stays fast.
+@st.cache_resource(show_spinner=False)
+def get_pool() -> ProcessPoolExecutor:
+    """Worker processes shared by all sessions, started once: starting them takes about a
+    second, longer than the gain on a single rule.
     """
-    paths = MonteCarlo(months=params.months).paths(returns)
-    simulator = StubSimulator(params)
-    evaluator = Evaluator(params)
-    rule = make_rule(code, params)
-    histories = [simulator.run(path, rule) for path in paths]
-    result = VariantResult(Rule(code), histories, [evaluator.evaluate(h) for h in histories])
-    return result.aggregate()
+    return process_pool()
 
 
-def simulate(returns: pd.DataFrame, params: Params) -> dict[str, VariantSummary]:
-    """Results of every rule. ``delta`` is reset for the rules that do not use it before the
-    cached call, so changing it reruns only A2.
+# MonteCarlo is a plain class, which Streamlit cannot hash: its settings are the cache key.
+@st.cache_data(show_spinner=False, max_entries=32, hash_funcs={MonteCarlo: vars})
+def simulate(
+    returns: pd.DataFrame, params: Params, montecarlo: MonteCarlo
+) -> dict[str, VariantSummary]:
+    """Results of rules A0-A3 on the paths of ``montecarlo``, one rule per worker process.
+
+    Only the aggregated tables are cached, not the histories of all paths, so reading the
+    cache stays fast. When the pool is broken (e.g. a worker was killed), it is replaced and
+    the rules run in this process.
     """
-    results = {}
-    for code in Rule:
-        key = params if code == Rule.A2 else replace(params, delta=Params().delta)
-        results[code.value] = simulate_variant(returns, key, code.value)
-    return results
+    try:
+        return run_variants(returns, params, montecarlo=montecarlo, executor=get_pool())
+    except BrokenProcessPool:
+        LOGGER.warning("Process pool is broken, running the rules in the server process")
+        get_pool.clear()
+        return run_variants(returns, params, montecarlo=montecarlo)
 
 
 def choose_language() -> str:
@@ -362,7 +365,6 @@ def main() -> None:
     st.set_page_config(page_title="SWD ETF", layout="wide")
     lang = choose_language()
     st.title(t("app.title", lang))
-    st.info(t("app.stub_notice", lang))
     keep_widget_state()
     params = read_params(lang)
     if params is None:
@@ -371,8 +373,21 @@ def main() -> None:
     returns, synthetic = get_returns()
     if synthetic:
         st.warning(t("app.synthetic_data", lang, path=DEFAULT_RETURNS_PATH.as_posix()))
-    with st.spinner(t("app.running", lang, n=MonteCarlo().n)):
-        results = simulate(returns, params)
+    montecarlo = MonteCarlo(months=params.months)
+    st.caption(
+        t(
+            "app.data_notice",
+            lang,
+            n=montecarlo.n,
+            years=params.horizon_years,
+            block=montecarlo.block,
+            start=f"{returns.index[0]:%m.%Y}",
+            end=f"{returns.index[-1]:%m.%Y}",
+            months=len(returns),
+        )
+    )
+    with st.spinner(t("app.running", lang, n=montecarlo.n)):
+        results = simulate(returns, params, montecarlo)
     criteria = pd.DataFrame({code: result.criteria() for code, result in results.items()}).T[
         list(CRITERIA)
     ]
@@ -393,4 +408,8 @@ def main() -> None:
         show_recommendation(ranking, criteria, mdd_limit, lang)
 
 
-main()
+# Streamlit runs this script as the __main__ module, so worker processes started with spawn
+# import it as their main module too (under the name __mp_main__). The guard keeps them from
+# running the application.
+if __name__ == "__main__":
+    main()

@@ -1,9 +1,18 @@
+import logging
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from swd import PROFILE_COMPARISONS, SAATY_SCALE, ui
+from swd import (
+    DEFAULT_RETURNS_PATH,
+    PROFILE_COMPARISONS,
+    SAATY_SCALE,
+    MonteCarlo,
+    Params,
+    load_returns,
+    ui,
+)
 from swd.i18n import LANGUAGE_NAMES, LANGUAGES, t
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
@@ -29,6 +38,47 @@ def test_app_runs_in_each_language(lang):
     recommendation = app.success[0].value
     assert any(ui.rule_name(code, lang) in recommendation for code in ("A0", "A1", "A2", "A3"))
     assert t("pref.consistent", lang, cr="").split(":")[0] in app.success[1].value
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_app_describes_the_data(lang):
+    app = start(lang)
+    returns = load_returns(DEFAULT_RETURNS_PATH)
+    montecarlo = MonteCarlo()
+    notice = t(
+        "app.data_notice",
+        lang,
+        n=montecarlo.n,
+        years=Params().horizon_years,
+        block=montecarlo.block,
+        start=f"{returns.index[0]:%m.%Y}",
+        end=f"{returns.index[-1]:%m.%Y}",
+        months=len(returns),
+    )
+    assert notice in [caption.value for caption in app.caption]
+
+
+def test_rules_run_in_worker_processes(caplog):
+    app = start()
+    # Parameters not used by other tests, so the rules are not read from the cache.
+    app.number_input(key="monthly_contribution").set_value(1_234.0)
+    with caplog.at_level(logging.WARNING, logger="swd.app"):
+        app.button(key="recompute").click().run()
+    assert not app.exception
+    assert not [r for r in caplog.records if r.name == "swd.app"]
+
+
+def test_ike_account_raises_net_value():
+    app = start()
+    k1 = ui.measure_label("K1", "pl")
+    regular = app.dataframe[0].value[k1]
+    app.radio(key="account").set_value("ike")
+    app.button(key="recompute").click().run()
+    assert not app.exception
+    ike = app.dataframe[0].value[k1]
+    # Without tax the net value cannot be lower, and the rules that sell gain from it.
+    assert (ike >= regular).all()
+    assert (ike > regular).any()
 
 
 def test_language_switch():

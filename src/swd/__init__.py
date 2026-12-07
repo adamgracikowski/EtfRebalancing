@@ -16,6 +16,7 @@ from swd.data import DEFAULT_RETURNS_PATH, load_returns, synthetic_returns
 from swd.metrics import Evaluator
 from swd.model import ASSETS, CRITERIA, Params, Rule
 from swd.montecarlo import MonteCarlo
+from swd.pipeline import process_pool, run_variant, run_variants
 from swd.results import (
     HISTORY_COLUMNS,
     PERCENTILES,
@@ -27,7 +28,7 @@ from swd.results import (
     ranking_criteria,
 )
 from swd.rules import BuyAndHold, Calendar, CashFlow, RebalancingRule, Threshold, make_rule
-from swd.simulate import PortfolioSimulator, Simulator, StubSimulator
+from swd.simulate import PortfolioSimulator, Simulator
 
 __all__ = [
     "ASSETS",
@@ -55,7 +56,6 @@ __all__ = [
     "RebalancingRule",
     "Rule",
     "Simulator",
-    "StubSimulator",
     "Threshold",
     "VariantResult",
     "VariantSummary",
@@ -63,7 +63,10 @@ __all__ = [
     "load_returns",
     "make_rule",
     "nearest_saaty",
+    "process_pool",
     "ranking_criteria",
+    "run_variant",
+    "run_variants",
     "saaty_towards",
     "synthetic_returns",
 ]

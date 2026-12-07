@@ -3,7 +3,7 @@
 [app]
 title = "Wybór strategii rebalansingu portfela ETF"
 language = "Język"
-stub_notice = "Wersja na zaślepkach: wyniki mają poprawny format, ale nie są jeszcze wiarygodne."
+data_notice = "Wyniki z {n} ścieżek Monte Carlo po {years} lat, złożonych z {block}-miesięcznych bloków historii {start}-{end} ({months} mies.)."
 synthetic_data = "Brak pliku {path}, użyto syntetycznych stóp zwrotu."
 simulation = "Parametry symulacji"
 weights = "Wagi docelowe [%]"
