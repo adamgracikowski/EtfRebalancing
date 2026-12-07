@@ -27,7 +27,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `merged` | #7 | `dfd9dfa` | `07-streamlit-app.md` |
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `in review` | #9 | | `08-integration.md` |
-| 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `planned` | | | |
+| 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `merged` | #10 | `6c19a95` | `09-engine-validation.md` |
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `planned` | | | |
 | 11 | Raport Z2 | AG | `docs/report` | `planned` | | | |
 | 12 | Prezentacja (ok. 8 min) | MK | `docs/presentation` | `planned` | | | |
@@ -190,10 +190,12 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `experiment/engine-validation`. **Osoba:** AG. **Zależy od:** 04, 05. **Czas:** 2 h.
 - **Cel:** potwierdzić poprawność silnika i pokazać zachowanie reguł w kryzysach.
 - **Zakres:**
-  - porównać wynik bez podatku i prowizji z ogólnodostępnym kalkulatorem portfela na tych samych danych,
-  - przebiegi A0-A3 ze startem przed kryzysem 2008, pandemią 2020 i spadkami 2022,
+  - podpakiet `src/swd/validation/` i polecenie `uv run swd-validate`, wyniki w `wyniki/validation/`,
+  - porównać wynik bez podatku i prowizji z kalkulatorem testfol.io na stopach w USD (A0 i A1 z dopłatami i bez, A2 z pasmem 5 p.p.) na trzech poziomach: dane, silnik na tych samych stopach, całość,
+  - niezależna implementacja wzorcowa A0-A3 bez kosztów, niezmienniki na 500 ścieżkach Monte Carlo, test średniej ceny zakupu,
+  - przebiegi A0-A3 po 60 miesięcy ze startem 2007-10 (kryzys 2008), 2020-01 (pandemia) i 2021-12 (spadki 2022), domyślne parametry,
   - znalezione błędy zgłaszać MK.
-- **Rezultaty:** tabele i wykresy walidacji, opis zgodności z kalkulatorem.
+- **Rezultaty:** tabele i wykresy walidacji w `wyniki/validation/`, opis zgodności z kalkulatorem.
 - **Gotowe, gdy:** różnice względem kalkulatora wyjaśnione, błędy silnika poprawione.
 
 #### Krok 10. Kalibracja, wrażliwość i wnioski

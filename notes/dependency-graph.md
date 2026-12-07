@@ -20,7 +20,7 @@ flowchart TD
         S06["<s>06. AHP i ranking<br/>MF</s>"]
         S07["<s>07. Streamlit<br/>MF</s>"]
         S08{{"<s>08. Integracja - prototyp działa<br/>MF</s>"}}
-        S09["09. Walidacja i scenariusze<br/>AG"]
+        S09["<s>09. Walidacja i scenariusze<br/>AG</s>"]
         S10["10. Kalibracja i wnioski<br/>MK"]
     end
     subgraph E2R["Etap 2 - raport"]
@@ -50,7 +50,7 @@ flowchart TD
     class S00,S02,S03,S09,S11 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S04,S05,S06,S07,S08 done
+    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -76,7 +76,7 @@ flowchart TD
 | ~~06. AHP i ranking~~ | MF | 02 | 07 | 01, 03, 04 |
 | ~~07. Aplikacja Streamlit~~ | MF | 02, 06 | 08 | 01, 03, 04 |
 | ~~08. Integracja, prototyp działa~~ | MF | 04, 05, 07 | 10, 11 | 09 |
-| 09. Walidacja silnika i scenariusze historyczne | AG | 04, 05 | 10, 11 | 08 |
+| ~~09. Walidacja silnika i scenariusze historyczne~~ | AG | 04, 05 | 10, 11 | 08 |
 | 10. Kalibracja, wrażliwość i wnioski | MK | 08, 09 | 11 | brak |
 | 11. Raport Z2 | AG | 08, 09, 10 | 12 | brak |
 | 12. Prezentacja (ok. 8 min) | MK | 11 | brak | brak |
