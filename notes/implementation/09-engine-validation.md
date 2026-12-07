@@ -19,7 +19,8 @@ Krok 04 (silnik `PortfolioSimulator`, reguły A0-A3) i krok 05 (`MonteCarlo`, `E
 | Wykres scenariusza | dwa panele: wartość netto A0-A3 w PLN z linią sumy wpłat oraz obsunięcie wartości jednostki (podstawa K2) w czasie. Teksty po polsku, bez tytułu (opis daje podpis rysunku w raporcie), szerokość 15 cm (szerokość tekstu), czcionka Latin Modern Roman 9 pt jak w dokumentach LaTeX (`lmodern`), plik OTF w `src/swd/validation/fonts/` z licencją GUST |
 | Kod | podpakiet `src/swd/validation/`, jedna odpowiedzialność na plik, polecenie `uv run swd-validate` |
 | Wyniki | `wyniki/validation/` (katalog `wyniki/` z roadmapy, krok 10 doda obok swój podkatalog). matplotlib jako nowa zależność (`uv add matplotlib`), API `Figure` bez `pyplot` (bez zależności od backendu na CI). Wykresy w PNG i PDF |
-| Surowe eksporty | `data/validation/testfolio/*.csv` w repozytorium (8 plików, nazwy wg konfiguracji), żeby porównanie było odtwarzalne |
+| Surowe eksporty | `data/validation/testfolio/` w repozytorium, żeby porównanie było odtwarzalne: `history.csv` (dzienne wartości 8 przebiegów), `events.json` (daty rebalansingu i dopłat), `requests.json` (parametry zapytań) |
+| Dopłaty w kalkulatorze | darmowy plan testfol.io dzieli dopłaty tylko według bieżących wag ("Current weights"), nasze A0 i A1 według wag docelowych. Na poziomie silnika reguła jest owinięta w `CurrentWeightContributions` (tylko do walidacji), na poziomie całości porównywane są reguły aplikacji, a różnicę opisuje reguła rozdziału dopłat |
 | Próg zgodności (roboczy) | na poziomie silnika (te same stopy) różnica wartości końcowej poniżej 0,5% albo wyjaśniona. Na poziomie danych i całości: różnice opisane i przypisane przyczynom, bez sztywnego progu |
 | Błędy silnika | sprawdzenie, które wykryje błąd: stop, opis dla MK. Sposób poprawki (PR MK albo commit tutaj) ustalam z Tobą wtedy |
 
@@ -116,3 +117,39 @@ Obserwacje (robocze):
 - K2 różni się między regułami najwyżej o 0,3 p.p. w każdym scenariuszu. Spadki zaczynają się w pierwszych miesiącach, zanim wagi zdążą odpłynąć od docelowych, więc rebalansing nie ma czego ograniczać,
 - A0 ma najwyższe K1 we wszystkich trzech scenariuszach, ale też najwyższe K3 (średni dryf 5,8-9,7 p.p.). A1 i A2 płacą 665-1 537 PLN podatku w 5 lat,
 - A3 ma najmniej transakcji (12,4 na rok) i zerowy podatek, a K3 najniższe w scenariuszach 2020 i 2022.
+
+### Podkrok 3. Porównanie z testfol.io
+
+- przebiegi pobrane 2026-12-07 przez izolowaną przeglądarkę (Playwright, pusty profil): formularz kalkulatora wysyła zapytanie `POST /api/backtest`, więc 8 przebiegów poszło trzema takimi zapytaniami (limit 5 portfeli na zapytanie, dopłata wspólna dla zapytania), bez konta,
+- ustalenia o kalkulatorze (z odpowiedzi API, plan darmowy):
+  - dopłata miesięczna wpływa na zamknięciu ostatniej sesji miesiąca, od 2005-01-31 do 2026-10-30, czyli 262 razy, tyle co u nas (u nas na początku następnego miesiąca). Wartość kalkulatora na koniec miesiąca zawiera więc o jedną dopłatę więcej, porównanie ją odejmuje,
+  - rebalansing roczny na zamknięciu ostatniej sesji roku (np. 2005-12-30), co odpowiada naszemu styczniowi,
+  - pasmo bezwzględne 5 p.p. sprawdzane codziennie (19 rebalansingów, np. 2008-10-07, 2020-03-23), u nas raz w miesiącu,
+  - dopłaty dzielone według bieżących wag, inne sposoby (np. "Toward target weights") tylko w planie Pro,
+- odstępstwa od planu: jeden plik `history.csv` zamiast 8 plików, dodatkowy wiersz `a2_daily` (nasz A2 na dziennych stopach kalkulatora), jeden wykres `calculator/differences` (różnica względna wartości na koniec miesiąca, poziom całości) zamiast wykresu na konfigurację, klasa `CalculatorComparer` buduje wynik `CalculatorComparison`,
+- `swd-validate` pomija porównanie, gdy brak eksportu lub `prices.csv`.
+
+Liczby robocze (wyjście `swd-validate`, okres 2005-01 do 2026-11, 263 miesiące, start 100 000 USD):
+
+| Poziom | Przebieg | Różnica wartości końcowej | Największa różnica w miesiącu | Rebalansingi nasze / kalkulatora |
+|---|---|---:|---:|---|
+| silnik | A0 | $-9{,}0 \cdot 10^{-9}$ | $8{,}0 \cdot 10^{-8}$ | 0 / 0 |
+| silnik | A1 | $-1{,}2 \cdot 10^{-8}$ | $8{,}0 \cdot 10^{-8}$ | 21 / 21, te same miesiące |
+| silnik | A2 (stopy miesięczne) | $-1{,}46\%$ | $2{,}54\%$ | 13 / 19 |
+| silnik | A2 (stopy dzienne) | $-1{,}7 \cdot 10^{-8}$ | $8{,}4 \cdot 10^{-8}$ | 19 / 19, te same dni |
+| silnik | A0, dopłaty wg bieżących wag | $-1{,}7 \cdot 10^{-9}$ | $7{,}1 \cdot 10^{-8}$ | 0 / 0 |
+| silnik | A1, dopłaty wg bieżących wag | $-4{,}1 \cdot 10^{-9}$ | $7{,}1 \cdot 10^{-8}$ | 21 / 21, te same miesiące |
+| całość | A0 | $-0{,}018\%$ | $0{,}040\%$ | 0 / 0 |
+| całość | A1 | $0{,}043\%$ | $0{,}056\%$ | 21 / 21 |
+| całość | A2 | $-1{,}44\%$ | $2{,}52\%$ | 13 / 19 |
+| całość | A0, dopłaty | $1{,}13\%$ | $2{,}02\%$ | 0 / 0 |
+| całość | A1, dopłaty | $0{,}027\%$ | $0{,}096\%$ | 21 / 21 |
+
+Dane (nasze stopy USD z `prices.csv` a stopy przebiegów jednoaktywowych): średnioroczna stopa akcji 9,344% wobec 9,347%, obligacji 2,951% wobec 2,940%, złota 9,685% w obu, korelacja miesięcznych stóp od 0,99978 (obligacje) do 0,999999. Największa różnica stopy miesięcznej: akcje 0,071 p.p. (2009-06), obligacje 0,248 p.p. (2018-11), złoto 0,024 p.p. (2005-02).
+
+Opis zgodności (roboczy):
+
+- silnik liczy tak samo jak kalkulator: na tych samych stopach A0, A1 i obie wersje z dopłatami różnią się o mniej niż $10^{-7}$ wartości (zaokrąglenie wartości kalkulatora do centów), z tymi samymi miesiącami rebalansingu. A2 na dziennych stopach daje tę samą wartość i te same 19 dni rebalansingu, więc reguła progowa jest zgodna, a różnica 1,46% na stopach miesięcznych wynika tylko z częstotliwości sprawdzania pasma (raz w miesiącu dostrzega 13 przekroczeń zamiast 19),
+- różnice danych są małe: do 0,011 p.p. w średniorocznej stopie (obligacje). Trzy największe różnice akcji wypadają w czerwcu, złoto (bez dywidend) różni się najmniej, więc prawdopodobną przyczyną jest odmienne ujęcie dywidend w cenach skorygowanych Yahoo i w danych kalkulatora. Na poziomie całości A0 i A1 różnią się przez to najwyżej o 0,06% w miesiącu,
+- A0 z dopłatami różni się na poziomie całości o 1,13% (maks. 2,02%), bo aplikacja dzieli dopłatę według wag docelowych, a kalkulator według bieżących. Po owinięciu reguły w `CurrentWeightContributions` różnica znika (poziom silnika), więc wynika z reguły rozdziału dopłat, a nie z błędu. W A1 coroczny rebalansing przywraca wagi docelowe, więc ta różnica zostaje mała (0,027%),
+- błędów silnika nie znaleziono, zgłoszenie do MK niepotrzebne.

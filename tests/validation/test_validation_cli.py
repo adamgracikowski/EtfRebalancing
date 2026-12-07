@@ -20,4 +20,7 @@ def test_main_writes_all_outputs(tmp_path, capsys):
     for scenario in SCENARIOS:
         assert (out_dir / "scenarios" / f"{scenario.key}.png").exists()
         assert (out_dir / "scenarios" / f"{scenario.key}.pdf").exists()
-    assert "0 violations on 2 paths" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "0 violations on 2 paths" in out
+    assert "calculator comparison skipped" in out
+    assert not (out_dir / "calculator").exists()
