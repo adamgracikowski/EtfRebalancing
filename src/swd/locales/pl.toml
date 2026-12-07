@@ -124,3 +124,10 @@ rule = "Wariant"
 score = "Wynik"
 rank = "Miejsce"
 mdd_breach = "Przekroczony limit obsunięcia"
+
+[validation]
+value_axis = "Wartość netto [tys. PLN]"
+drawdown_axis = "Obsunięcie wartości jednostki [%]"
+contributions = "Suma wpłat"
+difference_axis = "Różnica względna [%]"
+with_contributions = "{rule}, dopłaty"
