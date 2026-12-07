@@ -22,7 +22,21 @@ The application opens in Polish. Switch the language at the top of the sidebar o
 - **Results** tab: net value of A0-A3 (median and 10-90 percentile band), criteria K1-K4 and their distribution across Monte Carlo paths.
 - **Ranking** tab: weighted-sum ranking, contribution of each criterion to the score and the drawdown limit flag.
 
+Every **Recompute** with new parameters simulates the four rules on 500 Monte Carlo paths with the tax- and cost-aware engine, one rule per worker process: about 4-5 s, plus about a second for starting the workers after the server starts. Parameters computed before are read from the cache at once.
+
 After changing code in `src/swd/`, restart the server: Streamlit reloads `app.py` only.
+
+To evaluate the rules outside the application (e.g. in experiment scripts), use `swd.run_variants`:
+
+```python
+from swd import Params, load_returns, process_pool, run_variants
+
+if __name__ == "__main__":  # worker processes import this script again
+    returns = load_returns()
+    with process_pool() as pool:
+        results = run_variants(returns, Params(delta=0.03), executor=pool)
+    print(results["A2"].criteria())
+```
 
 ## Market data
 
@@ -53,7 +67,8 @@ Add dependencies with `uv add <package>` (or `uv add --dev <package>` for tools)
 
 ```
 app.py               Streamlit application
-src/swd/             package: model, data, rules, simulation, Monte Carlo, metrics, AHP
+src/swd/             package: model, data, rules, simulation, Monte Carlo, metrics, AHP,
+                     pipeline (rules evaluated on Monte Carlo paths, in parallel)
 src/swd/ui/          display layer of the app: labels, number formatting, tables, charts
 src/swd/marketdata/  market data download (swd-download)
 tests/               pytest tests (tests/ui/ for src/swd/ui/)

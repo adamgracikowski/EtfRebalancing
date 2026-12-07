@@ -3,7 +3,7 @@
 [app]
 title = "Choosing an ETF portfolio rebalancing strategy"
 language = "Language"
-stub_notice = "Stub version: results have the correct format but are not reliable yet."
+data_notice = "Results from {n} Monte Carlo paths of {years} years, built from {block}-month blocks of the history {start}-{end} ({months} months)."
 synthetic_data = "File {path} not found, synthetic returns are used."
 simulation = "Simulation parameters"
 weights = "Target weights [%]"
