@@ -42,14 +42,15 @@ Yahoo Finance recomputes adjusted prices after every dividend, so a new download
 ## Engine validation
 
 ```bash
-uv run swd-validate                       # options: --data-dir, --out-dir, --paths
+uv run swd-validate                       # options: --data-dir, --out-dir, --testfolio-dir, --paths
 ```
 
 The command writes to `wyniki/validation/`:
 
 - `reference.csv`: differences between the simulator without costs and an independent reference implementation of rules A0-A3,
 - `invariants.csv`: number of Monte Carlo paths (500, seed 42, default parameters) on which a simulated history breaks an invariant, e.g. negative cash or net value above value,
-- `scenarios/summary.csv` and one figure per scenario (PNG and PDF): rules A0-A3 over 60 months from 2007-10 (2008 crisis), 2020-01 (pandemic) and 2021-12 (2022 declines) with the default parameters.
+- `scenarios/summary.csv` and one figure per scenario (PNG and PDF): rules A0-A3 over 60 months from 2007-10 (2008 crisis), 2020-01 (pandemic) and 2021-12 (2022 declines) with the default parameters,
+- `calculator/`: comparison without costs, in USD, with backtests of the [testfol.io](https://testfol.io) calculator stored in `data/validation/testfolio/` (daily values in `history.csv`, rebalancing and contribution dates in `events.json`, request parameters in `requests.json`): fund returns (`data.csv`), the simulator on the calculator's own returns (`engine.csv`), the application's rules on `data/prices.csv` (`end_to_end.csv`) and the relative difference of month-end values (`differences`).
 
 ## Development
 

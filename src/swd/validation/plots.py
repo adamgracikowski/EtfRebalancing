@@ -15,6 +15,7 @@ from swd.i18n import t
 from swd.metrics import Evaluator
 from swd.model import Params, Rule
 from swd.ui.theme import PALETTE
+from swd.validation.calculator import CALCULATOR_RUNS, CalculatorComparison, CalculatorRun
 from swd.validation.scenarios import ScenarioResult
 
 FIGURE_FORMATS: tuple[str, ...] = ("png", "pdf")
@@ -99,6 +100,44 @@ def scenario_figure(result: ScenarioResult, params: Params, lang: str = "pl") ->
         drawdown_axis.set_ylabel(t("validation.drawdown_axis", lang))
         drawdown_axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _number(v, 0, lang)))
         for axis in (value_axis, drawdown_axis):
+            axis.grid(alpha=0.3)
+    return figure
+
+
+def calculator_figure(
+    comparison: CalculatorComparison,
+    runs: tuple[CalculatorRun, ...] = CALCULATOR_RUNS,
+    lang: str = "pl",
+) -> Figure:
+    """Relative difference of month-end values of our rules and the calculator, in percent.
+
+    End-to-end level: the application's rules on our fund returns against the calculator's
+    runs. The upper panel shows the runs without contributions, the lower one the runs with
+    monthly contributions. Lines take the color of their rule.
+    """
+    differences = comparison.differences * 100
+    with report_style():
+        figure = Figure(figsize=(FIGURE_WIDTH_CM * _CM, 10 * _CM), layout="constrained")
+        axes = figure.subplots(2, 1, sharex=True)
+        for axis, with_contributions in zip(axes, (False, True), strict=True):
+            for run in runs:
+                if (run.contribution > 0) != with_contributions:
+                    continue
+                name = t(f"rule.{run.rule.value}.name", lang)
+                if with_contributions:
+                    name = t("validation.with_contributions", lang, rule=name)
+                color = PALETTE.rules[list(Rule).index(run.rule)]
+                axis.plot(differences.index, differences[run.name], color=color, label=name)
+            axis.axhline(0.0, color=PALETTE.neutral, linewidth=0.8)
+            axis.set_ylabel(t("validation.difference_axis", lang))
+            axis.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _number(v, 1, lang)))
+            axis.legend(
+                loc="lower left",
+                bbox_to_anchor=(0.0, 1.0),
+                ncols=2,
+                frameon=False,
+                borderaxespad=0.2,
+            )
             axis.grid(alpha=0.3)
     return figure
 
