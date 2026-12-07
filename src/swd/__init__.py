@@ -27,7 +27,7 @@ from swd.results import (
     ranking_criteria,
 )
 from swd.rules import BuyAndHold, Calendar, CashFlow, RebalancingRule, Threshold, make_rule
-from swd.simulate import Simulator, StubSimulator
+from swd.simulate import PortfolioSimulator, Simulator, StubSimulator
 
 __all__ = [
     "ASSETS",
@@ -50,6 +50,7 @@ __all__ = [
     "Metrics",
     "MonteCarlo",
     "Params",
+    "PortfolioSimulator",
     "Ranker",
     "RebalancingRule",
     "Rule",
