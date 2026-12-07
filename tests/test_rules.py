@@ -108,3 +108,21 @@ def test_all_rules_sum_to_cash_across_months(code):
         for cash in (0.0, 1_000.0):
             trades = rule.target_trades(date, values, TARGET, cash)
             assert trades.sum() == pytest.approx(cash)
+
+
+def test_rebalances_flag_matches_rule_conditions():
+    drifted = np.array([66_000.0, 24_000.0, 10_000.0])
+    within_delta = np.array([64_000.0, 26_000.0, 10_000.0])
+
+    assert not BuyAndHold().rebalances(JAN, drifted, TARGET)
+    assert not CashFlow().rebalances(JAN, drifted, TARGET)
+
+    cal = Calendar()
+    assert not cal.rebalances(JAN, np.zeros(3), TARGET)
+    assert cal.rebalances(JAN, within_delta, TARGET)
+    assert not cal.rebalances(FEB, drifted, TARGET)
+
+    thr = Threshold(0.05)
+    assert not thr.rebalances(JAN, np.zeros(3), TARGET)
+    assert not thr.rebalances(JAN, within_delta, TARGET)
+    assert thr.rebalances(FEB, drifted, TARGET)
