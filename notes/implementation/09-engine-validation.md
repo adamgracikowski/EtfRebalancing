@@ -1,0 +1,76 @@
+# Krok 09. Walidacja silnika i scenariusze historyczne
+
+Status: w trakcie realizacji. Branch `experiment/engine-validation` z `origin/main` (merge PR #8: `c844f38`).
+
+## Context
+
+Krok 04 (silnik `PortfolioSimulator`, reguły A0-A3) i krok 05 (`MonteCarlo`, `Evaluator`) są zmergowane. Silnik ma testy jednostkowe, ale nikt nie porównał go z niezależnym narzędziem ani nie sprawdził na pełnych przebiegach. Roadmapa wymaga dwóch rzeczy. Pierwsza to porównanie wyniku bez podatku i prowizji z ogólnodostępnym kalkulatorem. Druga to przebiegi A0-A3 startujące przed kryzysem 2008, pandemią 2020 i spadkami 2022. Wyniki (tabele, wykresy, opis zgodności) trafią do raportu (krok 11) i są warunkiem kalibracji (krok 10). Znalezione błędy silnika zgłaszamy MK.
+
+## Decyzje (uzgodnione)
+
+| Temat | Decyzja |
+|---|---|
+| Kalkulator | testfol.io. Liczy w USD, więc porównanie idzie na stopach w USD z `data/prices.csv`. Przeliczenie na PLN sprawdzono w kroku 03 |
+| Konfiguracje kalkulatora | 5 przebiegów portfela IOO/AGG/GLD 60/30/10: A0 i A1 bez dopłat, A0 i A1 z dopłatą 1000/mies., A2 z pasmem bezwzględnym 5 p.p. bez dopłat (jeśli testfol.io ma pasma bezwzględne, inaczej A2 pominięte z adnotacją). A3 nie ma odpowiednika w kalkulatorze, sprawdza go implementacja wzorcowa |
+| Poziomy porównania | dodatkowo 3 przebiegi 100% IOO, AGG i GLD. (1) dane: nasze stopy USD vs stopy z testfol.io, (2) silnik: `PortfolioSimulator` na stopach z testfol.io vs portfel testfol.io, (3) całość: `PortfolioSimulator` na naszych stopach USD vs portfel testfol.io |
+| Ustawienia kalkulatora | kapitał 100 000, okres 2004-12-31 do 2026-11-30 (zakup na zamknięciu 31.12.2004 = nasz pierwszy miesiąc 2005-01), bez kosztów. U nas `Params(commission_rate=0, commission_min=0, min_trade=0, tax_rate=0)` |
+| Dodatkowe sprawdzenia | (a) niezależna implementacja wzorcowa A0-A3 bez kosztów (własna logika reguł, bez `swd.rules`) porównana z `PortfolioSimulator` na całej historii PLN, (b) niezmienniki na 500 ścieżkach MC $\times$ 4 reguły przy domyślnych `Params`, (c) test średniej ceny zakupu: dwa zakupy po różnych cenach i częściowa sprzedaż (uwaga L4 z review PR #8) |
+| Scenariusze | stałe daty startu: 2007-10 (kryzys 2008), 2020-01 (pandemia), 2021-12 (spadki 2022). Każdy przebieg trwa 60 miesięcy: 2007-10 do 2012-09, 2020-01 do 2024-12 i 2021-12 do 2026-11. Domyślne `Params` (100 000 PLN, 1000 PLN/mies., 60/30/10, prowizja 0,29% min. 5 PLN, podatek 19%, $\delta$ = 5 p.p.) |
+| Wykres scenariusza | dwa panele: wartość netto A0-A3 w PLN z linią sumy wpłat oraz obsunięcie wartości jednostki (podstawa K2) w czasie. Teksty po polsku |
+| Kod | podpakiet `src/swd/validation/`, jedna odpowiedzialność na plik, polecenie `uv run swd-validate` |
+| Wyniki | `wyniki/validation/` (katalog `wyniki/` z roadmapy, krok 10 doda obok swój podkatalog). matplotlib jako nowa zależność (`uv add matplotlib`), API `Figure` bez `pyplot` (bez zależności od backendu na CI). Wykresy w PNG i PDF |
+| Surowe eksporty | `data/validation/testfolio/*.csv` w repozytorium (8 plików, nazwy wg konfiguracji), żeby porównanie było odtwarzalne |
+| Próg zgodności (roboczy) | na poziomie silnika (te same stopy) różnica wartości końcowej poniżej 0,5% albo wyjaśniona. Na poziomie danych i całości: różnice opisane i przypisane przyczynom, bez sztywnego progu |
+| Błędy silnika | sprawdzenie, które wykryje błąd: stop, opis dla MK. Sposób poprawki (PR MK albo commit tutaj) ustalam z Tobą wtedy |
+
+## Struktura
+
+```
+src/swd/validation/
+  __init__.py      # re-eksport publicznych nazw (nie re-eksportowany w swd/__init__.py)
+  reference.py     # ReferenceSimulator: Simulator bez kosztów, własna logika A0-A3 po kodzie Rule
+  invariants.py    # check_history(history, params) -> dict[str, bool]; InvariantAudit(params, simulator).run(paths) -> DataFrame
+  scenarios.py     # Scenario (frozen: key, start, months), SCENARIOS, ScenarioResult (frozen), ScenarioRunner(params, simulator)
+  testfolio.py     # read_testfolio(path) -> Series wartości na koniec miesiąca (format ustalony po pierwszym eksporcie)
+  calculator.py    # usd_returns(market), CalculatorConfig (frozen), CALCULATOR_CONFIGS, CalculatorComparison -> frozen wynik z tabelami 3 poziomów
+  plots.py         # wykresy matplotlib (scenariusz, porównanie z kalkulatorem), teksty przez t(..., "pl")
+  cli.py           # main(argv): --data-dir data, --out-dir wyniki/validation, --testfolio-dir data/validation/testfolio
+tests/validation/
+  test_reference.py, test_invariants.py, test_average_cost.py, test_scenarios.py,
+  test_testfolio.py, test_calculator.py, test_plots.py, test_cli.py
+wyniki/validation/
+  reference.csv            # maks. różnica wzorzec vs silnik per reguła
+  invariants.csv           # liczba ścieżek z naruszeniem per niezmiennik i reguła
+  scenarios/summary.csv    # scenariusz x reguła: K1-K4, CAGR, Sharpe, podatek, prowizje, suma wpłat
+  scenarios/<key>.png|pdf
+  calculator/data.csv, engine.csv, end_to_end.csv, <config>.png|pdf
+```
+
+Do wykorzystania: `PortfolioSimulator` (`src/swd/simulate.py`), `Evaluator.evaluate`, `unit_value`, `max_drawdown` (`src/swd/metrics.py`), `MonteCarlo(...).paths` (`src/swd/montecarlo.py`), `make_rule` (`src/swd/rules.py`), `load_returns` (`src/swd/data.py`), `MarketData.load` (`src/swd/marketdata/dataset.py`, stopy USD z kolumn `ASSETS`), `t` i nazwy reguł `rule.<code>.name` (`src/swd/i18n.py`, `locales/*.toml`). Nowe teksty w sekcji `[validation]` w `pl.toml` i `en.toml` (test zgodności kluczy).
+
+Niezmienniki (każda ścieżka i każdy miesiąc, tolerancja $10^{-9}$): `cash` $\ge 0$, `value` $\ge 0$, `net_value` $\le$ `value`, wagi sumują się do 1, gdy coś jest zainwestowane, `trades`, `tax`, `commission` $\ge 0$, A0 i A3 bez podatku (brak sprzedaży), K2 w $[0, 1]$.
+
+## Podkroki i commity
+
+Każdy podkrok kończy się `rtk uv run ruff check`, `ruff format --check` i `pytest`, pokazaniem zmian i wyników oraz approve. Poza commitami: `CLAUDE.md`, `.claude/`, `notes/pr7-review.md`, `notes/pr8-review.md`.
+
+| # | Commit | Ścieżki |
+|---|---|---|
+| 0 | `add engine validation plan` | `notes/implementation/09-engine-validation.md`, `notes/implementation-roadmap.md` (krok 04 `merged`, #8, `c844f38`, krok 09 `in progress`, zakres kroku 09), `notes/dependency-graph.md` (S04 `done`), `notes/implementation/04-simulation-engine.md` (status po merge'u) |
+| 1 | `add engine reference checks` | `src/swd/validation/__init__.py`, `reference.py`, `invariants.py`, `tests/validation/test_reference.py`, `test_invariants.py`, `test_average_cost.py` |
+| 2 | `add crisis scenarios` | `src/swd/validation/scenarios.py`, `plots.py`, `cli.py`, `pyproject.toml` (matplotlib, `swd-validate`), `uv.lock`, `src/swd/locales/pl.toml`, `en.toml`, testy, `README.md` (sekcja walidacji, Layout), `wyniki/validation/` (reference, invariants, scenarios), plan (wykonanie, liczby robocze) |
+| 3 | `add calculator comparison` | `src/swd/validation/testfolio.py`, `calculator.py`, `plots.py`, `cli.py`, testy (fałszywy eksport w `tmp_path`), `data/validation/testfolio/*.csv`, `wyniki/validation/calculator/`, plan (opis zgodności i wyjaśnienie różnic) |
+| 4 | `fix review findings` (na żądanie) | wg uwag |
+| 5 | `mark engine validation in review` (po push i PR) | roadmapa (`in review`, PR), plan (lista commitów), graf (S09 `done`) |
+
+Podkrok 3 wymaga Twojej pracy w testfol.io. Na początku podkroku 2 podam dokładne ustawienia 8 przebiegów, żebyś zrobił je równolegle. Na start sprawdzisz w aplikacji: pasma bezwzględne, moment dopłat i rebalansingu rocznego, eksport CSV.
+
+Spodziewane źródła różnic do opisania: ceny testfol.io vs skorygowane zamknięcia Yahoo (dywidendy), moment dopłaty (u nas początek miesiąca), termin rebalansingu rocznego (u nas zamknięcie 31.12) i częstotliwość sprawdzania pasma (u nas raz w miesiącu, testfol.io możliwie dziennie), sposób rozdziału dopłat bez rebalansingu.
+
+## Weryfikacja
+
+- testy i ruff lokalnie, CI zielone na PR,
+- `uv run swd-validate` odtwarza wszystkie pliki w `wyniki/validation/` (powtarzalnie: seed 42),
+- implementacja wzorcowa zgodna z `PortfolioSimulator` bez kosztów (różnica rzędu błędu numerycznego), zero naruszeń niezmienników,
+- tabele 3 poziomów porównania z testfol.io i wyjaśnienie różnic w sekcji Wykonanie planu,
+- wykresy scenariuszy obejrzane (PNG), liczby robocze w planie oznaczone jako robocze.
