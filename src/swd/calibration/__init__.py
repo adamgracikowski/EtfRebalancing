@@ -16,6 +16,16 @@ from swd.calibration.plots import (
     k4_figure,
     save_figure,
 )
+from swd.calibration.robustness import (
+    SeedRun,
+    ahead_counts,
+    ahp_winner_changes,
+    run_seed,
+    run_seeds,
+    seed_mean,
+    stack,
+    winner_counts,
+)
 from swd.calibration.sensitivity import (
     AHP_FACTORS,
     CALIBRATION_SEEDS,
@@ -53,8 +63,11 @@ __all__ = [
     "DeltaCalibrationResult",
     "RecordedRule",
     "RuleEvaluation",
+    "SeedRun",
+    "ahead_counts",
     "ahp_figure",
     "ahp_sensitivity",
+    "ahp_winner_changes",
     "calibrate_delta",
     "costs_tax_figure",
     "costs_tax_sensitivity",
@@ -66,6 +79,11 @@ __all__ = [
     "k4_figure",
     "k4_sensitivity",
     "perturb_weight",
+    "run_seed",
+    "run_seeds",
     "save_figure",
+    "seed_mean",
     "seed_sensitivity",
+    "stack",
+    "winner_counts",
 ]
