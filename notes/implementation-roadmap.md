@@ -26,9 +26,9 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 05 | Monte Carlo i wskaźniki K1-K4 | MF | `feature/monte-carlo-metrics` | `merged` | #6 | `ee7000f` | `05-monte-carlo-metrics.md` |
 | 06 | AHP i ranking | MF | `feature/ahp-ranking` | `merged` | #4 | `3b7b857` | `06-ahp-ranking.md` |
 | 07 | Aplikacja Streamlit | MF | `feature/streamlit-app` | `merged` | #7 | `dfd9dfa` | `07-streamlit-app.md` |
-| 08 | Integracja, prototyp działa | MF | `feature/integration` | `in review` | #9 | | `08-integration.md` |
+| 08 | Integracja, prototyp działa | MF | `feature/integration` | `merged` | #9 | `6428702` | `08-integration.md` |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `merged` | #10 | `6c19a95` | `09-engine-validation.md` |
-| 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `planned` | | | |
+| 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `in progress` | | | `10-calibration-sensitivity.md` |
 | 11 | Raport Z2 | AG | `docs/report` | `planned` | | | |
 | 12 | Prezentacja (ok. 8 min) | MK | `docs/presentation` | `planned` | | | |
 
