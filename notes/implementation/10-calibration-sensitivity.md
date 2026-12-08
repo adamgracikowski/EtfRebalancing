@@ -1,6 +1,6 @@
 # Krok 10. Kalibracja, wrażliwość i wnioski
 
-Status: w trakcie realizacji. Branch `experiment/calibration-sensitivity` z `origin/main` (merge PR #9: `6428702`).
+Status: w review (PR #11). Commity: `ad97a02 add calibration and sensitivity plan`, `d7c55d0 implement calibration and sensitivity module`, `85bfae1 generate calibration outputs and conclusions`. Branch `experiment/calibration-sensitivity` z `origin/main` (merge PR #9: `6428702`).
 
 ## Context
 
