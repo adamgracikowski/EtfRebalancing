@@ -69,16 +69,16 @@ The command writes to `wyniki/validation/`:
 ## Calibration and sensitivity
 
 ```bash
-uv run swd-calibrate                      # options: --data-dir, --out-dir, --paths, --workers
+uv run swd-calibrate                      # options: --data-dir, --out-dir, --paths, --seeds, --workers
 ```
 
-The command writes CSV tables and report figures (PNG and PDF) to `wyniki/calibration/`:
+The command repeats every analysis across five independent 500-path Monte Carlo seeds (`42, 7, 123, 2026, 9999`) and writes per-seed CSV tables, cross-seed count tables (`robustness_*.csv`), and report figures averaged across seeds (PNG and PDF) to `wyniki/calibration/`:
 
-- `delta_metrics.csv`, `delta_ranking.csv` and `delta_calibration`: threshold calibration of A2 (`delta` of 3, 5 and 10 pp on a 2-15 pp grid) against A0, A1 and A3 on regular and IKE accounts,
-- `costs_tax_metrics.csv`, `costs_tax_ranking.csv` and `costs_tax_sensitivity`: 2 x 2 sensitivity to capital gains tax (19% vs 0% IKE) and broker commissions (0.29% min 5 PLN vs 0%) across all three investor profiles,
-- `ahp_weights.csv` and `ahp_sensitivity`: one-at-a-time ±10% perturbations of the AHP criterion weights in each profile,
-- `seeds.csv`: ranking stability across five independent 500-path Monte Carlo seeds,
-- `k4_definitions.csv` and `k4_sensitivity`: comparison of the problem-card K4 (all trades, including contribution purchases) with rebalancing-only trades and active allocation decisions.
+- `delta_metrics.csv`, `delta_ranking.csv`, `robustness_delta_vs_a1.csv`, `robustness_delta_winners.csv` and `delta_calibration`: threshold calibration of A2 (`delta` of 3, 5 and 10 pp on a 2-15 pp grid) against A0, A1 and A3 on regular and IKE accounts,
+- `costs_tax_metrics.csv`, `costs_tax_ranking.csv`, `robustness_costs_tax_winners.csv` and `costs_tax_sensitivity`: 2 x 2 sensitivity to capital gains tax (19% vs 0% IKE) and broker commissions (0.29% min 5 PLN vs 0%) across all three investor profiles,
+- `ahp_weights.csv`, `robustness_ahp_changes.csv` and `ahp_sensitivity`: one-at-a-time ±10% perturbations of the AHP criterion weights in each profile,
+- `seeds.csv`: regular-account criteria and rankings across the five Monte Carlo seeds,
+- `k4_definitions.csv`, `robustness_k4_winners.csv` and `k4_sensitivity`: comparison of the problem-card K4 (all trades, including contribution purchases) with rebalancing-only trades and active allocation decisions.
 
 ## Development
 

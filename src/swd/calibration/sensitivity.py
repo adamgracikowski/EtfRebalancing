@@ -259,18 +259,26 @@ def seed_sensitivity(
     block: int = _DEFAULT_MC.block,
     executor: Executor | None = None,
     baseline_evaluations: Mapping[str, RuleEvaluation] | None = None,
+    evaluations_by_seed: Mapping[int, Mapping[str, RuleEvaluation]] | None = None,
 ) -> pd.DataFrame:
-    """Compare criteria K1-K4 and profile rankings across independent Monte Carlo seeds."""
+    """Compare criteria K1-K4 and profile rankings across independent Monte Carlo seeds.
+
+    Evaluations already computed for a seed can be passed in ``evaluations_by_seed`` (or, for
+    the default seed only, in ``baseline_evaluations``); the remaining seeds are simulated.
+    """
     if not seeds:
         raise ValueError("seeds must not be empty")
 
     default_seed = MonteCarlo().seed
+    known: dict[int, Mapping[str, RuleEvaluation]] = dict(evaluations_by_seed or {})
+    if baseline_evaluations is not None:
+        known.setdefault(default_seed, baseline_evaluations)
     evals_by_seed: dict[int, dict[str, RuleEvaluation]] = {}
     pending: list[tuple[int, Rule, MonteCarlo]] = []
     for seed in seeds:
         seed_int = int(seed)
-        if baseline_evaluations is not None and seed_int == default_seed:
-            evals_by_seed[seed_int] = dict(baseline_evaluations)
+        if seed_int in known:
+            evals_by_seed[seed_int] = dict(known[seed_int])
         else:
             evals_by_seed[seed_int] = {}
             mc = MonteCarlo(n=n_paths, block=block, months=params.months, seed=seed_int)
