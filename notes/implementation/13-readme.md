@@ -1,6 +1,6 @@
 # Krok 13. README projektu
 
-Status: w review (PR #13). Commity: `4b6ac17 add readme plan`, merge `origin/main` z PR #14 (przeniesienie `wyniki/` do `data/results/`), `6046340 fix results paths in readme plan`, `64108d2 add readme figures`, `rewrite readme`. Branch `docs/readme` z `origin/main` (merge PR #11: `466ee42`), równolegle z PR #12 (raport Z2).
+Status: w review (PR #13). Commity: `4b6ac17 add readme plan`, merge `origin/main` z PR #14 (przeniesienie `wyniki/` do `data/results/`), `6046340 fix results paths in readme plan`, `64108d2 add readme figures`, `289dda0 rewrite readme`, `7562ef0 mark readme in review`, `fix review findings`. Branch `docs/readme` z `origin/main` (merge PR #11: `466ee42`), równolegle z PR #12 (raport Z2).
 
 ## Context
 
@@ -49,6 +49,15 @@ Poza commitami: skrypt generujący wykresy (scratchpad), `CLAUDE.md`, `.claude/`
 - Wykresy: skrypt w scratchpadzie wywołuje `scenario_figure`, `delta_figure` i `costs_tax_figure` z `lang="en"`. Wykresy kalibracji powstają ze średnich z per-seed CSV w `data/results/calibration/` (`seed_mean`, jak w `swd-calibrate`), wykres kryzysu 2008 z `ScenarioRunner` na `data/returns.csv`. Ten sam skrypt z `lang="pl"` daje pliki PNG identyczne bajt w bajt z `data/results/`, więc odtworzenie z CSV jest wierne.
 - Zrzuty: aplikacja z `?lang=en`, okno 1600 x 1000, parametry domyślne, profil zrównoważony (domyślny jest ostrożny), limit obsunięcia 25%. Rekomendacja A3 z wynikiem 0,764 jak w raporcie. Pasek narzędzi Streamlit, ikona linku przy tytule i pasek przewijania ukryte przed zrzutem. Zakładki *Preferences* i *Results* jako zrzuty panelu zakładki, *Ranking* jako cały ekran z panelem bocznym.
 - README: liczby z wyników przykładu, walidacji, kryzysów, kalibracji i wrażliwości przepisane z raportu i sprawdzone skryptem (każda liczba z sekcji opisowych występuje w `docs/project-report/sections/*.tex`). Awatary `images.weserv.nl` zwracają HTTP 200 i okrągły PNG. Render przez `gh api markdown` sprawdzony w przeglądarce: obrazy, tabele, sekcje `<details>`, autorzy.
+
+### Poprawki po przeglądzie (uwagi AG)
+
+- Nagłówek: tytuł, opis, badges i linki do sekcji przed zrzutem aplikacji.
+- About skrócone do jednego akapitu, notka o braku porady inwestycyjnej bez zmian.
+- Zrzuty zakładek *Preferences* i *Results* z marginesem 28 x 32 px wokół treści i wyrównaną wysokością (oba 1140 x 958 px), bez śladu najechania myszą na suwak i bez paska podkreślenia zakładki.
+- Results: tabela przykładu bez kolumny prowizji, cztery kluczowe wnioski, jeden wykres widoczny (podatek i prowizje), kryzys 2008 i kalibracja progu w zwijanej sekcji. Bez wariantów "co jeśli", tabeli walidacji i listy ograniczeń.
+- Quick start: link do instalacji uv, cztery polecenia i jedno zdanie o danych i języku. Bez opisu obsługi aplikacji.
+- Authors: tylko awatary z imieniem i nazwiskiem, bez zakresu prac i informacji o przedmiocie.
 
 ### Odstępstwa od planu
 

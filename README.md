@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/readme/app-ranking.png" alt="Ranking of rebalancing rules in the application" width="100%">
-</p>
-
 <h1 align="center">EtfRebalancing</h1>
 
 <p align="center">
@@ -27,11 +23,13 @@
   <a href="#authors">Authors</a>
 </p>
 
+<p align="center">
+  <img src="docs/readme/app-ranking.png" alt="Ranking of rebalancing rules in the application" width="100%">
+</p>
+
 ## About
 
-An individual investor builds a portfolio of three ETFs over 10-20 years: global stocks (IOO), bonds (AGG) and gold (GLD), with target weights such as 60/30/10, an initial capital and a fixed monthly contribution, all in PLN. Prices move at different speeds, so the weights drift away from the target, usually towards stocks. Restoring them (rebalancing) limits risk, but it is not free: every sale at a profit on a regular brokerage account costs 19% capital gains tax, and every trade costs a broker commission. On an IKE (Polish individual retirement account) the tax is 0%.
-
-The system does not guess which rule is best. It **simulates the consequences** of four rebalancing rules month by month on 500 Monte Carlo scenarios, measures them with four criteria and **ranks them according to the investor's own preferences** expressed with the Analytic Hierarchy Process (AHP). The investor sees the cost of each rule in PLN, the spread of outcomes instead of a single path, and a ranking tailored to their priorities.
+An investor builds a PLN portfolio of three ETFs (global stocks IOO, bonds AGG, gold GLD) with monthly contributions. The weights drift away from the target over time, and restoring them limits risk but costs 19% capital gains tax on a regular account (0% on an IKE retirement account) and broker commissions. The system **simulates four rebalancing rules** month by month on 500 Monte Carlo scenarios and **ranks them according to the investor's preferences** expressed with the Analytic Hierarchy Process (AHP).
 
 > [!NOTE]
 > The application is a decision support prototype built as a university project. It shows the consequences of rules under the model's assumptions and is not investment advice.
@@ -114,124 +112,55 @@ and comparisons with $\mathrm{CR} \ge 0.10$ are rejected. Each criterion is min-
 
 ## Results
 
-All numbers come from the [project report](docs/project-report/project-report.pdf) (in Polish), which is generated from the outputs of the prototype and of the `swd-validate` and `swd-calibrate` tools.
+All numbers come from the [project report](docs/project-report/project-report.pdf) (in Polish).
 
 ### Example decision
 
-An investor starts with 100,000 PLN, contributes 1,000 PLN a month for 15 years (279,000 PLN in total), holds 60% stocks, 30% bonds and 10% gold on a regular account, pays 0.29% commission (min. 5 PLN), sets a 25% drawdown limit and chooses the balanced profile:
+15 years, 100,000 PLN at start plus 1,000 PLN a month, 60/30/10 weights on a regular account, balanced profile:
 
-| Rule | K1 median [k PLN] (P10-P90) | K2 [%] | K3 [pp] | K4 [trades/year] | Tax [PLN] | Commissions [PLN] | Score |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| A0 | 681 (483-1,004) | 20.9 | 9.8 | 20.4 | 0 | 1,804 | 0.357 |
-| A1 | 637 (468-916) | 20.8 | 2.4 | 20.9 | 14,833 | 2,560 | 0.333 |
-| A2 | 638 (467-917) | 20.7 | 2.5 | 20.8 | 15,586 | 2,648 | 0.442 |
-| A3 | 658 (474-949) | 20.5 | 4.3 | 12.1 | 0 | 1,184 | **0.764** |
+| Rule | K1 median [k PLN] (P10-P90) | K2 [%] | K3 [pp] | K4 [trades/year] | Tax [PLN] | Score |
+|---|---:|---:|---:|---:|---:|---:|
+| A0 | 681 (483-1,004) | 20.9 | 9.8 | 20.4 | 0 | 0.357 |
+| A1 | 637 (468-916) | 20.8 | 2.4 | 20.9 | 14,833 | 0.333 |
+| A2 | 638 (467-917) | 20.7 | 2.5 | 20.8 | 15,586 | 0.442 |
+| A3 | 658 (474-949) | 20.5 | 4.3 | 12.1 | 0 | **0.764** |
 
-The system recommends **A3 (cash-flow rebalancing)**. It is not the best in every criterion, but it is never the worst: it has the lowest median drawdown and the fewest trades, and only A0 ends with a higher value. A0 drifts on average 9.8 pp away from the target weights, so the portfolio becomes riskier than intended. A1 and A2 hold the weights best, but pay about 15 thousand PLN of tax and end 43-44 thousand PLN below A0.
+The system recommends **A3 (cash-flow)**: it is never the worst in any criterion, has the fewest trades and pays no tax. A0 ends highest but drifts 9.8 pp away from the target weights, while A1 and A2 hold the weights best but pay about 15 thousand PLN of tax.
 
-The spread between scenarios is much larger than the differences between rules: the final value of A3 ranges from 474 to 949 thousand PLN, while the medians of the rules differ by at most 44 thousand PLN. The choice of a rule does not decide whether the investment succeeds, only how much of it the investor keeps.
+### Key findings
 
-<details>
-<summary><b>What-if: other accounts and profiles</b></summary>
-
-| Account | Profile | A0 | A1 | A2 | A3 |
-|---|---|---:|---:|---:|---:|
-| regular | cautious | 0.166 | 0.469 | 0.607 | **0.842** |
-| regular | balanced | 0.357 | 0.333 | 0.442 | **0.764** |
-| regular | growth-oriented | 0.605 | 0.183 | 0.251 | **0.655** |
-| IKE | cautious | 0.166 | 0.664 | 0.748 | **0.748** |
-| IKE | balanced | 0.357 | 0.479 | 0.552 | **0.668** |
-| IKE | growth-oriented | **0.605** | 0.262 | 0.318 | 0.558 |
-
-On IKE the median K1 grows by 89-95 thousand PLN, because neither sales nor the liquidation of the portfolio are taxed. For the growth-oriented profile A0 and A3 should be treated as equivalent: across five Monte Carlo seeds A0 wins in four on the regular account and in all five on IKE.
-
-</details>
-
-### Engine validation
-
-| Method | Result |
-|---|---|
-| Independent reference implementation of A0-A3 without costs (264 months in PLN) | max. relative difference 1.4e-15, identical number of trades |
-| Invariants on 500 paths x 180 months x 4 rules (non-negative cash, net value not above gross value, money balance to 1e-6 PLN, ...) | no violations |
-| [testfol.io](https://testfol.io) on the calculator's own returns, A0 and A1 with and without contributions | difference below 1e-7, rebalancing in the same months |
-| testfol.io, A2 checked on daily returns | difference -1.7e-8 |
-
-The only larger difference (-1.46% for A2 on monthly returns) comes from how often the weights are checked: the calculator checks the threshold daily, the prototype monthly.
-
-### Historical crises
-
-<p align="center">
-  <img src="docs/readme/crisis-2008.png" alt="Rules A0-A3 from October 2007 to September 2012" width="85%">
-</p>
-
-Rules A0-A3 over 60 months from October 2007 (top: net value against total contributions, bottom: drawdown of the unit value). In the 2008, 2020 and 2022 scenarios the drawdown K2 differs between the rules by at most 0.3 pp, because the declines started before the weights had time to drift. A0 ends with the highest value in each period, but also with the largest weight drift (5.8-9.7 pp), and A3 pays no tax and trades the least.
-
-### Calibration of the A2 threshold
-
-<p align="center">
-  <img src="docs/readme/delta-calibration.png" alt="Criteria of rule A2 depending on the threshold delta" width="85%">
-</p>
-
-Averages over five seeds of 500 paths, regular account. A threshold of **3 pp** is too tight for monthly data: it rebalances more than once a year, pays the most tax and loses to A1 in all 30 cases (five seeds, three profiles, two account types). **10 pp** is too wide: it rebalances once every six years and drifts more than A3, which never sells. **5 pp** keeps the drift close to A1 (2.51 vs 2.39 pp) with about 41% fewer rebalancings, so it remains the default.
-
-### Sensitivity to tax and commissions
+- **The engine is correct**: it matches an independent reference implementation to 1.4e-15, breaks no invariant on 500 paths and agrees with the [testfol.io](https://testfol.io) calculator to 1e-7 for A0 and A1 on the same returns.
+- **Rebalancing costs mostly tax**: annual rebalancing (A1) lowers the median K1 against A0 by 38,217 PLN, of which 15,039 PLN is tax and only 772 PLN extra commissions.
+- **5 pp is the right A2 threshold**: 3 pp loses to A1 in all 30 cases, 10 pp drifts more than A3, which never sells.
+- **The ranking is robust**: ±10% changes of the AHP weights change the winner in 1 of 120 cases on the regular account and in 5 of 120 on IKE.
 
 <p align="center">
   <img src="docs/readme/costs-tax-sensitivity.png" alt="Ranking score of A0-A3 for three profiles, regular and IKE account, with and without commission" width="85%">
 </p>
 
-Removing commissions does not change the winner on the regular account in any of the 15 cases (five seeds, three profiles). The cost of rebalancing comes mainly from tax: annual rebalancing (A1) lowers the median K1 against A0 by 38,217 PLN, of which 15,039 PLN is tax paid before the end of the horizon, while extra commissions are only 772 PLN on average. Perturbing each AHP weight by ±10% changed the winner in 1 of 120 cases on the regular account and in 5 of 120 on IKE.
-
 <details>
-<summary><b>Limitations</b></summary>
-
-- Tax is computed from the average purchase price, while Polish law uses FIFO, and losses are not carried over between years.
-- The history covers 22 years and Monte Carlo only rearranges its fragments, so it cannot generate a crisis deeper than those that already happened.
-- IOO approximates global stocks, bonds are US bonds, and the exchange rate is a single series of NBP average rates without a currency spread.
-- A2 checks the threshold once a month, so it misses short breaches that a daily check would catch.
-- Min-max normalisation amplifies small differences, especially in K2, where the rules differ by less than 1 pp.
-- K4 also counts purchases from contributions, so it mainly separates A3 from the other rules.
-- 500 paths are not enough to separate A1 and A2, whose final values differ by less than 1%.
-- Cash waiting to be invested earns no interest, and the model ignores IKE contribution limits.
-
+<summary><b>More figures</b>: 2008 crisis and A2 threshold calibration</summary>
+<br>
+<p align="center">
+  <img src="docs/readme/crisis-2008.png" alt="Rules A0-A3 from October 2007 to September 2012" width="85%">
+</p>
+<p align="center">
+  <img src="docs/readme/delta-calibration.png" alt="Criteria of rule A2 depending on the threshold delta" width="85%">
+</p>
 </details>
 
 ## Quick start
 
-### Prerequisites
-
-- [Git](https://git-scm.com/)
-- [uv](https://docs.astral.sh/uv/), which downloads the Python version from `.python-version` (3.13) and installs the locked dependencies by itself:
-
-  ```bash
-  # macOS and Linux
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-  ```
-
-  ```powershell
-  # Windows
-  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-  ```
-
-### Install and run
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which downloads Python 3.13 and the locked dependencies by itself, then:
 
 ```bash
 git clone https://github.com/adamgracikowski/EtfRebalancing.git
 cd EtfRebalancing
-uv sync                          # create .venv with Python 3.13 and all dependencies
+uv sync                          # install Python and dependencies into .venv
 uv run streamlit run app.py      # open http://localhost:8501
 ```
 
-The market data is committed in `data/`, so the application works offline. It opens in Polish: switch the language at the top of the sidebar or open http://localhost:8501/?lang=en.
-
-### Using the application
-
-- **Sidebar**: simulation parameters (capital, contribution, horizon, target weights, account type, A2 threshold, transaction costs). They take effect after **Recompute**, everything in the main area applies at once.
-- **Preferences**: a ready-made investor profile or 6 pairwise comparisons on the Saaty scale and the optional drawdown limit, with the AHP weights and the consistency ratio. For CR of 0.10 or more the app names the comparison to revise.
-- **Results**: net value of A0-A3 (median and 10-90 percentile band), criteria K1-K4 and their distribution across Monte Carlo paths.
-- **Ranking**: weighted-sum ranking, contribution of each criterion to the score and the drawdown limit flag.
-
-Every **Recompute** with new parameters simulates the four rules on 500 Monte Carlo paths, one rule per worker process: about 4-5 s, plus about a second for starting the workers after the server starts. Parameters computed before are read from the cache at once. The widget theme is set in `.streamlit/config.toml`, the chart colors in `src/swd/ui/theme.py`. After changing code in `src/swd/`, restart the server: Streamlit reloads `app.py` only.
+The market data is committed in `data/`, so the app works offline. It opens in Polish: switch the language in the sidebar or open http://localhost:8501/?lang=en.
 
 ## Command-line tools
 
@@ -325,31 +254,23 @@ notes/               roadmap and step plans (in Polish)
 
 <table align="center">
   <tr>
-    <td align="center" width="33%">
+    <td align="center">
       <a href="https://github.com/adamgracikowski">
         <img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/138117618&w=120&h=120&fit=cover&mask=circle" width="120" alt="Adam Grącikowski"><br>
         <b>Adam Grącikowski</b>
-      </a><br>
-      <sub>Repository structure and class contracts, market data, engine validation and crisis scenarios, project report</sub>
+      </a>
     </td>
-    <td align="center" width="33%">
+    <td align="center">
       <a href="https://github.com/mikolajkarbowski">
         <img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/67231265&w=120&h=120&fit=cover&mask=circle" width="120" alt="Mikołaj Karbowski"><br>
         <b>Mikołaj Karbowski</b>
-      </a><br>
-      <sub>Simulation engine of A0-A3 with tax and commissions, threshold calibration and sensitivity analysis, presentation</sub>
+      </a>
     </td>
-    <td align="center" width="33%">
+    <td align="center">
       <a href="https://github.com/Saikarr">
         <img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/160714213&w=120&h=120&fit=cover&mask=circle" width="120" alt="Marcin Falkowski"><br>
         <b>Marcin Falkowski</b>
-      </a><br>
-      <sub>Monte Carlo and criteria K1-K4, AHP and ranking, Streamlit application and integration, problem card</sub>
+      </a>
     </td>
   </tr>
 </table>
-
-<p align="center">
-  Project for the <i>Decision Support Systems</i> course at Warsaw University of Technology,<br>
-  supervised by dr inż. Grzegorz Kunikowski.
-</p>
