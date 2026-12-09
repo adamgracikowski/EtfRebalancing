@@ -13,7 +13,7 @@ Wszystkie obrazy w repozytorium mają polskie teksty, dlatego README dostaje wł
 | Temat | Decyzja |
 |---|---|
 | Grafika na początku | Angielski zrzut zakładki *Ranking* (`?lang=en`, okno 1600 x 1000 jak w raporcie) |
-| Wykresy | Angielskie wersje generowane skryptem w scratchpadzie z istniejących funkcji, bez zmian w `src/` i `wyniki/`: kryzys 2008, kalibracja progu $\delta$, wrażliwość na podatek i prowizje |
+| Wykresy | Angielskie wersje generowane skryptem w scratchpadzie z istniejących funkcji, bez zmian w `src/` i `data/results/`: kryzys 2008, kalibracja progu $\delta$, wrażliwość na podatek i prowizje |
 | Autorzy | Awatary GitHub przez proxy `images.weserv.nl` z `mask=circle`, bez plików w repozytorium |
 | Zakres treści | Prezentacja projektu i skrót techniczny, pliki wynikowe CLI w zwijanych sekcjach `<details>` |
 | Badges | Status CI (GitHub Actions) i statyczne shields.io: Python 3.13, uv, Streamlit, NumPy, pandas, Ruff |
@@ -24,7 +24,7 @@ Wszystkie obrazy w repozytorium mają polskie teksty, dlatego README dostaje wł
 ## Uproszczenia i zależności
 
 - Liczby w README pochodzą wyłącznie z tabel i tekstu raportu (`docs/project-report/sections/*.tex`), bez nowych obliczeń.
-- Wykresy kalibracji są odtwarzane ze średnich z per-seed CSV w `wyniki/calibration/` tak jak w `swd-calibrate` (`seed_mean`), bez ponownego liczenia Monte Carlo. Wykres kryzysu 2008 liczy `ScenarioRunner` na `data/returns.csv`.
+- Wykresy kalibracji są odtwarzane ze średnich z per-seed CSV w `data/results/calibration/` tak jak w `swd-calibrate` (`seed_mean`), bez ponownego liczenia Monte Carlo. Wykres kryzysu 2008 liczy `ScenarioRunner` na `data/returns.csv`.
 - README linkuje PDF raportu, który trafi do `main` z PR #12, więc link działa dopiero po jego merge'u. W grafie zależności to zależność miękka, krok 13 zależy formalnie od 08, 09 i 10.
 - Kolumna "Odblokowuje" kroku 10 w tabeli zależności zostaje bez 13, bo PR #12 zmienia sąsiedni wiersz. Do uzupełnienia po merge'u obu PR.
 
@@ -42,4 +42,4 @@ Poza commitami: skrypt generujący wykresy (scratchpad), `CLAUDE.md`, `.claude/`
 - Adresy awatarów `images.weserv.nl` zwracają HTTP 200 i `image/png`.
 - Wszystkie ścieżki względne w README istnieją.
 - Każda liczba w README ma odpowiednik w raporcie.
-- Wykresy wygenerowane tym samym skryptem z `lang="pl"` zgadzają się wizualnie z plikami w `wyniki/`.
+- Wykresy wygenerowane tym samym skryptem z `lang="pl"` zgadzają się wizualnie z plikami w `data/results/`.
