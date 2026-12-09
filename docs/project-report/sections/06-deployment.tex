@@ -1,0 +1,84 @@
+\section{Wdrożenie systemu}
+\label{sec:deployment}
+
+Rozdział opisuje, co trzeba zrobić, żeby prototyp stał się narzędziem używanym przez inwestorów:
+warunki wdrożenia i integrację z istniejącymi systemami, ryzyka i kategorie kosztów oraz
+spodziewane korzyści i sposób ich pomiaru. Nie wszystkie elementy wdrożenia
+dotyczą prototypu zbudowanego na zajęcia, dlatego opis ogranicza się do najważniejszych.
+
+\subsection{Warunki wdrożenia i integracja}
+\label{sec:deployment-conditions}
+
+System można wdrożyć na dwa sposoby. Pierwszy to samodzielne narzędzie dla inwestora: aplikacja
+uruchamiana na własnym komputerze albo na serwerze, z danymi odświeżanymi raz w miesiącu jednym
+poleceniem. Ten wariant wymaga jedynie instrukcji dla użytkownika i miejsca na serwerze. Drugi to
+funkcja w serwisie domu maklerskiego lub robo-doradcy, czyli automatycznej usługi zarządzania
+portfelem, dostępna dla klientów przy zakładaniu portfela i przy corocznym przeglądzie, czyli w obu sytuacjach, od których zaczyna
+się proces opisany w rozdziale~\ref{sec:introduction}.
+
+Warunkiem obu wariantów jest wiarygodne źródło danych. Prototyp korzysta z darmowego,
+nieoficjalnego dostępu do notowań Yahoo Finance, który może się zmienić bez uprzedzenia, dlatego
+wdrożenie komercyjne wymaga licencjonowanego dostawcy danych. Instytucja finansowa, która
+udostępni ranking klientom, musi też ocenić z prawnikiem, czy wynik nie jest doradztwem
+inwestycyjnym, i dopasować komunikaty w interfejsie do tej oceny.
+
+Integracja z systemami domu maklerskiego obejmowałaby trzy elementy:
+\begin{itemize}
+  \item import stanu rachunku: liczby jednostek i kosztu nabycia każdego funduszu, żeby symulacja
+        zaczynała się od rzeczywistego portfela, a nie od zakupu za kapitał początkowy,
+  \item import tabeli opłat klienta, czyli stawki i minimum prowizji oraz typu konta,
+  \item eksport planu: przypomnienia o terminie rebalansingu albo o przekroczeniu progu
+        $\delta$, a w dalszej kolejności propozycje zleceń do zatwierdzenia przez klienta.
+\end{itemize}
+Model decyzyjny jest pakietem Pythona z jawnymi kontraktami i nie zależy od interfejsu, więc można
+go udostępnić przez interfejs programistyczny (ang.\ \textit{application programming interface},
+API) bez zmian w samych obliczeniach.
+
+\subsection{Ryzyka i koszty}
+\label{sec:deployment-risks}
+
+Najważniejsze ryzyka wdrożenia i eksploatacji to:
+\begin{itemize}
+  \item ryzyko modelu: uproszczenia podatkowe z podrozdziału~\ref{sec:limitations} mogą zaniżać
+        koszt reguł ze sprzedażą, a zmiana przepisów podatkowych lub zasad IKE wymaga zmiany
+        modelu,
+  \item ryzyko danych: zmiana lub wyłączenie źródła notowań, błędy w cenach skorygowanych i
+        kursach walut,
+  \item ryzyko interpretacji: użytkownik może uznać medianę z 500 scenariuszy za pewną prognozę i
+        nie zauważyć, że różnice między regułami bywają mniejsze niż rozrzut wyników,
+  \item ryzyko wydajności: przeliczenie zajmuje kilka sekund i angażuje kilka rdzeni procesora,
+        więc przy wielu jednoczesnych użytkownikach serwer wymaga skalowania,
+  \item ryzyko utrzymania: zmiany w bibliotekach, z których korzysta system, wymagają testów i
+        aktualizacji.
+\end{itemize}
+
+Główne kategorie kosztów to praca zespołu przy przejściu od prototypu do produktu (metoda FIFO,
+rozliczanie strat, start od istniejącego portfela), licencja na dane rynkowe, infrastruktura
+serwerowa, obsługa prawna i zgodność z regulacjami, utrzymanie systemu wraz z aktualizacją
+przepisów oraz wsparcie użytkowników. Prototyp powstał na bezpłatnych danych i otwartych
+bibliotekach, więc jego jedynym kosztem była praca zespołu.
+
+\subsection{Korzyści i ocena efektów}
+\label{sec:deployment-benefits}
+
+Korzyść ekonomiczna dla inwestora to wyższa wartość netto przy akceptowanym ryzyku. W przykładzie
+z rozdziału~\ref{sec:example} rekomendowana reguła A3 daje medianę wartości końcowej o
+\num{20849}~PLN wyższą niż popularny rebalansing raz w roku, a sprawdzenie konta IKE pokazuje
+dodatkowe \numrange{89}{95}~tys.\ PLN. Dom maklerski zyskuje narzędzie, które angażuje klientów,
+zachęca do zakładania kont IKE i obniża koszt przygotowania uzasadnienia zalecenia.
+
+Korzyści pozaekonomiczne to edukacja inwestora, który na własnych liczbach widzi dryf wag, koszt
+podatku i działanie procentu składanego, dyscyplina, bo reguła wybrana z góry chroni przed
+decyzjami podejmowanymi w panice, oraz przejrzystość, bo każdą rekomendację da się prześledzić
+od preferencji do wyniku.
+
+Efekty wdrożenia można ocenić następującymi wskaźnikami:
+\begin{itemize}
+  \item liczba użytkowników i odsetek tych, którzy wracają przy corocznym przeglądzie,
+  \item odsetek użytkowników, którzy po roku nadal stosują wybraną regułę,
+  \item faktyczny dryf wag i zapłacone podatki oraz prowizje w porównaniu z wartościami z
+        symulacji,
+  \item odsetek porównań parami spójnych bez poprawek, jako miara zrozumiałości pytań AHP,
+  \item liczba kont IKE założonych po skorzystaniu z narzędzia,
+  \item czas odpowiedzi aplikacji i ocena zrozumiałości wyników w ankiecie użytkowników.
+\end{itemize}

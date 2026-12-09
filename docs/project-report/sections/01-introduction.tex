@@ -1,0 +1,214 @@
+\section{Wprowadzenie}
+\label{sec:introduction}
+
+Raport opisuje prototyp systemu wspomagania decyzji (SWD), który pomaga inwestorowi indywidualnemu
+wybrać regułę rebalansingu portfela funduszy ETF. Rozdział przypomina problem decyzyjny z karty
+problemu~\cite{karta-problemu}, przedstawia istotę rozwiązania, przebieg procesu decyzyjnego i podział pracy między
+systemem a inwestorem. Kolejne rozdziały uzasadniają dobór metod
+(rozdział~\ref{sec:methods}), opisują budowę prototypu (rozdział~\ref{sec:prototype}), jego
+weryfikację (rozdział~\ref{sec:verification}), przykład działania (rozdział~\ref{sec:example}),
+warunki wdrożenia (rozdział~\ref{sec:deployment}) i organizację pracy zespołu
+(rozdział~\ref{sec:team}).
+
+\subsection{Problem decyzyjny i decydent}
+\label{sec:problem}
+
+Inwestor indywidualny buduje przez 10--20 lat portfel trzech funduszy ETF (ang.\
+\textit{exchange-traded fund}): akcji globalnych, obligacji i złota, o wagach docelowych
+np.\ \qty{60}{\percent}, \qty{30}{\percent} i \qty{10}{\percent}. Zaczyna od kapitału
+początkowego i co miesiąc dopłaca stałą kwotę. Ceny funduszy zmieniają się w różnym tempie, więc
+wagi portfela z czasem odpływają od docelowych, zwykle w stronę akcji. Przywracanie wag, czyli
+rebalansing (ang.\ \textit{rebalancing}), ogranicza ryzyko, ale kosztuje: każda sprzedaż z zyskiem
+na koncie zwykłym oznacza \qty{19}{\percent} podatku, a każda transakcja prowizję maklerską.
+
+Decydentem jest sam inwestor. Raz, przy zakładaniu portfela, wybiera regułę rebalansingu na cały
+horyzont i weryfikuje ją przy corocznym przeglądzie. Interesariuszami są dom maklerski, który
+prowadzi konto zwykłe lub Indywidualne Konto Emerytalne (IKE) i pobiera prowizje, oraz urząd
+skarbowy, który pobiera podatek od zrealizowanego zysku. Karta problemu formułuje kluczowe pytanie
+decyzyjne następująco:
+
+\begin{quote}
+\itshape Którą regułę rebalansingu (A0--A3) powinien stosować inwestor przy swoim portfelu,
+dopłatach i horyzoncie, aby uzyskać najlepszy dla siebie kompromis między wartością końcową netto,
+ryzykiem, zgodnością z profilem ryzyka i nakładem pracy?
+\end{quote}
+
+Inwestor wybiera spośród czterech reguł zestawionych w Tabeli~\ref{tab:alternatives}. Decyzja
+jest trudna z trzech powodów:
+\begin{itemize}
+  \item kryteria są sprzeczne: reguła, która najlepiej trzyma wagi, płaci najwięcej podatku,
+  \item skutki reguły zależą od przyszłych stóp zwrotu, których nie da się przewidzieć,
+  \item koszt rebalansingu zależy od całej historii portfela, bo podatek liczy się od zysku
+        narosłego od zakupu, więc nie da się go oszacować w pamięci.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Warianty decyzji, czyli reguły rebalansingu porównywane przez system.}
+\label{tab:alternatives}
+\begin{tabularx}{\linewidth}{@{}P{0.75cm}P{3.3cm}L@{}}
+\toprule
+\textbf{Kod} & \textbf{Wariant} & \textbf{Reguła działania} \\
+\midrule
+A0 & Brak rebalansingu (ang.\ \textit{buy and hold}) & Zakup portfela startowego, dopłaty
+dzielone według wag docelowych, bez sprzedaży \\
+A1 & Kalendarzowy, raz w roku & W styczniu sprzedaż nadwyżek i zakup niedoważonych klas do wag
+docelowych \\
+A2 & Progowy & Co miesiąc kontrola wag, powrót do wag docelowych, gdy któraś waga odchyli się o
+więcej niż $\delta$ (domyślnie \num{5}~p.p.) \\
+A3 & Dopłatami (ang.\ \textit{cash-flow rebalancing}) & Bez sprzedaży, cała dopłata trafia do
+klasy najbardziej niedoważonej \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Typ konta nie jest osobnym wariantem. Konto zwykłe (podatek \qty{19}{\percent}) albo IKE (podatek
+\qty{0}{\percent}) to parametr, przy którym porównuje się te same cztery reguły.
+
+\subsection{Proponowane rozwiązania}
+\label{sec:solution-idea}
+
+System nie zgaduje, która reguła jest najlepsza, tylko liczy jej skutki. Każdą regułę A0--A3
+symuluje miesiąc po miesiącu, z dopłatami, prowizjami, podatkiem od średniej ceny zakupu i
+podatkiem przy likwidacji portfela na końcu horyzontu. Ponieważ jedna ścieżka historyczna mogłaby
+przypadkiem faworyzować którąś regułę, symulacja biegnie na 500 scenariuszach przyszłych stóp
+zwrotu złożonych z fragmentów historii. Każdy przebieg ocenia się czterema kryteriami z
+Tabeli~\ref{tab:criteria}, a o tym, które kryterium waży najwięcej, decydują preferencje
+inwestora wyrażone metodą AHP (ang.\ \textit{Analytic Hierarchy Process})~\cite{saaty1980}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kryteria oceny wariantów i ich pomiar na ścieżkach Monte Carlo.}
+\label{tab:criteria}
+\begin{tabularx}{\linewidth}{@{}P{0.75cm}P{2.6cm}P{1.0cm}LP{2.6cm}@{}}
+\toprule
+\textbf{Kod} & \textbf{Kryterium} & \textbf{Kier.} & \textbf{Wskaźnik} & \textbf{Do rankingu} \\
+\midrule
+K1 & Wartość końcowa netto & max & Wartość portfela na końcu horyzontu po prowizjach, podatkach i
+podatku przy likwidacji, w PLN & mediana po ścieżkach \\
+K2 & Ryzyko obsunięcia & min & Maksymalne obsunięcie wartości jednostki portfela, w procentach &
+mediana po ścieżkach \\
+K3 & Zgodność z profilem ryzyka & min & Średni dryf wag, czyli największe odchylenie wagi od
+docelowej uśrednione po miesiącach, w p.p. & średnia po ścieżkach \\
+K4 & Nakład pracy & min & Liczba transakcji w roku & średnia po ścieżkach \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Wynikiem jest ranking reguł z wynikiem od 0 do 1, wykres wartości portfela z pasmem między 10.\ a
+90.~percentylem po ścieżkach oraz ostrzeżenie, gdy reguła przekracza limit obsunięcia podany przez
+inwestora. Rozwiązanie działa jako aplikacja przeglądarkowa: inwestor zmienia parametry lub
+preferencje i od razu widzi nowy ranking. System nie wydaje wiążącej rekomendacji inwestycyjnej,
+pokazuje skutki reguł w złotówkach i porządkuje je według preferencji użytkownika.
+
+\subsection{Przebieg procesu decyzyjnego}
+\label{sec:process}
+
+Proces decyzyjny zapisano w notacji BPMN (ang.\ \textit{Business Process Model and
+Notation})~\cite{bpmn2011} na Rysunku~\ref{fig:bpmn}. Uczestniczą w nim trzy strony, z których
+każda ma swój tor: inwestor, system SWD i dom maklerski.
+
+\begin{figure}[H]
+\centering
+\ifrysunki
+\begin{tikzpicture}[
+  font=\scriptsize,
+  task/.style={draw=gray!70!black, rounded corners=3pt, align=center, minimum width=1.7cm,
+               minimum height=1.15cm, fill=white, line width=0.6pt, inner sep=2pt},
+  swdtask/.style={task, fill=blue!6, draw=blue!50!black},
+  gate/.style={draw=gray!70!black, diamond, aspect=1, minimum size=0.75cm, inner sep=0pt,
+               fill=yellow!15, line width=0.6pt},
+  ev/.style={draw=gray!70!black, circle, minimum size=0.55cm, inner sep=0pt, fill=green!10,
+             line width=0.8pt},
+  endev/.style={ev, fill=red!10, line width=2pt},
+  flow/.style={-{Stealth[length=2mm]}, draw=gray!40!black, line width=0.6pt},
+  lbl/.style={font=\scriptsize, text=gray!30!black, align=center},
+  lane/.style={draw=gray!60, line width=0.6pt}
+]
+  % tory
+  \draw[lane] (0,-1.15) rectangle (14.85,5.05);
+  \draw[lane] (0.6,2.65) -- (14.85,2.65);
+  \draw[lane] (0.6,0.6) -- (14.85,0.6);
+  \draw[lane] (0.6,-1.15) -- (0.6,5.05);
+  \node[rotate=90, font=\scriptsize\bfseries] at (0.3,3.85) {Inwestor};
+  \node[rotate=90, font=\scriptsize\bfseries] at (0.3,1.625) {SWD};
+  \node[rotate=90, font=\scriptsize\bfseries, align=center] at (0.3,-0.275) {Dom\\[-2pt]maklerski};
+
+  % inwestor
+  \node[ev] (start) at (1.15,3.65) {};
+  \node[task] (t1) at (2.65,3.65) {Parametry\\portfela\\i limit\\obsunięcia};
+  \node[task] (t2) at (4.65,3.65) {Preferencje:\\profil lub\\porównania\\parami};
+  \node[task] (t6) at (10.15,3.65) {Analiza\\rankingu\\i scenariuszy};
+  \node[gate] (g2) at (11.95,3.65) {};
+  \node[lbl, below=2pt of g2] {czy ranking\\przekonuje?};
+  \node[task] (t7) at (13.75,3.65) {Wybór\\reguły\\A0--A3};
+
+  % SWD
+  \node[swdtask] (t3) at (4.65,1.625) {Wagi\\kryteriów AHP\\i test CR};
+  \node[gate] (g1) at (6.4,1.625) {};
+  \node[lbl, below=2pt of g1] {CR $< 0{,}10$?};
+  \node[swdtask] (t4) at (8.2,1.625) {Symulacja\\A0--A3 na\\500 ścieżkach};
+  \node[swdtask] (t5) at (10.15,1.625) {Kryteria\\K1--K4,\\ranking,\\ostrzeżenie};
+
+  % dom maklerski
+  \node[task] (t8) at (13.75,-0.275) {Zlecenia\\według\\wybranej\\reguły};
+  \node[endev] (end) at (11.95,-0.275) {};
+  \node[lbl, left=3pt of end] {portfel prowadzony\\według reguły};
+
+  % przepływy
+  \draw[flow] (start) -- (t1);
+  \draw[flow] (t1) -- (t2);
+  \draw[flow] (t2) -- (t3);
+  \draw[flow] (t3) -- (g1);
+  \draw[flow] (g1) -- node[lbl, above] {tak} (t4);
+  \draw[flow] (g1.north) -- (6.4,3.65) -- node[lbl, above] {nie} (t2.east);
+  \draw[flow] (t4) -- (t5);
+  \draw[flow] (t5) -- (t6);
+  \draw[flow] (t6) -- (g2);
+  \draw[flow] (g2) -- node[lbl, above] {tak} (t7);
+  \draw[flow] (g2.north) -- (11.95,4.75) -- node[lbl, above, pos=0.5] {nie: zmiana parametrów
+    lub preferencji} (2.65,4.75) -- (t1.north);
+  \draw[flow] (t7) -- (t8);
+  \draw[flow] (t8) -- (end);
+\end{tikzpicture}
+\fi
+\caption{Proces wyboru reguły rebalansingu w notacji BPMN. Zadania w kolorze niebieskim wykonuje
+system, pozostałe inwestor i dom maklerski. Zielone koło to zdarzenie początkowe, czyli założenie
+portfela albo coroczny przegląd, czerwone to zdarzenie końcowe, a romby to punkty decyzji.}
+\label{fig:bpmn}
+\end{figure}
+
+Proces rozpoczyna jedno z dwóch zdarzeń: założenie portfela albo coroczny przegląd. Inwestor
+podaje parametry portfela (kapitał, dopłatę, wagi docelowe, horyzont, typ konta, koszty
+transakcji) i opcjonalny limit obsunięcia, a następnie swoje preferencje: wybiera gotowy profil
+albo porównuje kryteria parami. W procesie są dwa punkty decyzji. Pierwszy należy do systemu:
+jeśli porównania inwestora są niespójne, system prosi o ich poprawienie i podpowiada, które
+porównanie zmienić. Drugi należy do inwestora: po obejrzeniu rankingu może zmienić parametry lub
+preferencje i od razu zobaczyć skutek, zanim wybierze regułę. Rezultatem procesu jest wybrana
+reguła, według której inwestor składa zlecenia u brokera przez kolejny rok.
+
+\subsection{Podział pracy między systemem a inwestorem}
+\label{sec:automation}
+
+System przejmuje część pracy, której inwestor nie wykona ręcznie, ale samej decyzji nie podejmuje:
+\begin{itemize}
+  \item automatyzowane: pobranie notowań i kursu walutowego, symulacja czterech reguł na 500
+        ścieżkach, liczenie podatku, prowizji i kryteriów K1--K4,
+  \item wspomagane: wyznaczenie wag kryteriów z porównań inwestora, kontrola ich spójności,
+        ranking reguł i ostrzeżenie o przekroczeniu limitu ryzyka,
+  \item pozostawione inwestorowi: wagi docelowe portfela, preferencje, wybór reguły i składanie
+        zleceń.
+\end{itemize}
+
+Z prototypu korzysta się w trzech typowych sytuacjach. Przy zakładaniu portfela inwestor
+porównuje reguły dla swoich parametrów i wybiera jedną z nich. Przy corocznym przeglądzie sprawdza
+na nowych danych, czy ranking się nie zmienił. Przy decyzji o koncie sprawdza, czy przeniesienie
+portfela na IKE zmienia najlepszą regułę i o ile podnosi wartość końcową.
+
+Wartość dla inwestora to koszt każdej reguły policzony w złotówkach, rozkład wyników zamiast
+jednej ścieżki i ranking dopasowany do jego preferencji, więc ostrożny inwestor dostaje inną
+odpowiedź niż nastawiony na zysk. Reguła wybrana z góry chroni też przed decyzjami podejmowanymi
+pod wpływem emocji w czasie krachu. Dla domu maklerskiego lub doradcy finansowego system jest
+powtarzalnym i udokumentowanym uzasadnieniem zalecenia, które można pokazać klientowi.
