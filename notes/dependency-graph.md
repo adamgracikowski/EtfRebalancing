@@ -29,6 +29,9 @@ flowchart TD
     subgraph E3["Etap 3 - prezentacja"]
         S12{{"12. Prezentacja ok. 8 min<br/>MK"}}
     end
+    subgraph E4["Dokumentacja repozytorium"]
+        S13["<s>13. README projektu<br/>AG</s>"]
+    end
 
     S00 --> S01
     S00 --> S02
@@ -42,15 +45,16 @@ flowchart TD
     S08 & S09 --> S10
     S08 & S09 & S10 --> S11
     S11 --> S12
+    S08 & S09 & S10 --> S13
 
     classDef ag fill:#dbeafe,stroke:#2563eb,color:#000
     classDef mk fill:#dcfce7,stroke:#16a34a,color:#000
     classDef mf fill:#fef3c7,stroke:#d97706,color:#000
     classDef done fill:#e5e7eb,stroke:#9ca3af,color:#6b7280,text-decoration:line-through
-    class S00,S02,S03,S09,S11 ag
+    class S00,S02,S03,S09,S11,S13 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11 done
+    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S13 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -75,11 +79,12 @@ flowchart TD
 | ~~05. Monte Carlo i wskaźniki K1-K4~~ | MF | 02, 03 | 08, 09 | 04 |
 | ~~06. AHP i ranking~~ | MF | 02 | 07 | 01, 03, 04 |
 | ~~07. Aplikacja Streamlit~~ | MF | 02, 06 | 08 | 01, 03, 04 |
-| ~~08. Integracja, prototyp działa~~ | MF | 04, 05, 07 | 10, 11 | 09 |
-| ~~09. Walidacja silnika i scenariusze historyczne~~ | AG | 04, 05 | 10, 11 | 08 |
-| ~~10. Kalibracja, wrażliwość i wnioski~~ | MK | 08, 09 | 11 | brak |
+| ~~08. Integracja, prototyp działa~~ | MF | 04, 05, 07 | 10, 11, 13 | 09 |
+| ~~09. Walidacja silnika i scenariusze historyczne~~ | AG | 04, 05 | 10, 11, 13 | 08 |
+| ~~10. Kalibracja, wrażliwość i wnioski~~ | MK | 08, 09 | 11, 13 | brak |
 | ~~11. Raport Z2~~ | AG | 08, 09, 10 | 12 | brak |
 | 12. Prezentacja (ok. 8 min) | MK | 11 | brak | brak |
+| ~~13. README projektu~~ | AG | 08, 09, 10 | brak | 11, 12 |
 
 ## Ścieżka krytyczna
 

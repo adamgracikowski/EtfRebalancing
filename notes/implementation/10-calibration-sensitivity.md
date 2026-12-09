@@ -4,7 +4,7 @@ Status: zmergowany (PR #11, merge `466ee42`). Commity: `ad97a02 add calibration 
 
 ## Context
 
-Prototyp działa na pełnym silniku `PortfolioSimulator` (krok 08, PR #9), a sam silnik został zwalidowany względem implementacji wzorcowej, niezmienników bilansu i kalkulatora testfol.io (krok 09, PR #10). Krok 10 dostarcza uzasadnienie domyślnego progu $\delta$ w regule progowej A2 (3, 5 i 10 p.p.), bada odporność rankingu A0-A3 na kluczowe założenia modelu (podatek 19% vs IKE 0%, prowizja 0,29% vs 0%, zaburzenia wag AHP o $\pm$10%, zmiana ziarna Monte Carlo oraz definicja nakładu pracy K4) i zapisuje odtwarzalne tabele oraz wykresy w `wyniki/calibration/` do raportu Z2 (krok 11) i prezentacji Z3 (krok 12).
+Prototyp działa na pełnym silniku `PortfolioSimulator` (krok 08, PR #9), a sam silnik został zwalidowany względem implementacji wzorcowej, niezmienników bilansu i kalkulatora testfol.io (krok 09, PR #10). Krok 10 dostarcza uzasadnienie domyślnego progu $\delta$ w regule progowej A2 (3, 5 i 10 p.p.), bada odporność rankingu A0-A3 na kluczowe założenia modelu (podatek 19% vs IKE 0%, prowizja 0,29% vs 0%, zaburzenia wag AHP o $\pm$10%, zmiana ziarna Monte Carlo oraz definicja nakładu pracy K4) i zapisuje odtwarzalne tabele oraz wykresy w `data/results/calibration/` do raportu Z2 (krok 11) i prezentacji Z3 (krok 12).
 
 Wszystkie analizy są powtarzane dla każdego z 5 niezależnych ziaren `CALIBRATION_SEEDS = (42, 7, 123, 2026, 9999)` po 500 ścieżek, a każdy wniosek podaje liczbę ziaren (z 5), w których zachodzi. Wykresy prezentują średnie z 5 ziaren, natomiast tabele `robustness_*.csv` zliczają zwycięzców i relacje między regułami osobno na każdym ziarnie.
 
@@ -12,7 +12,7 @@ Wszystkie analizy są powtarzane dla każdego z 5 niezależnych ziaren `CALIBRAT
 
 | Temat | Decyzja |
 |---|---|
-| Organizacja kodu | Podpakiet `src/swd/calibration/` (jedna odpowiedzialność na plik, nie re-eksportowany w `swd/__init__.py`), polecenie `uv run swd-calibrate`, testy w `tests/calibration/`, wyniki w `wyniki/calibration/` |
+| Organizacja kodu | Podpakiet `src/swd/calibration/` (jedna odpowiedzialność na plik, nie re-eksportowany w `swd/__init__.py`), polecenie `uv run swd-calibrate`, testy w `tests/calibration/`, wyniki w `data/results/calibration/` |
 | Powtarzanie po ziarnach | Każda analiza (kalibracja $\delta$, koszty/podatek, wagi AHP $\pm$10%, definicje K4) uruchamiana dla wszystkich 5 ziaren `CALIBRATION_SEEDS = (42, 7, 123, 2026, 9999)` po 500 ścieżek (`robustness.py`); tabele główne mają kolumnę `seed`, tabele `robustness_*.csv` zliczają wyniki po ziarnach, a wykresy przedstawiają średnie z 5 ziaren |
 | Kandydaci $\delta$ | Główne porównanie i ranking dla $\delta \in \{3, 5, 10\}$ p.p. (`CALIBRATION_DELTAS`, zgodnie z kartą Z1), a krzywa kompromisu K1-K3 i częstości rebalansingu na rozszerzonej siatce `DELTA_GRID = (2, 3, 4, 5, 7, 10, 15)` p.p. na tle reguł A0, A1 i A3 (dla konta zwykłego 19% i IKE 0%) |
 | Koszty i podatek | Siatka $2 \times 2$: podatek `19%` (konto zwykłe) vs `0%` (IKE) $\times$ prowizja `0,29%` (min. `5 PLN`) vs `0%` (min. `0 PLN`), ranking dla wszystkich 3 profili AHP (`cautious`, `balanced`, `growth`) |
@@ -39,7 +39,7 @@ src/swd/calibration/
   cli.py           # main(argv): --data-dir, --out-dir, --paths, --seeds, --workers
 tests/calibration/
   test_trades.py, test_delta.py, test_sensitivity.py, test_robustness.py, test_calibration_plots.py, test_calibration_cli.py
-wyniki/calibration/
+data/results/calibration/
   delta_metrics.csv, delta_ranking.csv, delta_calibration.png|pdf
   costs_tax_metrics.csv, costs_tax_ranking.csv, costs_tax_sensitivity.png|pdf
   ahp_weights.csv, ahp_sensitivity.png|pdf
@@ -137,9 +137,9 @@ Każdy commit po sprawdzeniu `ruff check`, `ruff format --check` i `pytest`.
 |---|---|
 | `add calibration and sensitivity plan` | `notes/implementation/10-calibration-sensitivity.md`, `notes/implementation-roadmap.md`, `notes/implementation/08-integration.md` |
 | `implement calibration and sensitivity module` | `src/swd/calibration/`, `src/swd/locales/pl.toml`, `src/swd/locales/en.toml`, `pyproject.toml`, `tests/calibration/` |
-| `generate calibration outputs and conclusions` | `wyniki/calibration/`, `README.md` |
+| `generate calibration outputs and conclusions` | `data/results/calibration/`, `README.md` |
 | `mark calibration and sensitivity in review` | `notes/implementation-roadmap.md`, `notes/dependency-graph.md`, `notes/implementation/10-calibration-sensitivity.md` |
-| `run calibration analyses across all seeds` | `src/swd/calibration/`, `tests/calibration/`, `wyniki/calibration/`, `notes/implementation/10-calibration-sensitivity.md`, `README.md` |
+| `run calibration analyses across all seeds` | `src/swd/calibration/`, `tests/calibration/`, `data/results/calibration/`, `notes/implementation/10-calibration-sensitivity.md`, `README.md` |
 
 ## Pliki
 
@@ -151,5 +151,5 @@ Każdy commit po sprawdzeniu `ruff check`, `ruff format --check` i `pytest`.
 - `src/swd/calibration/cli.py`, `pyproject.toml`: polecenie `swd-calibrate` (`--data-dir`, `--out-dir`, `--paths`, `--seeds`, `--workers`),
 - `src/swd/locales/pl.toml`, `src/swd/locales/en.toml`: etykiety wykresów w sekcji `[calibration]`,
 - `tests/calibration/`: 22 testy jednostkowe, wieloziarnowe, wykresów (PL/EN) i CLI,
-- `wyniki/calibration/`: 12 tabel CSV (7 tabel per-seed i 5 tabel `robustness_*.csv`) oraz 4 wykresy w formatach PNG i PDF,
+- `data/results/calibration/`: 12 tabel CSV (7 tabel per-seed i 5 tabel `robustness_*.csv`) oraz 4 wykresy w formatach PNG i PDF,
 - `README.md`: dokumentacja `uv run swd-calibrate` i układu katalogów.

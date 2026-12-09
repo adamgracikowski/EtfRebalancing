@@ -31,6 +31,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `merged` | #11 | `466ee42` | `10-calibration-sensitivity.md` |
 | 11 | Raport Z2 | AG | `docs/report` | `in review` | #12 | | `11-report.md` |
 | 12 | Prezentacja (ok. 8 min) | MK | `docs/presentation` | `planned` | | | |
+| 13 | README projektu | AG | `docs/readme` | `in review` | #13 | | `13-readme.md` |
 
 Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashem merge'a).
 
@@ -48,7 +49,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Podsumowanie kroku.** Po zakończeniu kroku jego plik `notes/implementation/NN-<slug>.md` zawiera: co moduł robi, jakie przyjęto uproszczenia, do czego użyto GenAI i jak to sprawdzono. Z tych plików korzysta autor raportu w kroku 11. Notatek o krokach nie dopisuje się do `README.md`.
 - **Interfejsy.** Sygnatury i formaty danych z kroku 02 obowiązują wszystkie moduły. Zmiana tylko po uzgodnieniu z zespołem, razem z aktualizacją zaślepek.
 - **Nazewnictwo.** Warianty A0-A3, kryteria K1-K4 i ich definicje takie same jak w karcie Z1, w kodzie, aplikacji, raporcie i prezentacji.
-- **Powtarzalność.** Monte Carlo ze stałym ziarnem, te same ścieżki dla wszystkich 4 reguł. Liczby w raporcie i prezentacji pochodzą z wyjść skryptów (katalog `wyniki/` z kroku 10), nie są odczytywane z wykresów.
+- **Powtarzalność.** Monte Carlo ze stałym ziarnem, te same ścieżki dla wszystkich 4 reguł. Liczby w raporcie i prezentacji pochodzą z wyjść skryptów (katalog `data/results/` z kroku 10), nie są odczytywane z wykresów.
 - **Dokumenty.** Karta Z1: `docs/project-overview/`, raport Z2: `docs/project-report/`, prezentacja Z3: `docs/project-presentation/`. Budowanie skryptem `docs/scripts/build-tex.ps1` (lub `build-tex.sh`).
 
 ## Kroki
@@ -190,12 +191,12 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Branch:** `experiment/engine-validation`. **Osoba:** AG. **Zależy od:** 04, 05. **Czas:** 2 h.
 - **Cel:** potwierdzić poprawność silnika i pokazać zachowanie reguł w kryzysach.
 - **Zakres:**
-  - podpakiet `src/swd/validation/` i polecenie `uv run swd-validate`, wyniki w `wyniki/validation/`,
+  - podpakiet `src/swd/validation/` i polecenie `uv run swd-validate`, wyniki w `data/results/validation/`,
   - porównać wynik bez podatku i prowizji z kalkulatorem testfol.io na stopach w USD (A0 i A1 z dopłatami i bez, A2 z pasmem 5 p.p.) na trzech poziomach: dane, silnik na tych samych stopach, całość,
   - niezależna implementacja wzorcowa A0-A3 bez kosztów, niezmienniki na 500 ścieżkach Monte Carlo, test średniej ceny zakupu,
   - przebiegi A0-A3 po 60 miesięcy ze startem 2007-10 (kryzys 2008), 2020-01 (pandemia) i 2021-12 (spadki 2022), domyślne parametry,
   - znalezione błędy zgłaszać MK.
-- **Rezultaty:** tabele i wykresy walidacji w `wyniki/validation/`, opis zgodności z kalkulatorem.
+- **Rezultaty:** tabele i wykresy walidacji w `data/results/validation/`, opis zgodności z kalkulatorem.
 - **Gotowe, gdy:** różnice względem kalkulatora wyjaśnione, błędy silnika poprawione.
 
 #### Krok 10. Kalibracja, wrażliwość i wnioski
@@ -207,7 +208,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
   - wrażliwość: prowizja 0% i 0,29%, podatek 19% i 0%, wagi AHP $\pm$10%, inny seed. Czy ranking się zmienia?
   - K4 a zakupy z dopłat: K4 z karty liczy wszystkie transakcje, więc dla A0-A2 wynosi ok. 20-21 na rok i odróżnia praktycznie tylko A3 (krok 08). Porównać ranking z K4 liczonym tylko z transakcji rebalansujących,
   - 3-5 wniosków, np. kiedy konto IKE zmienia ranking i ile kosztuje rebalansing roczny.
-- **Rezultaty:** tabele i wykresy w `wyniki/`, z których korzystają raport i prezentacja.
+- **Rezultaty:** tabele i wykresy w `data/results/`, z których korzystają raport i prezentacja.
 - **Gotowe, gdy:** wnioski zapisane w planie kroku, wyniki odtwarzalne skryptem.
 
 ### Etap 2. Raport
@@ -237,7 +238,7 @@ Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashe
 - **Cel:** prezentacja projektu na zajęciach.
 - **Zakres:**
   - około 8 slajdów, mniej więcej minuta na slajd: problem i decydent, warianty i kryteria, architektura, metody, zrzuty ekranu aplikacji, wyniki, walidacja i ograniczenia, wnioski,
-  - treść, tabele i wykresy z raportu (krok 11) i katalogu `wyniki/` (krok 10),
+  - treść, tabele i wykresy z raportu (krok 11) i katalogu `data/results/` (krok 10),
   - jedna próba z pomiarem czasu przed prezentacją.
 - **Rezultaty:** `docs/project-presentation/`, PDF.
 - **Gotowe, gdy:** próba odbyta, prezentacja mieści się w czasie.

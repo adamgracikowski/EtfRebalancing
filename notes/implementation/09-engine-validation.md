@@ -18,7 +18,7 @@ Krok 04 (silnik `PortfolioSimulator`, reguły A0-A3) i krok 05 (`MonteCarlo`, `E
 | Scenariusze | stałe daty startu: 2007-10 (kryzys 2008), 2020-01 (pandemia), 2021-12 (spadki 2022). Każdy przebieg trwa 60 miesięcy: 2007-10 do 2012-09, 2020-01 do 2024-12 i 2021-12 do 2026-11. Domyślne `Params` (100 000 PLN, 1000 PLN/mies., 60/30/10, prowizja 0,29% min. 5 PLN, podatek 19%, $\delta$ = 5 p.p.) |
 | Wykres scenariusza | dwa panele: wartość netto A0-A3 w PLN z linią sumy wpłat oraz obsunięcie wartości jednostki (podstawa K2) w czasie. Teksty po polsku, bez tytułu (opis daje podpis rysunku w raporcie), szerokość 15 cm (szerokość tekstu), czcionka Latin Modern Roman 9 pt jak w dokumentach LaTeX (`lmodern`), plik OTF w `src/swd/validation/fonts/` z licencją GUST |
 | Kod | podpakiet `src/swd/validation/`, jedna odpowiedzialność na plik, polecenie `uv run swd-validate` |
-| Wyniki | `wyniki/validation/` (katalog `wyniki/` z roadmapy, krok 10 doda obok swój podkatalog). matplotlib jako nowa zależność (`uv add matplotlib`), API `Figure` bez `pyplot` (bez zależności od backendu na CI). Wykresy w PNG i PDF |
+| Wyniki | `data/results/validation/` (katalog `data/results/` z roadmapy, krok 10 doda obok swój podkatalog). matplotlib jako nowa zależność (`uv add matplotlib`), API `Figure` bez `pyplot` (bez zależności od backendu na CI). Wykresy w PNG i PDF |
 | Surowe eksporty | `data/validation/testfolio/` w repozytorium, żeby porównanie było odtwarzalne: `history.csv` (dzienne wartości 8 przebiegów), `events.json` (daty rebalansingu i dopłat), `requests.json` (parametry zapytań) |
 | Dopłaty w kalkulatorze | darmowy plan testfol.io dzieli dopłaty tylko według bieżących wag ("Current weights"), nasze A0 i A1 według wag docelowych. Na poziomie silnika reguła jest owinięta w `CurrentWeightContributions` (tylko do walidacji), na poziomie całości porównywane są reguły aplikacji, a różnicę opisuje reguła rozdziału dopłat |
 | Próg zgodności (roboczy) | na poziomie silnika (te same stopy) różnica wartości końcowej poniżej 0,5% albo wyjaśniona. Na poziomie danych i całości: różnice opisane i przypisane przyczynom, bez sztywnego progu |
@@ -45,7 +45,7 @@ tests/validation/
   test_testfolio.py, test_calculator.py, test_validation_cli.py
 data/validation/testfolio/
   history.csv, events.json, requests.json
-wyniki/validation/
+data/results/validation/
   reference.csv            # maks. różnica wzorzec vs silnik per reguła
   invariants.csv           # liczba ścieżek z naruszeniem per niezmiennik i reguła
   scenarios/summary.csv    # scenariusz x reguła: K1-K4, CAGR, Sharpe, podatek, prowizje, suma wpłat
@@ -67,8 +67,8 @@ Każdy podkrok kończy się `rtk uv run ruff check`, `ruff format --check` i `py
 |---|---|---|
 | 0 | `add engine validation plan` | `notes/implementation/09-engine-validation.md`, `notes/implementation-roadmap.md` (krok 04 `merged`, #8, `c844f38`, krok 09 `in progress`, zakres kroku 09), `notes/dependency-graph.md` (S04 `done`), `notes/implementation/04-simulation-engine.md` (status po merge'u) |
 | 1 | `add engine reference checks` | `src/swd/validation/__init__.py`, `reference.py`, `invariants.py`, `tests/validation/test_reference.py`, `test_invariants.py`, `test_average_cost.py` |
-| 2 | `add crisis scenarios` | `src/swd/validation/scenarios.py`, `plots.py`, `cli.py`, `pyproject.toml` (matplotlib, `swd-validate`), `uv.lock`, `src/swd/locales/pl.toml`, `en.toml`, testy, `README.md` (sekcja walidacji, Layout), `wyniki/validation/` (reference, invariants, scenarios), plan (wykonanie, liczby robocze) |
-| 3 | `add calculator comparison` | `src/swd/validation/testfolio.py`, `calculator.py`, `plots.py`, `cli.py`, testy (fałszywy eksport w `tmp_path`), `data/validation/testfolio/*.csv`, `wyniki/validation/calculator/`, plan (opis zgodności i wyjaśnienie różnic) |
+| 2 | `add crisis scenarios` | `src/swd/validation/scenarios.py`, `plots.py`, `cli.py`, `pyproject.toml` (matplotlib, `swd-validate`), `uv.lock`, `src/swd/locales/pl.toml`, `en.toml`, testy, `README.md` (sekcja walidacji, Layout), `data/results/validation/` (reference, invariants, scenarios), plan (wykonanie, liczby robocze) |
+| 3 | `add calculator comparison` | `src/swd/validation/testfolio.py`, `calculator.py`, `plots.py`, `cli.py`, testy (fałszywy eksport w `tmp_path`), `data/validation/testfolio/*.csv`, `data/results/validation/calculator/`, plan (opis zgodności i wyjaśnienie różnic) |
 | 4 | `fix review findings` (na żądanie) | wg uwag |
 | 5 | `mark engine validation in review` (po push i PR) | roadmapa (`in review`, PR), plan (lista commitów), graf (S09 `done`) |
 
@@ -79,7 +79,7 @@ Spodziewane źródła różnic do opisania: ceny testfol.io vs skorygowane zamkn
 ## Weryfikacja
 
 - testy i ruff lokalnie, CI zielone na PR,
-- `uv run swd-validate` odtwarza wszystkie pliki w `wyniki/validation/` (powtarzalnie: seed 42),
+- `uv run swd-validate` odtwarza wszystkie pliki w `data/results/validation/` (powtarzalnie: seed 42),
 - implementacja wzorcowa zgodna z `PortfolioSimulator` bez kosztów (różnica rzędu błędu numerycznego), zero naruszeń niezmienników,
 - tabele 3 poziomów porównania z testfol.io i wyjaśnienie różnic w sekcji Wykonanie planu,
 - wykresy scenariuszy obejrzane (PNG), liczby robocze w planie oznaczone jako robocze.
