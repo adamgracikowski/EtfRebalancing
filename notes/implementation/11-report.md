@@ -109,3 +109,57 @@ Zrzuty ekranu (przy rozdziale 3): `uv run streamlit run app.py` w tle, Playwrigh
 - liczby w tekście zgodne z CSV i wyjściem skryptu przykładu (sprawdzenie skryptem przed oddaniem do czytania),
 - nazwy A0-A3 i K1-K4 oraz definicje zgodne z kartą Z1,
 - objętość treści 15-20 stron, strony przejrzane w PDF.
+
+## Wykonanie
+
+Napisano 7 rozdziałów i dodatek w `docs/project-report/sections/` (`01-introduction` ... `07-team`, `a1-running`), preambułę i stronę tytułową według karty Z1. Treść zajmuje strony 2-20 PDF (z rysunkami i tabelami), bibliografia 12 pozycji.
+
+Diagramy TikZ: BPMN procesu decyzyjnego (tory Inwestor, SWD, dom maklerski, bramki CR i akceptacji rankingu), architektura w czterech warstwach (prezentacja, obliczenia, model decyzyjny, dane) z kolumną narzędzi offline, przepływ danych z typami obiektów i ramką obliczeń `run_variant` dla każdej reguły. Algorytmy: pętla symulatora i funkcja decyzji reguł A0-A3.
+
+Zrzuty ekranu (Playwright, `?lang=pl`, parametry domyślne, profil zrównoważony): `figures/app-overview.png` (zakładka Ranking), `figures/app-preferences.png`, `figures/app-results.png`.
+
+Odstępstwa od planu:
+
+- zrzuty w oknie 1600 x 1000 zamiast 1400 x 900, bo w mniejszym oknie wykres wkładu kryteriów i tabela K1-K4 były ściśnięte,
+- podrozdziały 7.2 (GenAI) i 7.3 (elementy przygotowane samodzielnie) czekają na treść od zespołu,
+- rysunki weryfikacji wzięte bez zmian z `wyniki/validation/` i `wyniki/calibration/` (PDF).
+
+### Liczby przykładu (wynik skryptu, ziarno 42)
+
+Skrypt w scratchpadzie: `run_variants(load_returns(), Params(...), executor=process_pool())`, `Ahp.from_profile(...)`, `Ranker(...).rank(...)`, parametry domyślne, 500 ścieżek po 180 miesięcy. Suma wpłat $100\,000 + 179 \cdot 1\,000 = 279\,000$ PLN.
+
+Konto zwykłe:
+
+| Reguła | K1 p10 | K1 p50 | K1 p90 | K2 | K3 | K4 | podatek p50 | prowizje p50 |
+|---|---|---|---|---|---|---|---|---|
+| A0 | 482 908 | 681 286 | 1 003 638 | 0,2095 | 0,0980 | 20,40 | 0 | 1 804 |
+| A1 | 468 170 | 636 955 | 915 518 | 0,2078 | 0,0239 | 20,90 | 14 833 | 2 560 |
+| A2 | 467 389 | 637 866 | 917 051 | 0,2065 | 0,0251 | 20,80 | 15 586 | 2 648 |
+| A3 | 473 782 | 657 803 | 949 199 | 0,2053 | 0,0434 | 12,13 | 0 | 1 184 |
+
+Konto IKE, mediana K1: A0 776 072, A1 730 449, A2 732 200, A3 746 936.
+
+Wyniki rankingu:
+
+| Konto | Profil | A0 | A1 | A2 | A3 |
+|---|---|---|---|---|---|
+| zwykłe | ostrożny | 0,166 | 0,469 | 0,607 | 0,842 |
+| zwykłe | zrównoważony | 0,357 | 0,333 | 0,442 | 0,764 |
+| zwykłe | nastawiony na zysk | 0,605 | 0,183 | 0,251 | 0,655 |
+| IKE | ostrożny | 0,166 | 0,664 | 0,7477 (0,747709) | 0,7478 (0,747762) |
+| IKE | zrównoważony | 0,357 | 0,479 | 0,552 | 0,668 |
+| IKE | nastawiony na zysk | 0,605 | 0,262 | 0,318 | 0,558 |
+
+Wkłady kryteriów (zwykłe, zrównoważony, K1/K2/K3/K4): A3 0,1650/0,3509/0,1394/0,1091, A0 0,3509/0/0/0,0063, A2 0,0072/0,2477/0,1861/0,0012, A1 0/0,1437/0,1891/0.
+
+Odporność (z `wyniki/calibration/robustness_*.csv`, 5 ziaren): zrównoważony, konto zwykłe A3 w 4 z 5, A0 w 1, nastawiony na zysk A0 w 4 z 5 na koncie zwykłym i 5 z 5 na IKE.
+
+Czas przeliczenia (pomiar roboczy, komputer z 6 rdzeniami): 4-5 s od kliknięcia do wyników, około 0,2 s przy powrocie do policzonych parametrów.
+
+### Poprawki po pierwszym czytaniu
+
+Akapity otwierające rozdziały bez nawiasów z podrozdziałami (etykiety podrozdziałów mogą zostać bez odwołań), powody trudności decyzji jako lista, przykładowe pytanie AHP w osobnym bloku, nazwy elementów aplikacji kursywą przez makro `\ui{}`, oba diagramy w rozdziale 3 bez nazw z kodu (przepływ danych: prostokąty to dane, strzałki to kroki), bibliografia i dodatek na osobnych stronach.
+
+Podrozdziały 7.2 i 7.3 według treści przyjętej przez zespół: tabela zastosowań GenAI na trzech etapach, weryfikacja, refleksja i lista elementów przygotowanych samodzielnie, wpis bibliografii `anthropic-claude`.
+
+Bibliografia ograniczona do 9 pozycji: usunięte strony funduszy IOO, AGG, GLD oraz Streamlit i yfinance, dodana karta problemu (`karta-problemu`), cytowana we wstępie i w podrozdziale o zmianach względem karty.

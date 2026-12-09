@@ -1,0 +1,27 @@
+\section{Uruchomienie prototypu}
+\label{app:running}
+
+Prototyp wymaga narzędzia uv, które samo pobiera odpowiednią wersję Pythona i instaluje
+zależności w wersjach zapisanych w pliku blokady. Dane rynkowe są dołączone do repozytorium, więc
+aplikację można uruchomić bez dostępu do sieci. Listing~\ref{lst:running} zawiera wszystkie
+polecenia potrzebne do pracy z prototypem.
+
+\begin{code}[H]
+\begin{Verbatim}[fontsize=\small]
+uv sync                       # instalacja środowiska i zależności
+uv run streamlit run app.py   # aplikacja pod adresem http://localhost:8501
+uv run swd-download           # ponowne pobranie notowań i kursu USD/PLN
+uv run swd-validate           # walidacja silnika i scenariusze kryzysowe
+uv run swd-calibrate          # kalibracja progu i analiza wrażliwości
+uv run pytest                 # testy automatyczne
+\end{Verbatim}
+\caption{Polecenia uruchamiające prototyp i narzędzia offline.}
+\label{lst:running}
+\end{code}
+
+Po uruchomieniu aplikacja otwiera się po polsku, a język można zmienić przełącznikiem \ui{Język} w panelu bocznym.
+Polecenie \texttt{swd-download} jest potrzebne tylko do aktualizacji danych o kolejne miesiące.
+Narzędzia \texttt{swd-validate} i \texttt{swd-calibrate} zapisują tabele i wykresy do katalogu
+\texttt{wyniki/}, z którego pochodzą rysunki w rozdziale~\ref{sec:verification}. Walidacja trwa
+kilkanaście sekund, a kalibracja kilka minut, bo powtarza symulację wszystkich reguł dla każdego
+ziarna, progu i wariantu kosztów.

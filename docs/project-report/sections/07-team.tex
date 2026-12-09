@@ -1,0 +1,92 @@
+\section{Organizacja pracy zespołu}
+\label{sec:team}
+
+Rozdział opisuje podział zadań w zespole, wykorzystanie generatywnej sztucznej inteligencji i
+elementy przygotowane bez jej udziału.
+
+\subsection{Podział zadań}
+\label{sec:team-tasks}
+
+Każdy dokument projektu ma jednego autora, a implementacją podzielili się wszyscy członkowie
+zespołu (Tabela~\ref{tab:team}). Na początku zespół uzgodnił strukturę kodu i kontrakty klas, a
+moduły powstawały równolegle na zaślepkach.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Podział zadań i odpowiedzialności w zespole.}
+\label{tab:team}
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}P{3.2cm}L@{}}
+\toprule
+\textbf{Osoba} & \textbf{Dokumentacja} & \textbf{Implementacja} \\
+\midrule
+Adam Grącikowski & raport z etapu 2 & struktura repozytorium i kontrakty klas, pobieranie danych
+rynkowych, walidacja silnika i scenariusze kryzysowe \\
+Mikołaj Karbowski & prezentacja z etapu 3 & silnik symulacji reguł A0--A3 z podatkiem i
+prowizjami, kalibracja progu $\delta$ i analiza wrażliwości \\
+Marcin Falkowski & karta problemu z etapu 1 & Monte Carlo i wskaźniki K1--K4, moduł AHP i
+ranking, aplikacja Streamlit, integracja modułów \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Wykorzystanie generatywnej sztucznej inteligencji}
+\label{sec:genai}
+
+Zespół korzystał z modeli językowych Claude firmy Anthropic~\cite{anthropic-claude}. Każdy
+członek zespołu pracował z innymi modelami i narzędziami, zarówno w aplikacji desktopowej, jak i
+w narzędziach wiersza poleceń. Generatywna sztuczna inteligencja pełniła rolę pomocniczą na trzech
+etapach projektu: przy planowaniu, implementacji i redagowaniu raportu (Tabela~\ref{tab:genai}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Zastosowania generatywnej sztucznej inteligencji na kolejnych etapach projektu.}
+\label{tab:genai}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}
+\toprule
+\textbf{Etap} & \textbf{Zastosowanie} \\
+\midrule
+Planowanie & przegląd dostępnych źródeł danych rynkowych \\
+ & przegląd podejść do rebalansingu portfela \\
+\midrule
+Implementacja & testy jednostkowe \\
+ & dokumentacja w komentarzach w kodzie \\
+ & powtarzalne fragmenty kodu \\
+ & wykresy i wizualizacja wyników \\
+ & układ interfejsu użytkownika i integracja z biblioteką Streamlit \\
+\midrule
+Redagowanie raportu & składanie tabel \\
+ & składanie diagramów \\
+ & zapis algorytmu z kodu w postaci pseudokodu \\
+ & osadzanie wykresów w dokumencie \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Każdy fragment przygotowany z pomocą generatywnej sztucznej inteligencji zespół sprawdzał
+samodzielnie. Kod uruchamiano i testowano, wyniki przeglądu źródeł danych i podejść do
+rebalansingu porównywano z samymi źródłami, a tabele, diagramy i zapis algorytmu w raporcie
+porównywano z kodem i plikami wynikowymi.
+
+Generatywna sztuczna inteligencja najbardziej przyspieszyła prace powtarzalne i techniczne, takie
+jak pisanie testów, przygotowanie wykresów oraz składanie tabel i diagramów w \LaTeX{}u. Wymagała
+jednak precyzyjnych poleceń i stałej kontroli, bo wynik poprawny składniowo nie zawsze był zgodny
+z założeniami projektu. Dlatego żaden fragment nie trafiał do projektu bez sprawdzenia, a decyzje
+projektowe pozostały po stronie zespołu.
+
+\subsection{Elementy przygotowane samodzielnie}
+\label{sec:own-work}
+
+Zespół samodzielnie przygotował wszystkie elementy projektu, których nie wymieniono w
+Tabeli~\ref{tab:genai}, a w szczególności:
+\begin{itemize}
+  \item pomysł na system wspomagania decyzji: sformułowanie problemu decyzyjnego, warianty A0--A3,
+        kryteria K1--K4 i profile inwestora,
+  \item dobór metod, czyli symulacji reguł, scenariuszy Monte Carlo i metody AHP, oraz założenia
+        modelu,
+  \item architekturę systemu i główną logikę obliczeń: symulator portfela, generator scenariuszy,
+        wyznaczanie wag AHP i ranking,
+  \item weryfikację: projekt walidacji silnika i scenariuszy kryzysowych, kalibrację progu
+        $\delta$, analizę wrażliwości i interpretację wyników.
+\end{itemize}

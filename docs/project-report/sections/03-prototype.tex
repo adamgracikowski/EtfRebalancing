@@ -1,0 +1,380 @@
+\section{Budowa prototypu}
+\label{sec:prototype}
+
+Rozdział pokazuje, jak zbudowano prototyp: z jakich komponentów się składa, skąd bierze dane i
+jak przepływają one przez system, jakie ma parametry, jak przebiega symulacja portfela, jak
+prezentuje rekomendację i jakich narzędzi użyto. Polecenia potrzebne do uruchomienia prototypu zebrano w Dodatku~\ref{app:running}.
+
+\subsection{Architektura systemu}
+\label{sec:architecture}
+
+Prototyp jest aplikacją w Pythonie podzieloną na cztery warstwy (Rysunek~\ref{fig:architecture}).
+Warstwa danych pobiera notowania i kurs walutowy i zapisuje je do plików CSV. Model decyzyjny
+generuje scenariusze, symuluje reguły, liczy kryteria i układa ranking. Warstwa obliczeń uruchamia
+model dla czterech reguł równolegle i przechowuje wyniki. Warstwa prezentacji to interfejs
+inwestora w przeglądarce. Obok działają dwa narzędzia analityczne uruchamiane z wiersza
+poleceń, które korzystają z tego samego modelu do walidacji i kalibracji.
+
+Komponenty porozumiewają się przez kontrakty uzgodnione na początku projektu. Reguła
+rebalansingu i symulator to protokoły (ang.\ \textit{protocol}), czyli zbiory metod, które musi
+mieć każda implementacja. Reguła odpowiada tylko na pytanie, jakie kwoty kupić lub sprzedać w danym
+miesiącu, a podatek, prowizje i kwotę minimalną obsługuje symulator, jednakowo dla wszystkich
+reguł. Wyniki przekazywane między warstwami, np.\ historia portfela, wskaźniki i podsumowanie
+wariantu, są niemodyfikowalnymi strukturami danych. Dzięki temu moduły powstawały równolegle:
+zanim był gotowy prawdziwy symulator, aplikacja i Monte Carlo działały na zaślepce zwracającej
+dane w uzgodnionym formacie.
+
+Podział na warstwy ma też skutki praktyczne. Aplikacja nie importuje bibliotek sieciowych, bo
+pobieranie danych żyje w osobnym pakiecie, uruchamianym raz poleceniem \texttt{swd-download}.
+Funkcje budujące wykresy i tabele nie zależą od Streamlit, więc da się je testować bez
+uruchamiania interfejsu. Walidacja i kalibracja wywołują dokładnie ten sam kod, który liczy wyniki
+w aplikacji, więc sprawdzają to, co widzi inwestor.
+
+\begin{figure}[H]
+\centering
+\ifrysunki
+\begin{tikzpicture}[
+  font=\scriptsize,
+  comp/.style={draw=gray!70!black, rounded corners=2pt, align=center, fill=white,
+               line width=0.6pt, minimum height=1.0cm, inner sep=3pt},
+  ext/.style={comp, dashed, fill=gray!5, minimum height=0.8cm},
+  band/.style={draw=none, rounded corners=4pt},
+  bandlbl/.style={font=\scriptsize\bfseries, text=gray!40!black, rotate=90},
+  arr/.style={-{Stealth[length=2mm]}, draw=gray!40!black, line width=0.6pt},
+  lbl/.style={font=\scriptsize\itshape, text=gray!30!black, align=center}
+]
+  % warstwa prezentacji
+  \fill[band, fill=orange!8] (0,6.0) rectangle (10.9,7.9);
+  \node[bandlbl] at (0.25,6.95) {Prezentacja};
+  \node[comp] (form) at (2.1,6.95) {\textbf{Formularz}\\parametrów portfela};
+  \node[comp] (prefs) at (5.3,6.95) {\textbf{Preferencje inwestora}\\profil lub porównania\\parami, test CR};
+  \node[comp] (view) at (8.7,6.95) {\textbf{Rekomendacja}\\ranking, wykresy,\\tabele};
+
+  % warstwa obliczeń
+  \fill[band, fill=yellow!10] (0,4.3) rectangle (10.9,5.75);
+  \node[bandlbl] at (0.25,5.025) {Obliczenia};
+  \node[comp] (pipe) at (4.0,5.025) {\textbf{Uruchamianie obliczeń}\\cztery reguły równolegle,
+    zapamiętywanie wyników};
+
+  % model decyzyjny
+  \fill[band, fill=blue!6] (0,1.65) rectangle (10.9,4.05);
+  \node[bandlbl] at (0.25,2.85) {Model decyzyjny};
+  \node[comp] (mc) at (1.6,2.85) {\textbf{Generator}\\\textbf{scenariuszy}\\500 ścieżek\\Monte Carlo};
+  \node[comp] (sim) at (4.05,2.85) {\textbf{Symulator}\\\textbf{portfela}\\reguły A0--A3,\\podatek, prowizje};
+  \node[comp] (ev) at (6.6,2.85) {\textbf{Ocena reguł}\\kryteria K1--K4\\na ścieżkach};
+  \node[comp] (ahp) at (9.2,2.85) {\textbf{Ranking}\\wagi AHP,\\suma ważona};
+
+  % warstwa danych
+  \fill[band, fill=green!7] (0,-0.75) rectangle (10.9,1.4);
+  \node[bandlbl] at (0.25,0.325) {Dane};
+  \node[comp] (md) at (2.1,0.35) {\textbf{Pobieranie danych}\\notowania funduszy,\\kurs USD/PLN};
+  \node[comp] (csv) at (5.3,0.35) {\textbf{Historia rynku}\\miesięczne stopy\\zwrotu w PLN};
+
+  % źródła zewnętrzne
+  \node[ext] (yahoo) at (1.0,-1.65) {Notowania\\Yahoo Finance};
+  \node[ext] (nbp) at (3.2,-1.65) {Kursy walut\\NBP};
+
+  % narzędzia analityczne
+  \fill[band, fill=gray!10] (11.15,-0.75) rectangle (14.85,4.75);
+  \node[font=\scriptsize\bfseries, text=gray!40!black] at (13.0,4.45) {Narzędzia analityczne};
+  \node[comp, minimum width=3.1cm] (val) at (12.95,3.35) {\textbf{Walidacja silnika}\\kalkulator portfela,\\kryzysy historyczne};
+  \node[comp, minimum width=3.1cm] (cal) at (12.95,2.1) {\textbf{Kalibracja progu} $\delta$\\\textbf{i analiza wrażliwości}};
+  \node[comp, minimum width=3.1cm] (out) at (12.95,-0.2) {\textbf{Tabele i wykresy}\\do raportu};
+
+  % przepływy
+  \draw[arr] (yahoo) -- (yahoo |- md.south);
+  \draw[arr] (nbp) -- (nbp |- md.south);
+  \draw[arr] (md) -- (csv);
+  \draw[arr] (csv.north) -- ++(0,0.42) -| node[lbl, pos=0.25, above] {stopy zwrotu} (mc.south);
+  \draw[arr] (mc) -- (sim);
+  \draw[arr] (sim) -- (ev);
+  \draw[arr] (form) -- node[lbl, right] {parametry portfela} (form |- pipe.north);
+  \draw[arr] (pipe.south -| sim.north) -- node[lbl, right] {symulacja reguły} (sim.north);
+  \draw[arr] (ev.north) -- node[lbl, right] {kryteria K1--K4} (ev.north |- pipe.south);
+  \draw[arr] (pipe.east) -| node[lbl, pos=0.75, left] {wyniki\\reguł} ($(view.south)+(-0.6,0)$);
+  \draw[arr] (prefs) -- (view);
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, draw=gray!40!black, line width=0.6pt]
+    (view.south -| ahp.north) -- node[lbl, right] {wagi\\kryteriów\\i ranking} (ahp.north);
+  \draw[arr] (val.west) -- (val.west -| 10.9,0);
+  \draw[arr] (cal.west) -- (cal.west -| 10.9,0);
+  \draw[arr] (cal) -- (out);
+  \draw[arr] (val.east) -- ++(0.1,0) |- (out.east);
+\end{tikzpicture}
+\fi
+\caption{Architektura prototypu. Strzałki pokazują kierunek przekazywania danych i wywołań.
+Narzędzia analityczne korzystają z tego samego modelu decyzyjnego co aplikacja, a ich wyniki
+trafiają do raportu.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Dane wejściowe i ich przepływ}
+\label{sec:data-flow}
+
+System korzysta z dwóch rodzajów danych. Dane rynkowe to miesięczne ceny trzech funduszy ETF
+notowanych w USA: iShares Global 100 (IOO) dla akcji, iShares Core U.S.\ Aggregate Bond (AGG) dla
+obligacji i SPDR Gold Shares (GLD) dla złota. Ceny
+pochodzą z serwisu Yahoo Finance i są skorygowane o dywidendy. Przelicza się je na złote średnim
+kursem USD/PLN z tabeli A NBP~\cite{nbp-api}, obowiązującym w ostatnim dniu roboczym miesiąca.
+Wspólny zakres trzech funduszy daje 264 miesięczne stopy zwrotu w PLN, od grudnia 2004~r.\ do
+listopada 2026~r., obejmujące kryzys 2008, pandemię 2020 i spadki 2022. Drugi rodzaj danych to
+parametry i preferencje inwestora, wpisywane w aplikacji.
+
+Rysunek~\ref{fig:data-flow} pokazuje drogę danych od źródeł do rekomendacji. Prostokąty to
+kolejne postacie danych, a podpisy strzałek to kroki, które je przekształcają.
+
+Dane rynkowe pobiera się raz, a wszystkie dalsze kroki działają na plikach CSV, bez dostępu do
+sieci. Plik z cenami w USD zostaje w repozytorium obok stóp w PLN, żeby dało się sprawdzić
+przeliczenie walutowe i porównać silnik z kalkulatorem liczącym w dolarach
+(podrozdział~\ref{sec:engine-validation}). Z jednej ścieżki Monte Carlo i jednej reguły symulator
+tworzy historię portfela: 180 wierszy z wartością brutto i netto, gotówką, wagami trzech klas,
+liczbą transakcji, podatkiem i prowizjami. Ocena zamienia każdą historię na wskaźniki, a agregacja
+po 500 ścieżkach daje percentyle każdego wskaźnika i pasmo wartości portfela w czasie. Między
+procesami przesyła się tylko te podsumowania, a nie 500 historii.
+
+\begin{figure}[H]
+\centering
+\ifrysunki
+\begin{tikzpicture}[
+  font=\scriptsize,
+  dat/.style={draw=gray!70!black, rounded corners=2pt, align=center, text width=2.3cm,
+              minimum height=1.15cm, fill=white, line width=0.6pt, inner sep=2pt},
+  src/.style={dat, dashed, fill=gray!8},
+  user/.style={dat, fill=blue!8, draw=blue!50!black},
+  res/.style={dat, fill=green!10, draw=green!40!black},
+  arr/.style={-{Stealth[length=2mm]}, draw=gray!40!black, line width=0.6pt},
+  lab/.style={font=\scriptsize\itshape, text=gray!25!black, align=center}
+]
+  % wiersz 1
+  \node[src] (prices) at (1.25,0) {\textbf{Notowania ETF}\\ceny w USD\\i kurs USD/PLN};
+  \node[dat] (returns) at (5.37,0) {\textbf{Stopy zwrotu}\\w PLN\\z 264 miesięcy};
+  \node[dat] (paths) at (9.49,0) {\textbf{Scenariusze}\\500 ścieżek\\po 180 miesięcy};
+  \node[dat] (history) at (13.6,0) {\textbf{Historia portfela}\\wartość, podatek,\\prowizje};
+  % wiersz 2
+  \node[dat] (criteria) at (13.6,-2.4) {\textbf{Kryteria K1--K4}\\na każdej ścieżce};
+  \node[dat] (summary) at (9.49,-2.4) {\textbf{Podsumowanie reguły}\\mediana\\i percentyle 10, 90};
+  \node[dat] (table) at (5.37,-2.4) {\textbf{Tabela wyników}\\A0--A3 i K1--K4};
+  \node[res] (rec) at (1.25,-2.4) {\textbf{Rekomendacja}\\ranking reguł\\i ostrzeżenie};
+  % wiersz 3
+  \node[dat] (weights) at (1.25,-4.8) {\textbf{Wagi kryteriów}\\K1--K4, CR\\i limit obsunięcia};
+  \node[user] (prefs) at (5.37,-4.8) {\textbf{Preferencje}\\porównania parami i limit obsunięcia};
+  \node[user, text width=3.2cm] (params) at (11.55,-4.8) {\textbf{Parametry portfela}\\kapitał, dopłata, wagi, horyzont, konto, prowizja};
+
+  % obliczenia jednej reguły
+  \begin{scope}[on background layer]
+    \node[draw=blue!40, dashed, fill=blue!4, rounded corners=4pt, inner sep=4pt,
+          fit=(paths)(history)(criteria)(summary)] (run) {};
+  \end{scope}
+  \node[lab, anchor=south east] at ($(run.north east)+(0,0.02)$)
+    {powtarzane dla każdej reguły A0--A3 na tych samych scenariuszach};
+
+  \draw[arr] (prices) -- node[lab, above] {przeliczenie\\na złote} (returns);
+  \draw[arr] (returns) -- node[lab, above] {losowanie\\bloków} (paths);
+  \draw[arr] (paths) -- node[lab, above] {symulacja\\reguły} (history);
+  \draw[arr] (history) -- node[lab, right] {ocena} (criteria);
+  \draw[arr] (criteria) -- node[lab, above] {agregacja\\po\\ścieżkach} (summary);
+  \draw[arr] (summary) -- node[lab, above] {zestawienie\\A0--A3} (table);
+  \draw[arr] (table) -- node[lab, above] {normalizacja\\i suma\\ważona} (rec);
+  \draw[arr] (prefs) -- node[lab, above] {metoda\\AHP} (weights);
+  \draw[arr] (weights) -- node[lab, right] {wagi\\i limit} (rec);
+  \draw[arr] (params) -- (params |- run.south);
+\end{tikzpicture}
+\fi
+\caption{Przepływ danych od źródeł do rekomendacji. Szary prostokąt to dane z zewnętrznych
+źródeł, niebieskie to dane od inwestora, a zielony to wynik, który widzi inwestor. Przerywana
+ramka obejmuje obliczenia powtarzane dla każdej z czterech reguł.}
+\label{fig:data-flow}
+\end{figure}
+
+\subsection{Parametry modelu}
+\label{sec:parameters}
+
+Model ma parametry inwestora, które wpisuje się w aplikacji, oraz parametry metody, stałe w
+aplikacji i zmieniane tylko w analizach z rozdziału~\ref{sec:verification}
+(Tabela~\ref{tab:parameters}). Wszystkie parametry jednej symulacji tworzą niemodyfikowalny
+obiekt, który służy też jako klucz pamięci podręcznej wyników.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Parametry modelu, ich wartości domyślne i pochodzenie.}
+\label{tab:parameters}
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}P{3.2cm}L@{}}
+\toprule
+\textbf{Parametr} & \textbf{Wartość domyślna} & \textbf{Pochodzenie} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Parametry inwestora, zmieniane w aplikacji}} \\
+Kapitał początkowy & \num{100000}~PLN & przykład z karty problemu \\
+Miesięczna dopłata & \num{1000}~PLN & przykład z karty problemu \\
+Wagi docelowe akcji, obligacji, złota & \qtylist{60;30;10}{\percent} & przykład z karty
+problemu \\
+Horyzont & 15 lat (zakres 10--20) & zakres z karty problemu \\
+Typ konta & zwykłe, podatek \qty{19}{\percent} & przełącznik konto zwykłe albo IKE \\
+Prowizja & \qty{0.29}{\percent}, min.\ \num{5}~PLN & typowa tabela opłat brokera \\
+Kwota minimalna transakcji & \num{500}~PLN & ograniczenie z karty problemu \\
+Próg $\delta$ reguły A2 & \num{5}~p.p. & kalibracja (podrozdział~\ref{sec:calibration}) \\
+Limit obsunięcia & \qty{25}{\percent}, opcjonalny & przykład z karty problemu \\
+Porównania kryteriów & profil ostrożny & 3 profile albo 6 własnych porównań \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Parametry metody, stałe w aplikacji}} \\
+Liczba ścieżek Monte Carlo & 500 & kompromis dokładności i czasu odpowiedzi \\
+Długość bloku & 12 miesięcy & zachowanie rocznej sezonowości i zależności \\
+Ziarno generatora & 42 & powtarzalność wyników \\
+Stopa wolna od ryzyka & \qty{3.5}{\percent} rocznie & średnia stopa referencyjna NBP \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Symulacja portfela krok po kroku}
+\label{sec:simulation-loop}
+
+Algorytm~\ref{alg:simulation} pokazuje jeden przebieg symulatora dla jednej ścieżki i jednej
+reguły. Wektory $v$ i $k$ to wartość rynkowa i koszt nabycia każdej klasy aktywów, $g$ to
+gotówka, $c_t$ dopłata w miesiącu $t$ (w pierwszym miesiącu kapitał początkowy), $\tau$ stawka
+podatku, $p$ i $p_{\min}$ stawka i minimum prowizji, a $m$ kwota minimalna transakcji.
+
+\begin{algorithm}[H]
+\caption{Symulacja portfela dla jednej ścieżki stóp zwrotu i jednej reguły.}
+\label{alg:simulation}
+\begin{algorithmic}[1]
+\Require stopy $r_1, \dots, r_T$ trzech klas, reguła $R$, wagi docelowe $w^*$, parametry
+  $\tau$, $p$, $p_{\min}$, $m$
+\Ensure historia portfela: wartość brutto i netto, wagi, transakcje, podatek, prowizje
+\State $v \gets 0$, \ $k \gets 0$, \ $g \gets 0$
+\For{$t = 1, \dots, T$}
+  \State $g \gets g + c_t$
+  \State $d \gets R.\textsc{Transakcje}(t, v, w^*, g)$ \Comment{kwoty, $d_j < 0$ to sprzedaż}
+  \For{każdą klasę $j$ z $d_j < 0$ i $|d_j| \ge m$}
+    \State $u \gets k_j \cdot |d_j| / v_j$ \Comment{koszt nabycia sprzedanej części}
+    \State podatek $\gets \tau \cdot \max(|d_j| - u, 0)$, prowizja $\gets \max(p\,|d_j|, p_{\min})$
+    \State $v_j \gets v_j - |d_j|$, \ $k_j \gets k_j - u$, \ $g \gets g + |d_j| -
+      \text{podatek} - \text{prowizja}$
+  \EndFor
+  \For{każdą klasę $j$ z $d_j > 0$}
+    \If{$d_j \ge m$}
+      \State kup klasę $j$ za $d_j$ pomniejszone o prowizję, zwiększ $v_j$ i $k_j$, zmniejsz $g$
+    \Else
+      \State odłóż $d_j$ jako gotówkę na zakup klasy $j$ w kolejnych miesiącach
+    \EndIf
+  \EndFor
+  \State $v \gets v \odot (1 + r_t)$ \Comment{gotówka nie jest oprocentowana}
+  \State zapisz $V_t = \sum_j v_j + g$ oraz $V_t - \tau \sum_j \max(v_j - k_j, 0)$ jako wartość
+    netto
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Reguły różnią się wyłącznie funkcją \textsc{Transakcje} (Algorytm~\ref{alg:rules}). Każda z nich
+zamierza zainwestować całą dostępną gotówkę, a A1 i A2 w miesiącu rebalansingu dodatkowo
+sprzedają klasy przeważone. Pierwszy zakup portfela we wszystkich regułach odbywa się według wag
+docelowych.
+
+\begin{algorithm}[H]
+\caption{Decyzje reguł A0--A3 w miesiącu $t$ przy gotówce $g$ i wartościach klas $v$.}
+\label{alg:rules}
+\begin{algorithmic}[1]
+\Function{Transakcje}{$t, v, w^*, g$}
+  \State $W \gets \sum_j v_j$, \ $\text{dryf} \gets \max_j |v_j / W - w^*_j|$
+  \If{reguła A1 i $W > 0$ i miesiąc $t$ to styczeń}
+    \State \Return $(W + g)\, w^* - v$ \Comment{powrót do wag docelowych}
+  \ElsIf{reguła A2 i $W > 0$ i $\text{dryf} > \delta$}
+    \State \Return $(W + g)\, w^* - v$
+  \ElsIf{reguła A3 i $W > 0$}
+    \State $j^* \gets \arg\max_j (w^*_j - v_j / W)$ \Comment{klasa najbardziej niedoważona}
+    \State \Return $g \cdot e_{j^*}$ \Comment{cała dopłata do klasy $j^*$}
+  \Else
+    \State \Return $g \cdot w^*$ \Comment{A0 oraz pozostałe miesiące A1 i A2}
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Kolejność sprzedaży przed zakupami pozwala sfinansować zakupy z wpływów ze sprzedaży w tym samym
+miesiącu. Podatek i prowizje pomniejszają gotówkę, więc realnie zainwestowana kwota jest mniejsza
+od zamierzonej. Zakup poniżej \num{500}~PLN nie jest wykonywany, a odłożona kwota dolicza się do
+następnego zakupu tej samej klasy. Przy domyślnej dopłacie \num{1000}~PLN reguła A0 kupuje
+przez to akcje co miesiąc, obligacje co dwa miesiące, a złoto co pięć miesięcy.
+
+\subsection{Prezentacja rekomendacji}
+\label{sec:presentation}
+
+Interfejs mieści się na jednym ekranie przeglądarki (Rysunek~\ref{fig:app-overview}). Po lewej
+stronie jest panel \ui{Parametry symulacji}, a symulacja rusza dopiero po naciśnięciu przycisku \ui{Przelicz},
+żeby wpisywanie kolejnych pól nie uruchamiało obliczeń. Nad zakładkami system pokazuje
+rekomendację: regułę z najwyższym wynikiem i ten wynik. Jeśli zwycięska reguła przekracza limit
+obsunięcia, pojawia się ostrzeżenie z nazwą najlepszej reguły, która limitu nie przekracza.
+Aplikacja działa po polsku i po angielsku.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{app-overview.png}
+\caption{Ekran aplikacji dla parametrów domyślnych i profilu zrównoważonego. Po lewej formularz
+parametrów, po prawej rekomendacja i zakładka \ui{Ranking} z rankingiem reguł oraz wkładem
+kryteriów do wyniku.}
+\label{fig:app-overview}
+\end{figure}
+
+Rekomendacja jest uzasadniona na trzech zakładkach. Zakładka \ui{Preferencje}
+(Rysunek~\ref{fig:app-preferences}) pokazuje porównania parami, wynikające z nich wagi kryteriów i
+współczynnik CR ze wzoru~\eqref{eq:cr}. Gdy porównania są niespójne, system wskazuje porównanie, które najbardziej odbiega
+od pozostałych, i proponuje jego nową wartość. Zakładka \ui{Wyniki} (Rysunek~\ref{fig:app-results})
+zawiera wykres wartości netto portfela z medianą i pasmem między 10.\ a 90.~percentylem dla
+każdej reguły oraz tabelę kryteriów K1--K4. Rozwijane sekcje \ui{Rozkład wyników po ścieżkach
+Monte Carlo} i \ui{Opis wariantów} zawierają pełne rozkłady wskaźników i opisy reguł. Zakładka
+\ui{Ranking} zawiera tabelę \ui{Ranking wariantów} z wynikiem i miejscem każdej reguły oraz
+wykres \ui{Wkład kryteriów do wyniku}, z którego widać, dlaczego dana reguła wygrała.
+
+Przeliczenie czterech reguł na 500 ścieżkach trwało w pomiarach na komputerze z sześcioma rdzeniami
+od 4 do 5 sekund od kliknięcia do wyników. Zmiana samych preferencji nie uruchamia symulacji,
+bo wagi i ranking liczą się z zapamiętanych wyników, więc nowy ranking pojawia się od razu. Powrót
+do parametrów policzonych wcześniej trwa około \qty{0.2}{\second}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{app-preferences.png}
+\caption{Zakładka \ui{Preferencje} dla profilu zrównoważonego. Po lewej porównania parami i limit
+obsunięcia, po prawej wagi kryteriów i wynik testu spójności.}
+\label{fig:app-preferences}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{app-results.png}
+\caption{Zakładka \ui{Wyniki}. Górna część: wartość netto portfela dla reguł A0--A3 na tle sumy
+wpłat. Dolna część: kryteria K1--K4 użyte w rankingu.}
+\label{fig:app-results}
+\end{figure}
+
+\subsection{Narzędzia informatyczne}
+\label{sec:tools}
+
+Prototyp napisano w Pythonie~3.12. Wybór języka wynikał z dostępności bibliotek do analizy danych
+i do budowy prostych interfejsów.
+Tabela~\ref{tab:tools} przypisuje narzędzia do komponentów z Rysunku~\ref{fig:architecture}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Narzędzia informatyczne, ich rola w systemie i powód wyboru.}
+\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}P{3.0cm}P{3.9cm}L@{}}
+\toprule
+\textbf{Narzędzie} & \textbf{Komponent} & \textbf{Powód wyboru} \\
+\midrule
+pandas, NumPy & dane, model decyzyjny & tabele z indeksem dat i szybkie operacje na wektorach \\
+Streamlit & prezentacja & interfejs w samym Pythonie, formularze, pamięć podręczna
+wyników \\
+Altair & wykresy w aplikacji & interaktywne wykresy z podpowiedziami i legendą \\
+matplotlib & wykresy walidacji i kalibracji & pliki PNG i PDF o szerokości tekstu raportu \\
+yfinance & pobieranie cen & darmowy dostęp do notowań Yahoo Finance \\
+requests, API NBP & pobieranie kursu USD/PLN & oficjalny kurs średni bez klucza dostępu \\
+\texttt{concurrent.futures} & obliczenia & równoległe liczenie czterech reguł w procesach \\
+uv & środowisko & jedna komenda instaluje zależności w zablokowanych wersjach \\
+pytest, ruff & jakość kodu & testy automatyczne i jednolity styl kodu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Narzędzia są spójne z architekturą: model decyzyjny korzysta tylko z pandas i NumPy, więc ten sam
+kod działa w aplikacji, w testach i w narzędziach offline. Streamlit dostarcza pamięć podręczną
+wyników, dzięki której zmiana preferencji nie wymaga nowej symulacji. Wszystkie biblioteki są
+darmowe i otwarte, a dane rynkowe pochodzą z bezpłatnych źródeł.
