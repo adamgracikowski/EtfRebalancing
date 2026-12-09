@@ -31,6 +31,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `in review` | #11 | | `10-calibration-sensitivity.md` |
 | 11 | Raport Z2 | AG | `docs/report` | `planned` | | | |
 | 12 | Prezentacja (ok. 8 min) | MK | `docs/presentation` | `planned` | | | |
+| 13 | README projektu | AG | `docs/readme` | `in progress` | | | `13-readme.md` |
 
 Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashem merge'a).
 
