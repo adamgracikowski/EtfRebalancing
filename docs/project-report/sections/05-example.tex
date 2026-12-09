@@ -1,0 +1,121 @@
+\section{Przykład działania systemu}
+\label{sec:example}
+
+Rozdział pokazuje działanie systemu na jednym przypadku decyzyjnym, interpretuje otrzymaną
+rekomendację i sprawdza, jak zmienia się przy innym koncie i innych preferencjach. Na końcu
+zebrano ograniczenia rozwiązania i źródła niepewności. Liczby
+pochodzą z prototypu uruchomionego z domyślnym ziarnem, czyli z tych samych obliczeń, które widzi
+inwestor na Rysunkach~\ref{fig:app-overview}--\ref{fig:app-results}.
+
+\subsection{Przypadek decyzyjny}
+\label{sec:case}
+
+Inwestor zakłada portfel na 15 lat. Ma \num{100000}~PLN i co miesiąc dopłaci \num{1000}~PLN, więc
+łącznie wpłaci \num{279000}~PLN. Chce trzymać \qty{60}{\percent} akcji, \qty{30}{\percent}
+obligacji i \qty{10}{\percent} złota na koncie zwykłym, płaci prowizję \qty{0.29}{\percent}, nie
+mniej niż \num{5}~PLN, i nie chce, by wartość jednostki portfela spadła o więcej niż
+\qty{25}{\percent}. Wybiera profil zrównoważony, w którym wartość końcowa i ryzyko obsunięcia są
+jednakowo ważne. System po kilku sekundach pokazuje wyniki z Tabeli~\ref{tab:case}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wyniki reguł dla przykładowego inwestora na koncie zwykłym, profil zrównoważony. K1 jako
+mediana z 10.\ i 90.~percentylem, podatek i prowizje jako mediany po ścieżkach.}
+\label{tab:case}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Reguła} & \textbf{K1 [tys. PLN]} & \textbf{K2 [\%]} & \textbf{K3 [p.p.]} &
+\textbf{K4} & \textbf{Podatek} & \textbf{Prowizje} & \textbf{Wynik} \\
+\midrule
+A0 & \num{681} (\numrange{483}{1004}) & \num{20.9} & \num{9.8} & \num{20.4} & 0 & \num{1804} &
+\num{0.357} \\
+A1 & \num{637} (\numrange{468}{916}) & \num{20.8} & \num{2.4} & \num{20.9} & \num{14833} &
+\num{2560} & \num{0.333} \\
+A2 & \num{638} (\numrange{467}{917}) & \num{20.7} & \num{2.5} & \num{20.8} & \num{15586} &
+\num{2648} & \num{0.442} \\
+A3 & \num{658} (\numrange{474}{949}) & \num{20.5} & \num{4.3} & \num{12.1} & 0 & \num{1184} &
+\textbf{\num[detect-weight]{0.764}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rekomendowana jest reguła A3, czyli kierowanie całej dopłaty do najbardziej niedoważonego funduszu.
+Żadna reguła nie przekracza limitu obsunięcia, więc system nie wyświetla ostrzeżenia.
+
+\subsection{Interpretacja wyników}
+\label{sec:interpretation}
+
+Wykres \ui{Wkład kryteriów do wyniku} (Rysunek~\ref{fig:app-overview}) pokazuje, skąd bierze się przewaga A3.
+Reguła ta nie jest najlepsza w każdym kryterium, ale nigdzie nie jest najgorsza. Ma najniższą
+medianę obsunięcia i najmniej transakcji, a jej wartość końcowa ustępuje tylko regule A0. Dostaje
+za to pełną wagę K2 i K4 oraz około połowy wagi K1. Reguła A0 osiąga najwyższą wartość końcową,
+bo nie płaci podatku przed końcem horyzontu i trzyma więcej akcji, ale po 15 latach jej wagi
+odbiegają od docelowych średnio o \num{9.8}~p.p., a portfel staje się bardziej ryzykowny, niż
+inwestor zamierzał. Reguły A1 i A2 trzymają wagi najlepiej, lecz płacą po około
+\num{15}~tys.\ PLN podatku, przez co kończą z wartością o \num{43}--\num{44}~tys.\ PLN niższą niż
+A0.
+
+Dwie obserwacje ograniczają pewność tej rekomendacji. Po pierwsze, różnice w K2 liczonym według wzoru~\eqref{eq:unit-mdd} są niewielkie,
+od \qty{20.5}{\percent} do \qty{20.9}{\percent}, a normalizacja min-max zamienia je na pełną skalę
+od 0 do 1. Po drugie, rozrzut wyników między scenariuszami jest dużo większy niż różnice między
+regułami: wartość końcowa A3 waha się od \num{474}~tys.\ do \num{949}~tys.\ PLN, podczas gdy
+mediany reguł różnią się najwyżej o \num{44}~tys.\ PLN. Wybór reguły nie zmienia więc tego, czy
+inwestycja się uda, tylko ile inwestor zatrzyma dla siebie. Analiza z pięcioma ziarnami
+(podrozdział~\ref{sec:sensitivity}) potwierdza rekomendację: w profilu zrównoważonym A3 wygrywa w
+czterech ziarnach na pięć, a w piątym wygrywa A0.
+
+Inwestor może od razu sprawdzić warianty \enquote{co jeśli} (Tabela~\ref{tab:what-if}). Na
+koncie IKE mediana K1 rośnie od \num{89}~tys.\ PLN w regule A3 do \num{95}~tys.\ PLN w regule A0,
+bo znika zarówno podatek od sprzedaży, jak i podatek przy likwidacji portfela. Rekomendacja się
+nie zmienia, ale przewaga A3 nad A2 maleje z \num{0.32} do \num{0.12}. Profil ostrożny jeszcze wyraźniej wskazuje A3. W profilu nastawionym na zysk
+rozstrzygnięcie zależy od konta: na koncie zwykłym A3 wyprzedza A0 nieznacznie, a na IKE wygrywa
+A0. Przy pięciu ziarnach A0 wygrywa w tym profilu w czterech na koncie zwykłym i we wszystkich
+pięciu na IKE, więc inwestor nastawiony na zysk powinien traktować obie reguły jako równoważne.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wynik rankingu reguł w wariantach \enquote{co jeśli} dla tego samego portfela. Pogrubiono
+zwycięzcę.}
+\label{tab:what-if}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Konto} & \textbf{Profil} & \textbf{A0} & \textbf{A1} & \textbf{A2} & \textbf{A3} \\
+\midrule
+zwykłe & ostrożny & \num{0.166} & \num{0.469} & \num{0.607} & \textbf{\num[detect-weight]{0.842}} \\
+zwykłe & zrównoważony & \num{0.357} & \num{0.333} & \num{0.442} & \textbf{\num[detect-weight]{0.764}} \\
+zwykłe & nastawiony na zysk & \num{0.605} & \num{0.183} & \num{0.251} & \textbf{\num[detect-weight]{0.655}} \\
+IKE & ostrożny & \num{0.166} & \num{0.664} & \num{0.748} & \textbf{\num[detect-weight]{0.748}} \\
+IKE & zrównoważony & \num{0.357} & \num{0.479} & \num{0.552} & \textbf{\num[detect-weight]{0.668}} \\
+IKE & nastawiony na zysk & \textbf{\num[detect-weight]{0.605}} & \num{0.262} & \num{0.318} & \num{0.558} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+W profilu ostrożnym na IKE reguły A2 i A3 mają niemal równy wynik, różnica pojawia się dopiero na
+piątym miejscu po przecinku. Taki remis system pokazuje uczciwie, a decyzja należy do inwestora,
+który może wybrać prostszą w wykonaniu regułę A3 albo dokładniej trzymającą wagi A2.
+
+\subsection{Ograniczenia i źródła niepewności}
+\label{sec:limitations}
+
+Rekomendacje systemu trzeba czytać z uwzględnieniem uproszczeń modelu, danych i metody:
+\begin{itemize}
+  \item podatek liczony od średniej ceny zakupu, choć w Polsce obowiązuje metoda FIFO (ang.\
+        \textit{first in, first out}), oraz bez rozliczania strat między latami. W teście z
+        podrozdziału~\ref{sec:tests} różnica wynosiła \num{23.75}~PLN na jednej sprzedaży,
+  \item historia obejmuje 22 lata, a Monte Carlo tylko przestawia jej fragmenty, więc nie
+        wygeneruje kryzysu głębszego niż te, które już wystąpiły,
+  \item fundusz IOO przybliża akcje globalne, obligacje są amerykańskie, a kurs walutowy to jedna
+        seria średnich kursów NBP bez spreadu kantorowego,
+  \item reguła A2 sprawdza próg raz w miesiącu, więc przeocza krótkie przekroczenia, które
+        wychwyciłaby kontrola dzienna,
+  \item normalizacja min-max wzmacnia małe różnice, zwłaszcza w K2, w którym reguły różnią się o
+        mniej niż \num{1}~p.p.,
+  \item K4 liczy także zakupy z dopłat, więc odróżnia głównie regułę A3 od pozostałych,
+  \item 500 ścieżek nie wystarcza, by rozróżnić reguły A1 i A2, których wartości końcowe różnią
+        się o mniej niż \qty{1}{\percent},
+  \item gotówka czekająca na zakup nie jest oprocentowana, a model pomija limity wpłat na IKE i
+        konto IKZE.
+\end{itemize}

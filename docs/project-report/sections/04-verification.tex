@@ -1,0 +1,272 @@
+\section{Weryfikacja działania}
+\label{sec:verification}
+
+Rozdział opisuje, jak sprawdzono, że prototyp liczy poprawnie i że jego rekomendacje są
+wiarygodne. Weryfikacja przebiegała na pięciu poziomach: testy automatyczne pojedynczych modułów,
+walidacja silnika symulacji względem niezależnych obliczeń, przebiegi reguł w historycznych
+kryzysach, kalibracja progu reguły A2 i analiza wrażliwości rankingu. Wszystkie liczby w tym
+rozdziale pochodzą z plików wynikowych narzędzi \texttt{swd-validate} i \texttt{swd-calibrate}.
+
+\subsection{Testy automatyczne}
+\label{sec:tests}
+
+Każdy moduł ma testy automatyczne. Najważniejsze z nich sprawdzają zgodność z obliczeniami
+wykonanymi ręcznie:
+\begin{itemize}
+  \item przykład z karty problemu: reguła A1 po roku hossy sprzedaje akcje za \num{5100}~PLN i
+        płaci \num{161.50}~PLN podatku oraz \num{29.80}~PLN prowizji,
+  \item średnia cena zakupu: po zakupach akcji po cenie 1 i \num{1.5} i częściowej sprzedaży
+        podatek wynosi \num{356.25}~PLN, a nie \num{380}~PLN, jak dałaby metoda FIFO,
+  \item reguła A0 bez kosztów daje wartość równą sumie kwot początkowych pomnożonych przez wzrost
+        cen, a przy zerowym podatku wartość brutto i netto są równe,
+  \item AHP: macierz spójna odtwarza zadane wagi z CR równym 0, a macierz z analitycznie znaną
+        wartością $\lambda_{\max}$ daje oczekiwany współczynnik CR,
+  \item Monte Carlo przy tym samym ziarnie daje te same ścieżki, a wszystkie reguły dostają
+        identyczne scenariusze.
+\end{itemize}
+
+Pozostałe testy obejmują pobieranie danych na fałszywych źródłach (bez dostępu do sieci),
+wskaźniki K1--K4 na przykładach z wynikiem policzonym ręcznie oraz aplikację, przez którą
+przechodzi się automatycznie od formularza do rankingu w obu wersjach językowych.
+
+\subsection{Walidacja silnika symulacji}
+\label{sec:engine-validation}
+
+Silnik symulacji to najbardziej złożona część systemu, dlatego sprawdzono go trzema niezależnymi
+metodami. Pierwsza to wzorcowa implementacja reguł A0--A3 bez kosztów, napisana osobno, bez
+użycia kodu reguł i symulatora. Śledzi ona liczbę jednostek funduszy zamiast wartości i kosztu
+nabycia. Na pełnej historii 264 miesięcy w PLN wartości obu implementacji różniły się względnie
+najwyżej o \num{1.4e-15}, czyli na poziomie błędu zaokrągleń, a liczba transakcji była identyczna
+dla każdej reguły.
+
+Druga metoda to niezmienniki, czyli warunki, które muszą być spełnione w każdym miesiącu każdej
+ścieżki. Gotówka i wartość portfela nie mogą być ujemne, wartość netto nie może przekroczyć
+wartości brutto, wagi zainwestowanej części sumują się do jedności, a reguły A0 i A3, które nigdy
+nie sprzedają, nie płacą podatku. Najważniejszy jest bilans pieniędzy: wartość portfela na
+początku miesiąca, powiększona o dopłatę i pomniejszona o podatek i prowizje, musi zgadzać się
+z wartością przed naliczeniem stóp zwrotu z dokładnością do \num{e-6}~PLN. Na 500 ścieżkach po
+180 miesięcy dla czterech reguł i parametrów domyślnych nie wystąpiło żadne naruszenie.
+
+Trzecia metoda to porównanie z ogólnodostępnym kalkulatorem portfela testfol.io~\cite{testfolio}.
+Kalkulator liczy w dolarach i bez podatku, dlatego porównanie objęło portfel IOO, AGG i GLD w
+proporcjach 60/30/10, z kapitałem \num{100000}~USD, od stycznia 2005~r.\ do listopada 2026~r.,
+bez kosztów. Różnice rozdzielono na trzy poziomy: dane, czyli nasze stopy zwrotu w porównaniu
+ze stopami kalkulatora, silnik uruchomiony na stopach kalkulatora oraz całość, czyli silnik na
+naszych danych (Tabela~\ref{tab:calculator}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Porównanie wartości końcowej portfela z kalkulatorem testfol.io. Różnica względna to
+wartość z prototypu w stosunku do wartości z kalkulatora minus 1.}
+\label{tab:calculator}
+\begin{tabularx}{\linewidth}{@{}P{1.6cm}LP{2.4cm}P{2.6cm}@{}}
+\toprule
+\textbf{Poziom} & \textbf{Przebieg} & \textbf{Różnica na końcu} & \textbf{Rebalansingi:
+prototyp, kalkulator} \\
+\midrule
+silnik & A0 i A1, z dopłatami i bez & poniżej \num{e-7} & te same miesiące \\
+silnik & A2, stopy miesięczne & \qty{-1.46}{\percent} & 13 i 19 \\
+silnik & A2, stopy dzienne & \num{-1.7e-8} & te same dni, 19 \\
+całość & A0 bez dopłat & \qty{-0.018}{\percent} & 0 i 0 \\
+całość & A1 bez dopłat & \qty{0.043}{\percent} & 21 i 21 \\
+całość & A0 z dopłatą \num{1000}~USD & \qty{1.13}{\percent} & 0 i 0 \\
+całość & A1 z dopłatą \num{1000}~USD & \qty{0.027}{\percent} & 21 i 21 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Na tych samych stopach silnik daje wartości kalkulatora z dokładnością do zaokrąglenia do centów
+i rebalansuje w tych samych miesiącach. Jedyna duża różnica dotyczy reguły A2 i wynika z
+częstotliwości kontroli wag: kalkulator sprawdza próg codziennie i wykrywa 19 przekroczeń, a
+prototyp raz w miesiącu i wykrywa 13. Po uruchomieniu prototypu na dziennych stopach kalkulatora
+różnica znika. Same dane różnią się nieznacznie: średnioroczna stopa zwrotu akcji wynosi
+\qty{9.344}{\percent} wobec \qty{9.347}{\percent}, obligacji \qty{2.951}{\percent} wobec
+\qty{2.940}{\percent}, a złota \qty{9.685}{\percent} w obu źródłach. Najmniej różni się złoto, które
+nie wypłaca dywidend, więc różnice wynikają najpewniej z innego ujęcia dywidend w cenach
+skorygowanych.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{validation/calculator/differences.pdf}
+\caption{Względna różnica wartości portfela między prototypem a kalkulatorem testfol.io na
+poziomie całości. Górny wykres: reguły A0, A1 i A2 bez dopłat. Dolny wykres: reguły A0 i A1 z
+dopłatą \num{1000}~USD miesięcznie.}
+\label{fig:calculator}
+\end{figure}
+
+Rysunek~\ref{fig:calculator} pokazuje, że różnica dla reguły A0 z dopłatami dochodzi do
+\qty{2}{\percent} i zmienia znak. Darmowa wersja kalkulatora dzieli dopłaty według bieżących wag
+portfela, a prototyp według wag docelowych. Po zmianie sposobu dzielenia dopłat w prototypie na
+ten z kalkulatora różnica spada poniżej \num{e-7}, więc wynika z definicji reguły, a nie z błędu.
+W regule A1 coroczny rebalansing przywraca wagi docelowe, dlatego ta różnica pozostaje mała.
+Walidacja nie wykryła błędów silnika.
+
+\subsection{Zachowanie reguł w kryzysach}
+\label{sec:crises}
+
+Karta problemu przewidywała sprawdzenie reguł w trzech historycznych kryzysach. Każdy przebieg
+trwa 60 miesięcy, zaczyna się tuż przed spadkami i używa parametrów domyślnych, więc inwestor
+wpłaca łącznie \num{159000}~PLN (Tabela~\ref{tab:crises}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wyniki reguł w 60-miesięcznych przebiegach historycznych dla parametrów domyślnych.}
+\label{tab:crises}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Okres} & \textbf{Reguła} & \textbf{K1 [PLN]} & \textbf{K2 [\%]} & \textbf{K3 [p.p.]} &
+\textbf{K4 [szt./rok]} & \textbf{Podatek [PLN]} \\
+\midrule
+\multirow{4}{*}{10.2007--09.2012} & A0 & \num{204102} & \num{27.4} & \num{9.7} & \num{20.4} & 0 \\
+ & A1 & \num{202089} & \num{27.6} & \num{2.7} & \num{20.8} & \num{1176} \\
+ & A2 & \num{202839} & \num{27.5} & \num{2.3} & \num{21.2} & \num{1537} \\
+ & A3 & \num{202534} & \num{27.5} & \num{4.0} & \num{12.4} & 0 \\
+\midrule
+\multirow{4}{*}{01.2020--12.2024} & A0 & \num{240481} & \num{10.2} & \num{6.2} & \num{20.4} & 0 \\
+ & A1 & \num{235194} & \num{10.1} & \num{2.6} & \num{21.0} & \num{1215} \\
+ & A2 & \num{237262} & \num{10.1} & \num{2.7} & \num{20.8} & \num{1435} \\
+ & A3 & \num{234976} & \num{10.1} & \num{1.6} & \num{12.4} & 0 \\
+\midrule
+\multirow{4}{*}{12.2021--11.2026} & A0 & \num{229836} & \num{10.1} & \num{5.8} & \num{20.4} & 0 \\
+ & A1 & \num{226268} & \num{10.1} & \num{2.4} & \num{21.0} & \num{1053} \\
+ & A2 & \num{226101} & \num{10.1} & \num{2.6} & \num{20.6} & \num{665} \\
+ & A3 & \num{225298} & \num{10.1} & \num{1.4} & \num{12.4} & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Obsunięcie K2 różni się między regułami najwyżej o \num{0.3}~p.p.\ w każdym okresie. Spadki
+zaczynały się w pierwszych miesiącach przebiegu, zanim wagi zdążyły odpłynąć od docelowych, więc
+rebalansing nie miał czego ograniczać. Najgłębszy spadek z 2008~r.\ w złotych przypada na lipiec
+2008~r., a od jesieni słabnący złoty podnosił wartość aktywów notowanych w dolarach
+(Rysunek~\ref{fig:crisis-2008}). Reguła A0 ma najwyższą wartość końcową w każdym okresie, ale też
+największy dryf wag, od \num{5.8} do \num{9.7}~p.p. Reguły A1 i A2 płacą w ciągu pięciu lat od
+\num{665} do \num{1537}~PLN podatku, a A3 nie płaci go wcale i wykonuje najmniej transakcji.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{validation/scenarios/crisis_2008.pdf}
+\caption{Przebieg reguł A0--A3 od października 2007~r.\ do września 2012~r. Górny wykres: wartość
+netto portfela na tle sumy wpłat. Dolny wykres: obsunięcie wartości jednostki portfela, z którego
+liczone jest K2.}
+\label{fig:crisis-2008}
+\end{figure}
+
+\subsection{Kalibracja progu rebalansingu}
+\label{sec:calibration}
+
+Próg $\delta$ reguły A2 to jedyny parametr reguł, którego wartości nie wyznaczają przepisy ani
+inwestor. Sprawdzono wartości 3, 5 i 10~p.p.\ wskazane w karcie problemu oraz siatkę od 2 do
+15~p.p., na pięciu niezależnych ziarnach Monte Carlo po 500 ścieżek. Tabela~\ref{tab:delta} podaje
+średnie z pięciu ziaren dla konta zwykłego, a Rysunek~\ref{fig:delta} przebieg kryteriów wzdłuż
+całej siatki.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kalibracja progu $\delta$ reguły A2 na koncie zwykłym, średnie z pięciu ziaren. Mediany
+K1 i podatku, średnie dryfu i liczby rebalansingów.}
+\label{tab:delta}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Reguła} & \textbf{K1 [PLN]} & \textbf{K2 [\%]} & \textbf{K3 [p.p.]} &
+\textbf{Rebalansingi [na rok]} & \textbf{Podatek [PLN]} \\
+\midrule
+A0 & \num{689622} & \num{19.79} & \num{9.77} & \num{0.00} & 0 \\
+A1 & \num{651406} & \num{20.02} & \num{2.39} & \num{1.00} & \num{15039} \\
+A3 & \num{664698} & \num{19.60} & \num{4.24} & \num{0.00} & 0 \\
+A2, $\delta = 3$~p.p. & \num{646522} & \num{20.15} & \num{1.68} & \num{1.26} & \num{19332} \\
+A2, $\delta = 5$~p.p. & \num{654141} & \num{20.04} & \num{2.51} & \num{0.59} & \num{15885} \\
+A2, $\delta = 10$~p.p. & \num{666449} & \num{19.99} & \num{4.70} & \num{0.17} & \num{11379} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{calibration/delta_calibration.pdf}
+\caption{Kryteria reguły A2 w zależności od progu $\delta$ na tle reguł A0, A1 i A3, średnie z
+pięciu ziaren. Górne wykresy: wartość końcowa netto K1 i średni dryf wag K3. Dolne wykresy: suma
+podatków i prowizji oraz liczba rebalansingów na rok.}
+\label{fig:delta}
+\end{figure}
+
+Próg \num{3}~p.p.\ jest za ciasny dla danych miesięcznych: wywołuje rebalansing częściej niż raz
+w roku, płaci najwięcej podatku i przegrywa z regułą A1 we wszystkich 30 przypadkach (pięć ziaren,
+trzy profile, dwa typy konta). Próg \num{10}~p.p.\ jest za szeroki: rebalansing zdarza się raz na
+sześć lat, a średni dryf jest we wszystkich pięciu ziarnach większy niż w regule A3, która w ogóle
+nie sprzedaje. Próg \num{5}~p.p.\ utrzymuje dryf zbliżony do A1 (\num{2.51} wobec
+\num{2.39}~p.p.) przy rebalansingu o około \qty{41}{\percent} rzadszym. Dlatego pozostał wartością
+domyślną. Wartości K1 reguł A1 i A2 z tym progiem różnią się tylko o \qty{0.4}{\percent}, więc w
+profilach ostrożnym i zrównoważonym ich kolejność zmienia się między ziarnami. Przy 500 ścieżkach
+obie reguły należy traktować jako równoważne.
+
+\subsection{Wrażliwość rankingu na dane i preferencje}
+\label{sec:sensitivity}
+
+Analiza wrażliwości sprawdza, czy zwycięzca rankingu zmienia się, gdy zmieniają się koszty,
+preferencje, scenariusze albo definicja kryterium. Każdą analizę powtórzono na tych samych pięciu
+ziarnach, a wynik podano jako liczbę ziaren, w których dana reguła wygrywa.
+
+\paragraph{Podatek i prowizje}
+Siatka obejmuje konto zwykłe i IKE oraz prowizję \qty{0.29}{\percent} i zerową
+(Rysunek~\ref{fig:costs-tax}). Zniesienie prowizji na koncie zwykłym nie zmienia zwycięzcy w żadnym
+z 15 przypadków (pięć ziaren, trzy profile). Konto IKE podnosi medianę K1 wszystkich reguł o
+\numrange{91}{97}~tys.\ PLN, ale nie zmienia głównego układu zwycięzców: w profilu ostrożnym
+wygrywa A3 we wszystkich pięciu ziarnach, w zrównoważonym A3 w czterech, a w nastawionym na zysk
+A0 w czterech na koncie zwykłym i w pięciu na IKE. Koszt rebalansingu wynika głównie z podatku:
+coroczny rebalansing A1 obniża medianę K1 względem A0 o \num{38217}~PLN, z czego \num{15039}~PLN to
+podatek zapłacony przed końcem horyzontu, który przestaje pracować, a dodatkowe prowizje to średnio
+tylko \num{772}~PLN.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{calibration/costs_tax_sensitivity.pdf}
+\caption{Wynik rankingu reguł A0--A3 dla trzech profili inwestora na koncie zwykłym i IKE, z
+prowizją \qty{0.29}{\percent} i bez prowizji, średnie z pięciu ziaren.}
+\label{fig:costs-tax}
+\end{figure}
+
+\paragraph{Wagi AHP}
+Każdą wagę każdego profilu zwiększono i zmniejszono o \qty{10}{\percent}, a pozostałe wagi
+przeskalowano do sumy 1. Daje to 120 zaburzeń na typ konta (pięć ziaren, trzy profile, osiem
+zaburzeń). Zwycięzca zmienił się w 1 przypadku na koncie zwykłym i w 5 na IKE, przy czym 4 z nich
+pochodzą z niemal dokładnego remisu reguł A2 i A3 w profilu ostrożnym dla jednego ziarna. Ranking
+jest więc odporny na niewielkie zmiany preferencji.
+
+\paragraph{Ziarno Monte Carlo}
+Kolejność reguł w kryteriach K1, K3 i K4 jest identyczna we wszystkich pięciu ziarnach. Obsunięcie
+K2 różni się między regułami tylko o \numrange{0.42}{0.66}~p.p., ale normalizacja min-max
+\eqref{eq:minmax} rozciąga tę różnicę na cały przedział od 0 do 1. Dlatego w pojedynczych ziarnach
+pierwsze miejsce przechodzi między regułami A0 i A3, np.\ w profilu nastawionym na zysk A0
+wygrywa w czterech ziarnach, a A3 w jednym. To ograniczenie metody omawia
+podrozdział~\ref{sec:limitations}.
+
+\paragraph{Definicja nakładu pracy}
+Karta problemu liczy w K4 wszystkie transakcje, także zakupy z dopłat. Ponieważ reguły A0--A2
+dzielą każdą dopłatę na kilka funduszy, mają po około 21 transakcji rocznie, a A3 tylko 12. K4
+odróżnia więc praktycznie tylko A3 od pozostałych reguł. Sprawdzono dwie inne definicje:
+transakcje rebalansujące (A0 i A3 mają zero) oraz aktywne decyzje alokacyjne
+(Rysunek~\ref{fig:k4}). Przy transakcjach rebalansujących A3 nadal wygrywa w profilu ostrożnym, a
+A0 umacnia się w profilu nastawionym na zysk. Przy aktywnych decyzjach A0 przejmuje pierwsze
+miejsce w profilu zrównoważonym w trzech ziarnach na pięć. Reguła A2, która według karty miała
+mieć rzadkie transakcje, nie wygrywa przy żadnej definicji na koncie zwykłym, a na IKE tylko w
+pojedynczym ziarnie.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{calibration/k4_sensitivity.pdf}
+\caption{Wynik rankingu reguł A0--A3 na koncie zwykłym dla trzech definicji nakładu pracy K4:
+wszystkie transakcje jak w karcie problemu, tylko transakcje korygujące wagi i aktywne decyzje
+alokacyjne, średnie z pięciu ziaren.}
+\label{fig:k4}
+\end{figure}
+
+\paragraph{Ocena adekwatności}
+Weryfikacja potwierdziła, że silnik liczy poprawnie, a ranking jest stabilny wobec kosztów,
+prowizji i niewielkich zmian preferencji. Zmienia się tam, gdzie różnice między regułami są
+mniejsze niż rozrzut wyników Monte Carlo: między A1 i A2 oraz w kryterium K2. Parametry domyślne
+pozostały bez zmian, a próg \num{5}~p.p.\ ma teraz uzasadnienie w danych. Definicję K4 zachowano
+zgodnie z kartą problemu, a jej słabość opisano jako ograniczenie.
