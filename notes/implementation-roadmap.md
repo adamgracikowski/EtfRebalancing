@@ -29,7 +29,7 @@ Kartę Z1, raport Z2 i prezentację robi w całości jedna osoba, implementacją
 | 08 | Integracja, prototyp działa | MF | `feature/integration` | `merged` | #9 | `6428702` | `08-integration.md` |
 | 09 | Walidacja silnika i scenariusze historyczne | AG | `experiment/engine-validation` | `merged` | #10 | `6c19a95` | `09-engine-validation.md` |
 | 10 | Kalibracja, wrażliwość i wnioski | MK | `experiment/calibration-sensitivity` | `merged` | #11 | `466ee42` | `10-calibration-sensitivity.md` |
-| 11 | Raport Z2 | AG | `docs/report` | `in progress` | | | `11-report.md` |
+| 11 | Raport Z2 | AG | `docs/report` | `in review` | #12 | | `11-report.md` |
 | 12 | Prezentacja (ok. 8 min) | MK | `docs/presentation` | `planned` | | | |
 
 Statusy: `planned`, `in progress`, `in review` (z numerem PR), `merged` (z hashem merge'a).

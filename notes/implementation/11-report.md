@@ -1,6 +1,6 @@
 # Krok 11. Raport Z2
 
-Status: w toku. Branch `docs/report` z `origin/main` (merge PR #11: `466ee42`).
+Status: w review (PR #12). Commity: `6b16cf8 add report plan`, `42bd8d4 add project report`, `66dfdf2 build report pdf`, `mark report in review`. Branch `docs/report` z `origin/main` (merge PR #11: `466ee42`).
 
 ## Context
 
