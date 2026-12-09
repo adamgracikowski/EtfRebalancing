@@ -17,6 +17,7 @@ dependencies = [
 [project.scripts]
 swd-download = "swd.marketdata.cli:main"
 swd-validate = "swd.validation.cli:main"
+swd-calibrate = "swd.calibration.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.11.7,<0.12.0"]
