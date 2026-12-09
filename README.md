@@ -59,7 +59,7 @@ Yahoo Finance recomputes adjusted prices after every dividend, so a new download
 uv run swd-validate                       # options: --data-dir, --out-dir, --testfolio-dir, --paths
 ```
 
-The command writes to `wyniki/validation/`:
+The command writes to `data/results/validation/`:
 
 - `reference.csv`: differences between the simulator without costs and an independent reference implementation of rules A0-A3,
 - `invariants.csv`: number of Monte Carlo paths (500, seed 42, default parameters) on which a simulated history breaks an invariant, e.g. negative cash or net value above value,
@@ -72,7 +72,7 @@ The command writes to `wyniki/validation/`:
 uv run swd-calibrate                      # options: --data-dir, --out-dir, --paths, --seeds, --workers
 ```
 
-The command repeats every analysis across five independent 500-path Monte Carlo seeds (`42, 7, 123, 2026, 9999`) and writes per-seed CSV tables, cross-seed count tables (`robustness_*.csv`), and report figures averaged across seeds (PNG and PDF) to `wyniki/calibration/`:
+The command repeats every analysis across five independent 500-path Monte Carlo seeds (`42, 7, 123, 2026, 9999`) and writes per-seed CSV tables, cross-seed count tables (`robustness_*.csv`), and report figures averaged across seeds (PNG and PDF) to `data/results/calibration/`:
 
 - `delta_metrics.csv`, `delta_ranking.csv`, `robustness_delta_vs_a1.csv`, `robustness_delta_winners.csv` and `delta_calibration`: threshold calibration of A2 (`delta` of 3, 5 and 10 pp on a 2-15 pp grid) against A0, A1 and A3 on regular and IKE accounts,
 - `costs_tax_metrics.csv`, `costs_tax_ranking.csv`, `robustness_costs_tax_winners.csv` and `costs_tax_sensitivity`: 2 x 2 sensitivity to capital gains tax (19% vs 0% IKE) and broker commissions (0.29% min 5 PLN vs 0%) across all three investor profiles,
@@ -102,7 +102,7 @@ src/swd/validation/  engine validation and historical scenarios (swd-validate)
 src/swd/calibration/ threshold calibration and ranking sensitivity (swd-calibrate)
 tests/               pytest tests (subdirectories mirror the subpackages)
 data/                market data (prices.csv, returns.csv)
-wyniki/              outputs of the validation and experiment scripts
+data/results/        outputs of the validation and experiment scripts
 docs/                LaTeX documents
 notes/               roadmap and step plans
 ```

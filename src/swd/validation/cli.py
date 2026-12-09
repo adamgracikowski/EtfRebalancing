@@ -14,7 +14,7 @@ from swd.validation.reference import reference_gaps
 from swd.validation.scenarios import SCENARIOS, ScenarioRunner, scenario_summary
 from swd.validation.testfolio import HISTORY_FILE, TESTFOLIO_DIR, TestfolioExport
 
-DEFAULT_OUT_DIR = Path("wyniki/validation")
+DEFAULT_OUT_DIR = Path("data/results/validation")
 """Default directory of the validation outputs."""
 
 FLOAT_FORMAT = "%.10g"
