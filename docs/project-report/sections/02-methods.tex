@@ -1,0 +1,161 @@
+\section{Dobór metod}
+\label{sec:methods}
+
+Rozdział uzasadnia trzy metody, z których składa się system: symulację reguł, scenariusze Monte
+Carlo i ważenie kryteriów metodą AHP z rankingiem. Opisuje też podejścia, z których świadomie
+zrezygnowano, oraz miejsca, w których implementacja odchodzi od karty problemu. Każda metoda odpowiada na jedną z trudności
+decyzji opisanych w podrozdziale~\ref{sec:problem}: symulacja na zależność kosztów od historii
+portfela, Monte Carlo na niepewność stóp zwrotu, a AHP na sprzeczne kryteria.
+
+\subsection{Symulacja reguł rebalansingu}
+\label{sec:method-simulation}
+
+Skutku reguły rebalansingu nie da się wyrazić prostym wzorem. Podatek zależy od kosztu nabycia
+sprzedawanych jednostek, a ten od wszystkich wcześniejszych zakupów. Prowizja ma kwotę minimalną,
+więc małe transakcje są relatywnie droższe. Drobne zakupy poniżej kwoty minimalnej transakcji czekają
+jako gotówka, która nie pracuje. Wszystkie te efekty kumulują się przez 15 lat i zależą od
+kolejności zdarzeń na rynku, dlatego system odtwarza portfel miesiąc po miesiącu.
+
+Stan portfela to wartość i koszt nabycia każdej z trzech klas aktywów oraz gotówka. W każdym
+miesiącu do gotówki wpływa dopłata, reguła proponuje kwoty transakcji, a symulator je wykonuje:
+najpierw sprzedaże, potem zakupy. Od zysku ze sprzedaży pobiera podatek liczony od średniej ceny
+zakupu, a od każdej transakcji prowizję równą \qty{0.29}{\percent} kwoty, nie mniej niż
+\num{5}~PLN. Na końcu miesiąca wartości klas rosną lub maleją zgodnie ze stopami zwrotu. Wartość
+netto portfela uwzględnia podatek, który inwestor zapłaciłby, gdyby sprzedał wszystko na koniec
+danego miesiąca, więc K1 porównuje reguły po wszystkich kosztach. Szczegóły pętli symulacji
+przedstawia podrozdział~\ref{sec:simulation-loop}.
+
+\subsection{Scenariusze Monte Carlo}
+\label{sec:method-montecarlo}
+
+Historia notowań obejmuje 264 miesiące, od grudnia 2004~r.\ do listopada 2026~r. Przy horyzoncie
+15 lat to za mało, by ocenić reguły na samej historii: zmieściłoby się w niej niespełna półtora
+rozłącznego okresu, a wynik zależałby od tego, czy horyzont trafił na kryzys 2008, czy na hossę
+po nim. Dlatego system ocenia reguły na 500 sztucznych ścieżkach po 180 miesięcy, zbudowanych z
+fragmentów historii.
+
+Ścieżki powstają metodą bootstrapu z ruchomymi blokami (ang.\ \textit{moving block
+bootstrap})~\cite{kunsch1989}. Losuje się ze zwracaniem miesiąc początkowy, kopiuje 12 kolejnych
+miesięcy historii i skleja takie bloki, aż ścieżka osiągnie długość horyzontu. Blok kopiuje całe
+wiersze danych, więc zachowuje zależność między sąsiednimi miesiącami i wspólne ruchy akcji,
+obligacji i złota, np.\ ucieczkę do złota w czasie krachu. Prostszy model z rozkładem normalnym
+gubiłby oba te efekty i zaniżał prawdopodobieństwo głębokich spadków.
+
+Wszystkie cztery reguły są oceniane na tych samych 500 ścieżkach. Różnica między regułami wynika
+więc z samych reguł, a nie z tego, że jedna trafiła na lepsze scenariusze. Generator ma stałe
+ziarno, dzięki czemu każde uruchomienie daje identyczne wyniki. Wpływ ziarna sprawdzono osobno
+w podrozdziale~\ref{sec:sensitivity}.
+
+\subsection{Ważenie kryteriów metodą AHP}
+\label{sec:method-ahp}
+
+Kryteria K1--K4 są sprzeczne, a ich ważność zależy od inwestora, dlatego system wyznacza wagi z
+preferencji metodą AHP~\cite{saaty1980}. Inwestor porównuje kryteria parami, czyli odpowiada na 6
+pytań, takich jak:
+
+\begin{quote}
+\itshape Czy wartość końcowa jest ważniejsza od ryzyka obsunięcia i ile razy?
+\end{quote}
+
+\noindent Odpowiedź wybiera się w skali Saaty'ego od 1 do 9. Odpowiedzi tworzą odwrotną macierz porównań $A$ o wymiarach $4 \times 4$, w której
+$a_{ji} = 1 / a_{ij}$. Wagi kryteriów to znormalizowany do sumy 1 wektor własny $w$ macierzy $A$
+odpowiadający największej wartości własnej $\lambda_{\max}$. Spójność odpowiedzi mierzy
+współczynnik spójności (ang.\ \textit{consistency ratio}, CR):
+\begin{equation}
+  \text{CI} = \frac{\lambda_{\max} - n}{n - 1}, \qquad
+  \text{CR} = \frac{\text{CI}}{\text{RI}_n},
+  \label{eq:cr}
+\end{equation}
+gdzie $n = 4$ to liczba kryteriów, a $\text{RI}_4 = \num{0.90}$ to średni wskaźnik niespójności
+losowych macierzy tego rozmiaru~\cite{saaty1980}. Przy CR $\ge \num{0.10}$ system odrzuca
+porównania i wskazuje to, które najbardziej odbiega od wag wynikających z pozostałych.
+
+Pytanie zadane parami jest łatwiejsze niż prośba o podanie wag wprost. Inwestor nie musi wiedzieć,
+czy ryzyko jest dla niego warte \qty{35}{\percent}, czy \qty{45}{\percent}, wystarczy, że oceni je
+względem wartości końcowej. Test CR wyłapuje przy tym odpowiedzi wzajemnie sprzeczne. Na szybki
+start system ma trzy gotowe profile (Tabela~\ref{tab:profiles}). Ich porównania dobrano tak, żeby
+ostrożny inwestor stawiał na pierwszym miejscu obsunięcie, zrównoważony traktował wartość końcową
+i obsunięcie jednakowo, a nastawiony na zysk wyraźnie wyżej cenił wartość końcową.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Wagi kryteriów i współczynnik spójności gotowych profili inwestora.}
+\label{tab:profiles}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Profil} & \textbf{K1} & \textbf{K2} & \textbf{K3} & \textbf{K4} & \textbf{CR} \\
+\midrule
+Ostrożny & \num{0.160} & \num{0.467} & \num{0.277} & \num{0.095} & \num{0.012} \\
+Zrównoważony & \num{0.351} & \num{0.351} & \num{0.189} & \num{0.109} & \num{0.004} \\
+Nastawiony na zysk & \num{0.599} & \num{0.189} & \num{0.106} & \num{0.106} & \num{0.010} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ranking łączy wagi z wynikami reguł. Każde kryterium zostaje sprowadzone do przedziału od 0 do 1
+normalizacją min-max względem czterech reguł:
+\begin{equation}
+  z_{ik} = \frac{x_{ik} - \min_j x_{jk}}{\max_j x_{jk} - \min_j x_{jk}}
+  \quad \text{dla K1}, \qquad
+  z_{ik} = \frac{\max_j x_{jk} - x_{ik}}{\max_j x_{jk} - \min_j x_{jk}}
+  \quad \text{dla K2--K4},
+  \label{eq:minmax}
+\end{equation}
+gdzie $x_{ik}$ to wynik reguły $i$ w kryterium $k$. Wynikiem reguły jest suma ważona
+$s_i = \sum_k w_k z_{ik}$, a ranking porządkuje reguły malejąco według $s_i$. Najlepsza reguła w
+każdym kryterium dostaje w nim 1, najgorsza 0. Suma ważona jest przejrzysta: inwestor widzi, ile
+każde kryterium dodało do wyniku reguły (podrozdział~\ref{sec:presentation}). Limit obsunięcia nie
+zmienia wyniku, a jedynie oznacza reguły, których mediana K2 go przekracza.
+
+\subsection{Odrzucone podejścia}
+\label{sec:method-rejected}
+
+Rozważono dwa inne podejścia i z obu zrezygnowano:
+\begin{itemize}
+  \item optymalizacja, np.\ szukanie najlepszego progu $\delta$ albo reguły dynamicznej: wymaga
+        jednej funkcji celu, a inwestor ma cztery sprzeczne kryteria, których ważność zna tylko
+        on. Reguła wyznaczona przez optymalizator byłaby też dopasowana do jednej historii i
+        trudna do wykonania ręcznie, a karta problemu zakłada wybór jednej z czterech prostych
+        reguł,
+  \item uczenie maszynowe: brakuje danych uczących, czyli przykładów decyzji z oceną, która
+        reguła była dobra. Miesięczna historia ma 264 obserwacje, więc model łatwo dopasowałby
+        się do przypadkowych cech tej historii, a jego rekomendacji nie dałoby się wytłumaczyć
+        inwestorowi.
+\end{itemize}
+
+Symulacja z Monte Carlo i AHP rozdziela to, co da się policzyć, od tego, co zależy od człowieka.
+Skutki reguł liczy system, a ich ocenę ważą preferencje inwestora. Każdy krok można przy tym
+sprawdzić osobno, co wykorzystano w weryfikacji (rozdział~\ref{sec:verification}).
+
+\subsection{Zmiany względem karty problemu}
+\label{sec:card-changes}
+
+W trakcie implementacji doprecyzowano trzy elementy karty problemu~\cite{karta-problemu}. Warianty, kryteria i ich
+kierunki pozostały bez zmian.
+
+\paragraph{Obsunięcie wartości jednostki}
+Karta definiuje K2 jako maksymalne obsunięcie wartości portfela. Saldo konta rośnie jednak co
+miesiąc o dopłatę, która przykrywa spadki rynku. W przykładzie z testów jednostkowych wartość
+jednostki spadła o \qty{10}{\percent}, a saldo konta tylko o \qty{1.8}{\percent}. Dlatego K2 liczy się na wartości
+jednostki portfela, tak jak w funduszach inwestycyjnych. Stopa zwrotu w miesiącu $t$ pomija
+dopłatę $c_t$, a wartość jednostki jest iloczynem kolejnych stóp:
+\begin{equation}
+  r_t = \frac{V_t}{V_{t-1} + c_t} - 1, \qquad
+  U_t = \prod_{s \le t} (1 + r_s), \qquad
+  \text{K2} = \max_t \left( 1 - \frac{U_t}{\max_{s \le t} U_s} \right),
+  \label{eq:unit-mdd}
+\end{equation}
+gdzie $V_t$ to wartość portfela na koniec miesiąca $t$, a $U_0 = 1$. Tak liczone K2 nie zależy od
+wielkości dopłat ani od momentu w horyzoncie. Limit obsunięcia podawany przez inwestora dotyczy tej
+samej wielkości.
+
+\paragraph{Stopa wolna od ryzyka}
+Wskaźnik Sharpe'a~\cite{sharpe1994}, pokazywany informacyjnie, wymaga stopy wolnej od ryzyka.
+Przyjęto \qty{3.5}{\percent} rocznie, czyli średnią stopę referencyjną NBP~\cite{nbp-rates}
+ważoną czasem w okresie danych, od grudnia 2004~r.\ do listopada 2026~r. Średnia wynosi
+\qty{3.45}{\percent} i została zaokrąglona do pół punktu procentowego.
+
+\paragraph{Próg reguły A2}
+Karta przewidywała kalibrację progu $\delta$ dla 3, 5 i 10~p.p. Kalibracja potwierdziła wartość
+domyślną \num{5}~p.p.\ (podrozdział~\ref{sec:calibration}).
