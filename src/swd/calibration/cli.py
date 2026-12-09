@@ -31,7 +31,7 @@ from swd.model import Params, Rule
 from swd.montecarlo import MonteCarlo
 from swd.pipeline import process_pool
 
-DEFAULT_OUT_DIR = Path("wyniki/calibration")
+DEFAULT_OUT_DIR = Path("data/results/calibration")
 """Default directory of the calibration and sensitivity outputs."""
 
 FLOAT_FORMAT = "%.10g"
