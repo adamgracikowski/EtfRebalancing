@@ -1,0 +1,37 @@
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    % Cienki pionowy pasek akcentowy po lewej stronie
+    \fill[swdNavy] (current page.north west) rectangle ([xshift=0.35cm]current page.south west);
+    \fill[swdTeal] ([xshift=0.35cm]current page.north west) rectangle ([xshift=0.47cm]current page.south west);
+  \end{tikzpicture}
+
+  \hspace{0.4cm}
+  \begin{minipage}{0.92\textwidth}
+    \vspace{0.3cm}
+    \includegraphics[height=1.25cm]{university-logo.png}
+
+    \vspace{0.85cm}
+    {\small\bfseries\textcolor{swdTeal}{\MakeUppercase{Systemy wspomagania decyzji}}}
+
+    \vspace{0.25cm}
+    {\LARGE\bfseries\textcolor{swdNavy}{Wybór strategii rebalansingu portfela ETF\\dla inwestora indywidualnego}\par}
+
+    \vspace{0.3cm}
+    \textcolor{swdTeal}{\rule{4.5cm}{1.8pt}}
+
+    \vspace{0.65cm}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.55\textwidth}
+        {\footnotesize\textcolor{swdMuted}{Zespół projektowy}}\\[3pt]
+        {\normalsize\bfseries Adam Grącikowski}\\[1pt]
+        {\normalsize\bfseries Mikołaj Karbowski}\\[1pt]
+        {\normalsize\bfseries Marcin Falkowski}
+      \end{column}
+      \begin{column}{0.45\textwidth}
+        {\footnotesize\textcolor{swdMuted}{Prowadzący}}\\[3pt]
+        {\normalsize dr inż.\ Grzegorz Kunikowski}\\[10pt]
+        {\footnotesize\textcolor{swdMuted}{Warszawa, grudzień 2026}}
+      \end{column}
+    \end{columns}
+  \end{minipage}
+\end{frame}
