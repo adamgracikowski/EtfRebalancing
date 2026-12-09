@@ -1,6 +1,6 @@
 # Krok 13. README projektu
 
-Status: w trakcie. Branch `docs/readme` z `origin/main` (merge PR #11: `466ee42`), równolegle z PR #12 (raport Z2).
+Status: w review (PR #13). Commity: `4b6ac17 add readme plan`, merge `origin/main` z PR #14 (przeniesienie `wyniki/` do `data/results/`), `6046340 fix results paths in readme plan`, `64108d2 add readme figures`, `rewrite readme`. Branch `docs/readme` z `origin/main` (merge PR #11: `466ee42`), równolegle z PR #12 (raport Z2).
 
 ## Context
 
@@ -26,7 +26,7 @@ Wszystkie obrazy w repozytorium mają polskie teksty, dlatego README dostaje wł
 - Liczby w README pochodzą wyłącznie z tabel i tekstu raportu (`docs/project-report/sections/*.tex`), bez nowych obliczeń.
 - Wykresy kalibracji są odtwarzane ze średnich z per-seed CSV w `data/results/calibration/` tak jak w `swd-calibrate` (`seed_mean`), bez ponownego liczenia Monte Carlo. Wykres kryzysu 2008 liczy `ScenarioRunner` na `data/returns.csv`.
 - README linkuje PDF raportu, który trafi do `main` z PR #12, więc link działa dopiero po jego merge'u. W grafie zależności to zależność miękka, krok 13 zależy formalnie od 08, 09 i 10.
-- Kolumna "Odblokowuje" kroku 10 w tabeli zależności zostaje bez 13, bo PR #12 zmienia sąsiedni wiersz. Do uzupełnienia po merge'u obu PR.
+- PR #13 jest mergowany przed PR #12. Oba zmieniają w grafie zależności linię `class ... done` i sąsiednie wiersze tabeli (kroki 10 i 11), więc konflikt rozwiązuje się na branchu `docs/report` przy merge'u `main`.
 
 ## Podkroki i commity
 
@@ -43,3 +43,15 @@ Poza commitami: skrypt generujący wykresy (scratchpad), `CLAUDE.md`, `.claude/`
 - Wszystkie ścieżki względne w README istnieją.
 - Każda liczba w README ma odpowiednik w raporcie.
 - Wykresy wygenerowane tym samym skryptem z `lang="pl"` zgadzają się wizualnie z plikami w `data/results/`.
+
+## Wykonanie
+
+- Wykresy: skrypt w scratchpadzie wywołuje `scenario_figure`, `delta_figure` i `costs_tax_figure` z `lang="en"`. Wykresy kalibracji powstają ze średnich z per-seed CSV w `data/results/calibration/` (`seed_mean`, jak w `swd-calibrate`), wykres kryzysu 2008 z `ScenarioRunner` na `data/returns.csv`. Ten sam skrypt z `lang="pl"` daje pliki PNG identyczne bajt w bajt z `data/results/`, więc odtworzenie z CSV jest wierne.
+- Zrzuty: aplikacja z `?lang=en`, okno 1600 x 1000, parametry domyślne, profil zrównoważony (domyślny jest ostrożny), limit obsunięcia 25%. Rekomendacja A3 z wynikiem 0,764 jak w raporcie. Pasek narzędzi Streamlit, ikona linku przy tytule i pasek przewijania ukryte przed zrzutem. Zakładki *Preferences* i *Results* jako zrzuty panelu zakładki, *Ranking* jako cały ekran z panelem bocznym.
+- README: liczby z wyników przykładu, walidacji, kryzysów, kalibracji i wrażliwości przepisane z raportu i sprawdzone skryptem (każda liczba z sekcji opisowych występuje w `docs/project-report/sections/*.tex`). Awatary `images.weserv.nl` zwracają HTTP 200 i okrągły PNG. Render przez `gh api markdown` sprawdzony w przeglądarce: obrazy, tabele, sekcje `<details>`, autorzy.
+
+### Odstępstwa od planu
+
+- `src/swd/locales/en.toml`: skrócone dwie angielskie etykiety osi wykresu kalibracji (`thousand PLN` na `k PLN`), bo po angielsku etykiety osi Y w lewej kolumnie nachodziły na siebie. Polskie teksty i wykresy w `data/results/` bez zmian.
+- Badge CI ładuje się tylko dla zalogowanych członków repozytorium, bo repozytorium jest prywatne. Statyczne badges shields.io działają zawsze.
+- Linki do PDF raportu działają po merge'u PR #12.
