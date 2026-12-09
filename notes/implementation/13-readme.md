@@ -1,6 +1,6 @@
 # Krok 13. README projektu
 
-Status: w review (PR #13). Commity: `4b6ac17 add readme plan`, merge `origin/main` z PR #14 (przeniesienie `wyniki/` do `data/results/`), `6046340 fix results paths in readme plan`, `64108d2 add readme figures`, `289dda0 rewrite readme`, `7562ef0 mark readme in review`, `fix review findings`. Branch `docs/readme` z `origin/main` (merge PR #11: `466ee42`), równolegle z PR #12 (raport Z2).
+Status: zmergowany (PR #13, merge `b5a9866`). Commity: `4b6ac17 add readme plan`, merge `origin/main` z PR #14 (przeniesienie `wyniki/` do `data/results/`), `6046340 fix results paths in readme plan`, `64108d2 add readme figures`, `289dda0 rewrite readme`, `7562ef0 mark readme in review`, `fix review findings`. Branch `docs/readme` z `origin/main` (merge PR #11: `466ee42`), równolegle z PR #12 (raport Z2).
 
 ## Context
 
