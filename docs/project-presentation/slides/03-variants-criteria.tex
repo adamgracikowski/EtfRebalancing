@@ -7,15 +7,15 @@
         \toprule
         \textbf{Kod} & \textbf{Reguła działania} \\
         \midrule
-        \pill{swdBlue}{A0} & \textbf{Brak rebalansingu} (\textit{buy and hold}) --- dopłaty dzielone według wag docelowych, bez sprzedaży. \\[4pt]
-        \pill{swdCoral}{A1} & \textbf{Kalendarzowy (roczny)} --- w styczniu sprzedaż nadwyżek i zakup niedoważonych klas do wag docelowych. \\[4pt]
-        \pill{swdTeal}{A2} & \textbf{Progowy} --- kontrola co miesiąc; rebalansing, gdy któraś waga odchyli się o więcej niż $\delta$ (domyślnie \num{5}~p.p.). \\[4pt]
-        \pill{swdAmber}{A3} & \textbf{Dopłatami} (\textit{cash-flow}) --- bez sprzedaży; cała dopłata trafia do najbardziej niedoważonej klasy. \\
+        \pill{swdBlue}{A0} & \textbf{Brak rebalansingu} (\textit{buy and hold}): dopłaty dzielone według wag docelowych, bez sprzedaży. \\[4pt]
+        \pill{swdCoral}{A1} & \textbf{Kalendarzowy (roczny)}: w styczniu sprzedaż nadwyżek i zakup niedoważonych klas do wag docelowych. \\[4pt]
+        \pill{swdTeal}{A2} & \textbf{Progowy}: kontrola co miesiąc, rebalansing przy odchyleniu którejś wagi o więcej niż $\delta$ (domyślnie \num{5}~p.p.). \\[4pt]
+        \pill{swdAmber}{A3} & \textbf{Dopłatami} (\textit{cash-flow}): bez sprzedaży, cała dopłata trafia do najbardziej niedoważonej klasy. \\
         \bottomrule
       \end{tabularx}
 
       \vspace{0.2cm}
-      {\scriptsize\textcolor{swdMuted}{\textbf{Uwaga:} typ konta --- zwykłe (\qty{19}{\percent}) lub IKE (\qty{0}{\percent}) --- to parametr scenariusza, przy którym porównuje się te same cztery reguły.}}
+      {\scriptsize\textcolor{swdMuted}{\textbf{Uwaga:} typ konta (zwykłe \qty{19}{\percent} lub IKE \qty{0}{\percent}) to parametr scenariusza, przy którym porównuje się te same cztery reguły.}}
     \end{column}
 
     \begin{column}{0.49\textwidth}
