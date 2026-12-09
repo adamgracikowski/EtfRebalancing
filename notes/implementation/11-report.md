@@ -17,7 +17,7 @@ Stan wyjściowy: `docs/project-report/project-report.tex` i `references.bib` są
 | Objętość | ok. 15-20 stron treści (bez strony tytułowej, spisu treści, bibliografii, dodatku) |
 | Diagramy TikZ | BPMN procesu decyzyjnego, architektura komponentów, przepływ danych |
 | Zrzuty ekranu | Playwright na lokalnie uruchomionej aplikacji, okno 1400 x 900, PL, parametry przykładu, PNG w `docs/project-report/figures/` |
-| Przykład decyzyjny | domyślne `Params` (100 000 PLN, 1 000 PLN/mies., 60/30/10, 15 lat, konto zwykłe), profil zrównoważony, potem "co jeśli": IKE oraz profile ostrożny i nastawiony na zysk. Liczby ziarna 42 ze skryptu, odporność `k/5` z `wyniki/calibration/robustness_*.csv` |
+| Przykład decyzyjny | domyślne `Params` (100 000 PLN, 1 000 PLN/mies., 60/30/10, 15 lat, konto zwykłe), profil zrównoważony, potem "co jeśli": IKE oraz profile ostrożny i nastawiony na zysk. Liczby ziarna 42 ze skryptu, odporność `k/5` z `data/results/calibration/robustness_*.csv` |
 | Treść karty Z1 | krótkie przypomnienie: tabela A0-A3 i tabela K1-K4 (kierunek, definicja w jednym zdaniu), wzór tylko dla K2 (odstępstwo), reszta odwołaniem do karty |
 | Strona tytułowa | "Raport z realizacji prototypu" |
 | Instrukcja uruchomienia | dodatek na końcu: listing poleceń i krótki opis |
@@ -72,13 +72,13 @@ Mapowanie wymagań prowadzącego: wstęp 1.1-1.4 i 2 (adekwatność metody), imp
 
 - Karta Z1: `docs/project-overview/sections/*.tex` (role, warianty, kryteria, profile, architektura z Rysunku 1, uproszczenia),
 - notatki kroków `notes/implementation/02-10*.md` (moduły, decyzje, liczby, GenAI),
-- wyniki: `wyniki/validation/` (reference, invariants, calculator, scenarios), `wyniki/calibration/` (12 CSV, 4 wykresy, średnie po 5 ziarnach),
+- wyniki: `data/results/validation/` (reference, invariants, calculator, scenarios), `data/results/calibration/` (12 CSV, 4 wykresy, średnie po 5 ziarnach),
 - liczby przykładu: skrypt w scratchpadzie (`run_variants(load_returns(), Params(), executor=process_pool())`, `Ahp.from_profile(...)`, `Ranker(...).rank(...)`) dla konta zwykłego i IKE oraz 3 profili, wynik zapisany w notatce kroku jako liczby ze skryptu,
 - liczby z CSV przepisywane skryptem (nie z wykresów), zaokrąglenia według `docs/CLAUDE.md`.
 
 ## Konwencje (z `docs/CLAUDE.md`)
 
-Forma bezosobowa, naturalny język, każde zdanie coś mówi, rozdział otwierają 1-2 zdania o zawartości, bez średników, `siunitx` z przecinkiem dziesiętnym, `figure`/`table` `[H]`, diagramy TikZ w `\ifrysunki`, etykiety `sec:`/`fig:`/`tab:`/`alg:`/`lst:` każda przywołana, terminy angielskie przy pierwszym użyciu, bibliografia `biblatex` dopisywana przy pierwszym cytowaniu. Bez CI, liczby testów, URL repozytorium. Wykresy z `wyniki/` w wersji PDF (`\graphicspath{{../../wyniki/}{figures/}}`), szerokość `\textwidth`.
+Forma bezosobowa, naturalny język, każde zdanie coś mówi, rozdział otwierają 1-2 zdania o zawartości, bez średników, `siunitx` z przecinkiem dziesiętnym, `figure`/`table` `[H]`, diagramy TikZ w `\ifrysunki`, etykiety `sec:`/`fig:`/`tab:`/`alg:`/`lst:` każda przywołana, terminy angielskie przy pierwszym użyciu, bibliografia `biblatex` dopisywana przy pierwszym cytowaniu. Bez CI, liczby testów, URL repozytorium. Wykresy z `data/results/` w wersji PDF (`\graphicspath{{../../data/results/}{figures/}}`), szerokość `\textwidth`.
 
 ## Tryb pracy i commity
 
@@ -122,7 +122,7 @@ Odstępstwa od planu:
 
 - zrzuty w oknie 1600 x 1000 zamiast 1400 x 900, bo w mniejszym oknie wykres wkładu kryteriów i tabela K1-K4 były ściśnięte,
 - podrozdziały 7.2 (GenAI) i 7.3 (elementy przygotowane samodzielnie) czekają na treść od zespołu,
-- rysunki weryfikacji wzięte bez zmian z `wyniki/validation/` i `wyniki/calibration/` (PDF).
+- rysunki weryfikacji wzięte bez zmian z `data/results/validation/` i `data/results/calibration/` (PDF).
 
 ### Liczby przykładu (wynik skryptu, ziarno 42)
 
@@ -152,7 +152,7 @@ Wyniki rankingu:
 
 Wkłady kryteriów (zwykłe, zrównoważony, K1/K2/K3/K4): A3 0,1650/0,3509/0,1394/0,1091, A0 0,3509/0/0/0,0063, A2 0,0072/0,2477/0,1861/0,0012, A1 0/0,1437/0,1891/0.
 
-Odporność (z `wyniki/calibration/robustness_*.csv`, 5 ziaren): zrównoważony, konto zwykłe A3 w 4 z 5, A0 w 1, nastawiony na zysk A0 w 4 z 5 na koncie zwykłym i 5 z 5 na IKE.
+Odporność (z `data/results/calibration/robustness_*.csv`, 5 ziaren): zrównoważony, konto zwykłe A3 w 4 z 5, A0 w 1, nastawiony na zysk A0 w 4 z 5 na koncie zwykłym i 5 z 5 na IKE.
 
 Czas przeliczenia (pomiar roboczy, komputer z 6 rdzeniami): 4-5 s od kliknięcia do wyników, około 0,2 s przy powrocie do policzonych parametrów.
 
