@@ -1,0 +1,153 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+
+%----------------------------------------------------------------------
+% Język, kodowanie i fonty
+\usepackage[polish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Matematyka, tabele, jednostki i grafika
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds, calc, shapes.geometric}
+
+% Liczby po polsku (spójnie z raportem)
+\sisetup{
+    output-decimal-marker = {,},
+    exponent-product = \cdot,
+    group-separator = {\,},
+    group-minimum-digits = 5,
+    range-phrase = {--},
+    range-units = single,
+    per-mode = symbol,
+}
+\DeclareSIUnit[quantity-product = {}]\percent{\%}
+
+% Ścieżki do grafik (wykresy PDF z data/results/ i logo z docs/)
+\graphicspath{{../../data/results/}{../}}
+
+%----------------------------------------------------------------------
+% Nowoczesny, minimalistyczny motyw 16:9 (PW MiNI + paleta wykresów)
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+
+% Paleta kolorów
+\definecolor{swdNavy}{RGB}{24, 43, 73}      % główny granat (nagłówki, tytuły)
+\definecolor{swdTeal}{RGB}{0, 137, 123}     % akcent (spójny z A2 na wykresach)
+\definecolor{swdAmber}{RGB}{217, 130, 0}    % wyróżnienie (spójny z A3)
+\definecolor{swdCoral}{RGB}{224, 102, 54}   % ostrzeżenie / uwaga (spójny z A1)
+\definecolor{swdBlue}{RGB}{33, 113, 216}    % dodatkowy niebieski (spójny z A0)
+\definecolor{swdLight}{RGB}{245, 247, 250}  % jasne tło kafelków
+\definecolor{swdBorder}{RGB}{218, 224, 232} % delikatna ramka
+\definecolor{swdText}{RGB}{35, 41, 49}      % ciemnoszary tekst
+\definecolor{swdMuted}{RGB}{100, 112, 128}  % tekst pomocniczy
+
+\setbeamercolor{normal text}{fg=swdText, bg=white}
+\setbeamercolor{structure}{fg=swdNavy}
+\setbeamercolor{frametitle}{fg=swdNavy, bg=white}
+\setbeamercolor{title}{fg=swdNavy}
+\setbeamercolor{subtitle}{fg=swdTeal}
+\setbeamercolor{author}{fg=swdText}
+\setbeamercolor{institute}{fg=swdMuted}
+\setbeamercolor{date}{fg=swdMuted}
+\setbeamercolor{block title}{fg=white, bg=swdNavy}
+\setbeamercolor{block body}{fg=swdText, bg=swdLight}
+\setbeamercolor{block title alerted}{fg=white, bg=swdCoral}
+\setbeamercolor{block body alerted}{fg=swdText, bg=swdLight}
+\setbeamercolor{block title example}{fg=white, bg=swdTeal}
+\setbeamercolor{block body example}{fg=swdText, bg=swdLight}
+\setbeamercolor{itemize item}{fg=swdTeal}
+\setbeamercolor{itemize subitem}{fg=swdNavy}
+\setbeamercolor{enumerate item}{fg=swdTeal}
+\setbeamercolor{footline}{fg=swdMuted, bg=white}
+
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small, series=\normalfont}
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\large, series=\normalfont}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tiny$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\scriptsize$\blacktriangleright$}}
+
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.0em}
+
+% Nagłówek slajdu z cienką linią akcentową
+\setbeamertemplate{frametitle}{%
+  \vspace{0.18cm}%
+  \insertframetitle\par%
+  \ifx\insertframesubtitle\@empty\else%
+    {\usebeamerfont{framesubtitle}\textcolor{swdMuted}{\insertframesubtitle}\par}%
+  \fi%
+  \vspace{0.06cm}%
+  \textcolor{swdTeal}{\rule{\textwidth}{1.2pt}}%
+  \vspace{-0.18cm}%
+}
+
+% Minimalistyczna stopka (pomijana na slajdzie tytułowym przez [plain])
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.78\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=0.6cm]{footline}%
+      \textcolor{swdMuted}{Systemy wspomagania decyzji \,|\, Wybór strategii rebalansingu portfela ETF}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.22\paperwidth,ht=2.6ex,dp=1.2ex,rightskip=0.6cm]{footline}%
+      \hfill\textcolor{swdNavy}{\textbf{\insertframenumber}}\textcolor{swdMuted}{\,/\,\inserttotalframenumber}%
+    \end{beamercolorbox}%
+  }%
+}
+
+% Marginesy boczne
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+
+% Pomocnicze kolumny tabel i komponenty
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\pill}[2]{%
+  \tikz[baseline=(X.base)]\node[fill=#1, text=white, rounded corners=2pt,
+    inner xsep=4pt, inner ysep=1.5pt, font=\scriptsize\bfseries] (X) {#2};%
+}
+\newcommand{\card}[3][swdTeal]{%
+  \begin{tikzpicture}
+    \node[draw=swdBorder, fill=swdLight, rounded corners=3pt,
+          text width=\linewidth-10pt, inner sep=5pt, align=left] (box) {%
+      {\small\bfseries\textcolor{swdNavy}{#2}}\\[2pt]
+      {\footnotesize #3}%
+    };
+    \fill[#1, rounded corners=1pt] (box.north west) rectangle ([xshift=2.5pt]box.south west);
+  \end{tikzpicture}%
+}
+
+% Metadane
+\title{Wybór strategii rebalansingu portfela ETF\\dla inwestora indywidualnego}
+\subtitle{Systemy wspomagania decyzji: prezentacja prototypu SWD}
+\author{Adam Grącikowski \quad Mikołaj Karbowski \quad Marcin Falkowski}
+\institute{Wydział Matematyki i Nauk Informacyjnych, Politechnika Warszawska}
+\date{Warszawa, grudzień 2026}
+
+%----------------------------------------------------------------------
+\begin{document}
+
+\input{slides/01-title}
+\input{slides/02-problem}
+\input{slides/03-variants-criteria}
+\input{slides/04-methods}
+\input{slides/05-architecture}
+\input{slides/06-demo}
+\input{slides/08-crises}
+\input{slides/09-calibration}
+\input{slides/10-sensitivity}
+\input{slides/11-limitations}
+\input{slides/12-conclusions}
+
+\end{document}

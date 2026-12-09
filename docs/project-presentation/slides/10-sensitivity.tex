@@ -1,0 +1,36 @@
+\begin{frame}{Analiza wrażliwości rankingu (5 ziaren Monte Carlo)}
+  \centering
+  \vspace{0.05cm}
+  \includegraphics[width=0.73\textwidth, trim=0 0 0 4pt, clip]{calibration/costs_tax_sensitivity.pdf}
+
+  \vspace{0.06cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{tikzpicture}
+        \node[draw=swdBorder, fill=swdLight, rounded corners=3pt,
+              text width=\linewidth-10pt, inner sep=4pt, align=left] (box) {%
+          {\scriptsize\bfseries\textcolor{swdNavy}{Podatek i prowizje (siatka $2 \times 2$)}}\\[-1pt]
+          {\scriptsize
+            \textcolor{swdTeal}{\tiny$\blacksquare$}\; \textbf{Prowizja (\qty{0.29}{\percent} $\to$ \qty{0}{\percent}):} \textbf{0/15} zmian lidera na zwykłym. Koszt A1 to podatek (\num{15.0}~tys.), nie prowizja (+\num{772}~PLN).\\
+            \textcolor{swdTeal}{\tiny$\blacksquare$}\; \textbf{IKE (\qty{0}{\percent}):} +\numrange{91}{97}~tys.\ PLN do K1. Liderzy stabilni (\textbf{A3} ostr.\ 5/5, zrów.\ 4/5, \textbf{A0} zysk 5/5).%
+          }%
+        };
+        \fill[swdNavy, rounded corners=1pt] (box.north west) rectangle ([xshift=2.5pt]box.south west);
+      \end{tikzpicture}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{tikzpicture}
+        \node[draw=swdBorder, fill=swdLight, rounded corners=3pt,
+              text width=\linewidth-10pt, inner sep=4pt, align=left] (box) {%
+          {\scriptsize\bfseries\textcolor{swdNavy}{Wagi AHP ($\pm$\qty{10}{\percent}) i definicja K4}}\\[-1pt]
+          {\scriptsize
+            \textcolor{swdTeal}{\tiny$\blacksquare$}\; \textbf{Wagi AHP:} zmiana lidera tylko w \textbf{1/120} testów na zwykłym i \textbf{5/120} na IKE (4 z remisu A2/A3).\\
+            \textcolor{swdTeal}{\tiny$\blacksquare$}\; \textbf{Definicja K4:} tylko rebalansing utrzymuje A3 w ostr.\ (5/5) i A0 w zysku (5/5). Przy \textit{aktywnych decyzjach} zyskuje A0.%
+          }%
+        };
+        \fill[swdAmber, rounded corners=1pt] (box.north west) rectangle ([xshift=2.5pt]box.south west);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}

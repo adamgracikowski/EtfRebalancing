@@ -1,0 +1,43 @@
+\begin{frame}{Zachowanie reguł w kryzysach historycznych}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{validation/scenarios/crisis_2008.pdf}
+      {\scriptsize\textcolor{swdMuted}{Kryzys 2008 (10.2007--09.2012, 60 mies., wpłaty \num{159000}~PLN).}}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      {\footnotesize\bfseries\textcolor{swdNavy}{3 scenariusze 60-miesięczne (parametry domyślne)}}\\[3pt]
+      \scriptsize
+      \setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        \textbf{Okres} & \textbf{Reg.} & \textbf{K1 [tys.]} & \textbf{K2 [\%]} & \textbf{K3 [p.p.]} & \textbf{Pod.} \\
+        \midrule
+        \multirow{4}{*}{\shortstack[l]{Kryzys\\2008}}
+          & A0 & 204,1 & 27,4 & 9,7 & 0 \\
+          & A1 & 202,1 & 27,6 & 2,7 & 1176 \\
+          & A2 & 202,8 & 27,5 & 2,3 & 1537 \\
+          & A3 & 202,5 & 27,5 & 4,0 & 0 \\
+        \midrule
+        \multirow{2}{*}{\shortstack[l]{Pandemia\\2020}}
+          & A0 & 240,5 & 10,2 & 6,2 & 0 \\
+          & A1--A3 & 235--237 & 10,1 & 1,6--2,7 & 0--1435 \\
+        \midrule
+        \multirow{2}{*}{\shortstack[l]{Spadki\\2022}}
+          & A0 & 229,8 & 10,1 & 5,8 & 0 \\
+          & A1--A3 & 225--226 & 10,1 & 1,4--2,6 & 0--1053 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.14cm}
+      \card[swdCoral]{Kluczowe obserwacje}{%
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Różnica K2 między regułami $\le \num{0.3}$~p.p. (spadki zaczynały się na starcie, przed dużym dryfem).
+          \item W 2008~r.\ słabnący złoty amortyzował spadki aktywów w USD.
+          \item A0 daje najwyższe K1, ale największy dryf (\numrange{5.8}{9.7}~p.p.). A3 nie płaci podatku i ma najmniej zleceń (\num{12.4}/rok).
+        \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
