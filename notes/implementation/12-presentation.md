@@ -17,14 +17,14 @@
    uv run streamlit run app.py
    ```
 2. Otworzyć w przeglądarce `http://localhost:8501/?lang=pl` w trybie pełnego okna (powiększenie 90–100%, żeby wykresy i panel boczny były dobrze czytelne na rzutniku).
-3. Wykonać jedno próbne kliknięcie **Przelicz** dla parametrów domyślnych (konto zwykłe) oraz raz dla **IKE (podatek 0%)** i wrócić do **Zwykłe (podatek 19%)** — dzięki `st.cache_data` oba zestawy będą już rozgrzane (ewentualnie zrestartować przed demo, jeśli chcemy pokazać rzeczywisty czas ~4–5 s).
+3. Wykonać jedno próbne kliknięcie **Przelicz** dla parametrów domyślnych (konto zwykłe) oraz raz dla **IKE (podatek 0%)** i wrócić do **Zwykłe (podatek 19%)**. Dzięki `st.cache_data` oba zestawy będą już rozgrzane (ewentualnie zrestartować przed demo, jeśli chcemy pokazać rzeczywisty czas ~4–5 s).
 4. Otworzyć `docs/project-presentation/project-presentation.pdf` w trybie pełnoekranowym obok przeglądarki (`Alt+Tab` na slajdzie 6).
 
 ---
 
 ## Scenariusz demo na żywo (ok. 2–2,5 min, po slajdzie 6)
 
-### Krok 1 — Przypadek bazowy (konto zwykłe, profil zrównoważony) [~45 s]
+### Krok 1: Przypadek bazowy (konto zwykłe, profil zrównoważony) [~45 s]
 
 1. Po otwarciu `http://localhost:8501/?lang=pl` symulacja uruchamia się automatycznie dla domyślnych parametrów w panelu bocznym (**Parametry symulacji**):
    - *Kapitał początkowy:* `100 000`, *Miesięczna dopłata:* `1 000`, *Horyzont [lata]:* `15`,
@@ -37,19 +37,19 @@
 3. Przejdź do zakładki **Ranking**:
    - pokaż tabelę rankingu (A3: `0,764`, A2: `0,442`, A0: `0,357`, A1: `0,333`) oraz wykres **Wkład kryteriów do wyniku** (A3 wygrywa w K2 i K4 i dobrze trzyma wagi: `4,3 p.p.` vs `9,8 p.p.` w A0).
 4. Przejdź do zakładki **Wyniki**:
-   - pokaż wykres **Wartość netto portfela: mediana i pasmo 10-90 percentyla** (kliknij w legendzie `A3`, żeby ją wyróżnić) — szeroki rozrzut p10–p90 (`474–949 tys. PLN`) wobec małych różnic między regułami,
+   - pokaż wykres **Wartość netto portfela: mediana i pasmo 10-90 percentyla** (kliknij w legendzie `A3`, żeby ją wyróżnić), zwracając uwagę na szeroki rozrzut p10–p90 (`474–949 tys. PLN`) wobec małych różnic między regułami,
    - w tabeli wskaż podatek (A1 i A2 ok. `15 tys. PLN`, A0 i A3 `0 PLN`).
 
-### Krok 2 — Zmiana preferencji i test spójności AHP [~45 s]
+### Krok 2: Zmiana preferencji i test spójności AHP [~45 s]
 
 1. Wróć do zakładki **Preferencje**.
-2. W polu *Profil inwestora* przełącz z **Zrównoważony** na **Nastawiony na zysk** — zielony baner na górze odświeży się **natychmiast** bez ponownego liczenia Monte Carlo (A3: `0,655`, A0: `0,605`).
+2. W polu *Profil inwestora* przełącz z **Zrównoważony** na **Nastawiony na zysk**. Zielony baner na górze odświeży się **natychmiast** bez ponownego liczenia Monte Carlo (A3: `0,655`, A0: `0,605`).
 3. W polu *Sposób podania preferencji* przełącz z **Gotowy profil** na **Własne porównania parami**:
-   - przesuń **tylko jeden suwak** — drugi od góry (`K1. Wartość końcowa netto czy K3. Zgodność z profilem ryzyka?`) z `K1 5x ważniejsze` w prawo na **`K3 5x ważniejsze`** (ponieważ `K1 > K2` 4x i `K2 > K3` 2x, powstaje sprzeczny cykl),
+   - przesuń **tylko jeden suwak**, drugi od góry (`K1. Wartość końcowa netto czy K3. Zgodność z profilem ryzyka?`), z `K1 5x ważniejsze` w prawo na **`K3 5x ważniejsze`** (ponieważ `K1 > K2` 4x i `K2 > K3` 2x, powstaje sprzeczny cykl),
    - po prawej pojawi się żółte ostrzeżenie **Porównania niespójne: CR = ... (wymagane poniżej 0,10)** z dokładną sugestią poprawy porównania `K1` i `K3`.
 4. Przełącz z powrotem *Sposób podania preferencji* na **Gotowy profil** (zostaje wybrany **Nastawiony na zysk**).
 
-### Krok 3 — Analiza „co jeśli”: konto IKE (podatek 0%) [~30 s]
+### Krok 3: Analiza „co jeśli”, konto IKE (podatek 0%) [~30 s]
 
 1. W panelu bocznym zmień *Typ konta* na **IKE (podatek 0%)** i kliknij czerwony/główny przycisk **Przelicz**.
 2. Zwróć uwagę na dwa efekty:
@@ -67,10 +67,10 @@
 | 1 | Slajd tytułowy | 0:15 | Przedstawienie zespołu i tematu |
 | 2 | Problem decyzyjny i decydent | 0:45 | Portfel ETF, 3 trudności decyzji, podział pracy SWD vs człowiek |
 | 3 | Warianty A0–A3 i kryteria K1–K4 | 0:45 | 4 reguły (konto jako parametr), 4 kryteria + agregacja po ścieżkach |
-| 4 | Dobór metod | 0:50 | Symulacja + MC (block bootstrap) + AHP; dlaczego nie optymalizacja i ML |
+| 4 | Dobór metod | 0:50 | Symulacja + MC (block bootstrap) + AHP, dlaczego nie optymalizacja i ML |
 | 5 | Architektura systemu | 0:40 | 4 warstwy, kontrakty `Protocol`, brak sieci w aplikacji, jeden silnik |
 | 6 | **Demo na żywo** | **2:15** | Slajd wprowadzający (15 s) + 3 kroki w Streamlit (2:00) |
-| 7 | Kryzysy historyczne | 0:40 | 2008, 2020, 2022 — małe różnice K2, wpływ USD/PLN, dryf A0 |
+| 7 | Kryzysy historyczne | 0:40 | 2008, 2020, 2022: małe różnice K2, wpływ USD/PLN, dryf A0 |
 | 8 | Kalibracja progu $\delta$ | 0:45 | Dlaczego $\delta = 5$ p.p. (3 p.p. za ciasny, 10 p.p. gorszy od A3) |
 | 9 | Analiza wrażliwości (5 ziaren) | 0:45 | Podatek > prowizje, stabilność IKE, odporność AHP (1/120), definicja K4 |
 | 10 | Ograniczenia i niepewność | 0:35 | Średnia cena vs FIFO, min-max dla K2, K4 a dopłaty, 500 ścieżek |

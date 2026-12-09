@@ -4,10 +4,10 @@
       \card[swdCoral]{Uproszczenia modelu i danych rynkowych}{%
         \begin{itemize}\setlength{\itemsep}{3pt}
           \item \textbf{Podatek od średniej ceny zakupu:} zamiast metody FIFO obowiązującej w Polsce oraz bez kompensacji strat między latami.
-          \item \textbf{22 lata historii:} bootstrap blokowy przestawia przeszłość --- nie wygeneruje kryzysu głębszego niż dotychczasowe.
+          \item \textbf{22 lata historii:} bootstrap blokowy przestawia przeszłość, więc nie wygeneruje kryzysu głębszego niż dotychczasowe.
           \item \textbf{Przybliżenia danych:} ETF-y z USA (IOO, AGG, GLD) przeliczane jednym kursem średnim NBP bez spreadu walutowego.
           \item \textbf{Krok miesięczny A2:} kontrola raz w miesiącu przeocza krótkie przekroczenia progu (13 vs 19 zdarzeń w \texttt{testfol.io}).
-          \item \textbf{Gotówka i limity:} czekająca gotówka nie jest oprocentowana; brak rocznych limitów wpłat na IKE/IKZE.
+          \item \textbf{Gotówka i limity:} czekająca gotówka nie jest oprocentowana, a model pomija roczne limity wpłat na IKE/IKZE.
         \end{itemize}
       }
     \end{column}
@@ -15,7 +15,7 @@
     \begin{column}{0.49\textwidth}
       \card[swdNavy]{Ograniczenia metody oceny i rankingu}{%
         \begin{itemize}\setlength{\itemsep}{3pt}
-          \item \textbf{Normalizacja min-max dla K2:} mediany obsunięcia A0--A3 różnią się tylko o \numrange{0.42}{0.66}~p.p., lecz min-max rozciąga tę różnicę na cały przedział $[0, 1]$ --- źródło wahań między pojedynczymi ziarnami MC.
+          \item \textbf{Normalizacja min-max dla K2:} mediany obsunięcia A0--A3 różnią się tylko o \numrange{0.42}{0.66}~p.p., lecz min-max rozciąga tę różnicę na cały przedział $[0, 1]$, co wywołuje wahania między pojedynczymi ziarnami MC.
           \item \textbf{K4 a regularne dopłaty:} zliczanie wszystkich transakcji daje \numrange{20.4}{20.9} zleceń/rok dla A0--A2 wobec \num{12.1} dla A3, co premiuje głównie A3.
           \item \textbf{Rozdzielczość 500 ścieżek:} za mała, by jednoznacznie rozróżnić A1 i A2 ($\delta = 5$~p.p.), których mediany K1 różnią się o \qty{0.4}{\percent}.
           \item \textbf{Niepewność rynku $>$ wybór reguły:} rozrzut K1 między scenariuszami (\numrange{474}{949}~tys.\ PLN) wielokrotnie przewyższa różnice między regułami (do \num{44}~tys.\ PLN).
