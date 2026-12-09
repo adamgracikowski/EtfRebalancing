@@ -1,7 +1,8 @@
 \begin{frame}{Architektura systemu i przepływ danych}
   \centering
+  \vspace{0.1cm}
   \begin{tikzpicture}[
-    scale=0.79, transform shape,
+    scale=0.95, transform shape,
     font=\scriptsize,
     comp/.style={draw=swdNavy!60, rounded corners=2.5pt, align=center, fill=white,
                  line width=0.6pt, minimum height=0.88cm, inner sep=3pt},
@@ -61,20 +62,4 @@
     \draw[arr] (cal) -- (out);
     \draw[arr] (val.east) -- ++(0.14,0) |- (out.east);
   \end{tikzpicture}
-
-  \vspace{0.18cm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.32\textwidth}
-      {\footnotesize \textcolor{swdTeal}{\textbf{Kontrakty \texttt{Protocol}}}\\
-      Reguły A0--A3 zwracają tylko kwoty zleceń, a podatki i prowizje obsługuje symulator.}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      {\footnotesize \textcolor{swdTeal}{\textbf{Brak sieci w aplikacji}}\\
-      Streamlit korzysta z lokalnych plików CSV. Przeliczenie 500 ścieżek $\times$ 4 reguły trwa ok.\ 4--5~s.}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      {\footnotesize \textcolor{swdTeal}{\textbf{Jeden silnik wszędzie}}\\
-      Narzędzia walidacji i kalibracji wywołują dokładnie ten sam kod co aplikacja webowa.}
-    \end{column}
-  \end{columns}
 \end{frame}
