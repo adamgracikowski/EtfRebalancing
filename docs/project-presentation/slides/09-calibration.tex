@@ -1,0 +1,38 @@
+\begin{frame}{Kalibracja progu $\delta$ w regule progowej A2}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{calibration/delta_calibration.pdf}\\[-2pt]
+      {\scriptsize\textcolor{swdMuted}{Średnie z 5 ziaren Monte Carlo po 500 ścieżek (konto zwykłe).}}
+    \end{column}
+
+    \begin{column}{0.40\textwidth}
+      {\scriptsize\bfseries\textcolor{swdNavy}{Kandydaci $\delta$ na tle A0, A1, A3}}\\[2pt]
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        \textbf{Reguła} & \textbf{K1} & \textbf{K3} & \textbf{Reb.} & \textbf{Pod.} \\
+        \midrule
+        A0 & 689,6 & 9,77 & 0,00 & 0,0 \\
+        A1 & 651,4 & 2,39 & 1,00 & 15,0 \\
+        A3 & 664,7 & 4,24 & 0,00 & 0,0 \\
+        \midrule
+        A2 ($\delta=3$) & 646,5 & 1,68 & 1,26 & 19,3 \\
+        \textbf{A2 ($\delta=5$)} & \textbf{654,1} & \textbf{2,51} & \textbf{0,59} & \textbf{15,9} \\
+        A2 ($\delta=10$) & 666,4 & 4,70 & 0,17 & 11,4 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.14cm}
+      \card[swdTeal]{Dlaczego $\delta = 5$~p.p.?}{%
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{3~p.p. za ciasny:} częstszy niż A1 (\num{1.26}/rok), najwyższy podatek (\num{19.3}~tys.), przegrywa z A1 w \textbf{30/30} przypadków.
+          \item \textbf{10~p.p. za szeroki:} dryf (\num{4.70}~p.p.) gorszy niż bezkosztowe A3 (\num{4.24}~p.p.) w \textbf{5/5} ziaren.
+          \item \textbf{5~p.p. kompromis:} dryf jak A1 (\num{2.51} vs \num{2.39}~p.p.) przy o \qty{41}{\percent} rzadszym rebalansingu.
+        \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}

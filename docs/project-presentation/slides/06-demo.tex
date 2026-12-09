@@ -1,0 +1,59 @@
+\begin{frame}{Demo na żywo --- przygotowany scenariusz}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{tikzpicture}
+        \node[draw=swdTeal, fill=swdTeal!8, rounded corners=4pt, line width=1pt,
+              text width=\linewidth-12pt, inner sep=7pt, align=left] {%
+          {\footnotesize\bfseries\textcolor{swdTeal}{\MakeUppercase{Przełączenie na aplikację Streamlit}}}\\[2pt]
+          {\small\bfseries\textcolor{swdNavy}{Inwestor domyślny:}} {\footnotesize \num{100000}~PLN start + \num{1000}~PLN/mies.\ (łącznie \num{279000}~PLN), 15 lat, wagi 60/30/10, prowizja \qty{0.29}{\percent} (min.\ 5~PLN), limit MDD \qty{25}{\percent}.}%
+        };
+      \end{tikzpicture}
+
+      \vspace{0.14cm}
+      \begin{enumerate}\setlength{\itemsep}{3.5pt}\footnotesize
+        \item \textbf{\textcolor{swdNavy}{Krok 1 --- Przypadek bazowy (konto zwykłe, profil zrównoważony):}}\\
+              Uruchomienie symulacji $\rightarrow$ wygrywa \pill{swdAmber}{A3} (\num{0.764}); omówienie wkładu kryteriów oraz pasma 10--90.\ percentyla.
+        \item \textbf{\textcolor{swdNavy}{Krok 2 --- Zmiana preferencji i kontrola spójności AHP:}}\\
+              Natychmiastowa zmiana profilu na \textit{nastawiony na zysk} + celowe wpisanie niespójnych porównań parami $\rightarrow$ ostrzeżenie $\text{CR} \ge \num{0.10}$ i wskazanie pary do poprawy.
+        \item \textbf{\textcolor{swdNavy}{Krok 3 --- Analiza „co jeśli”: przełączenie na konto IKE (\qty{0}{\percent}):}}\\
+              Skok mediany K1 o \numrange{89}{95}~tys.\ PLN dla wszystkich reguł; w profilu \textit{nastawionym na zysk} liderem staje się \pill{swdBlue}{A0} (\num{0.605} vs \num{0.558}).
+      \end{enumerate}
+    \end{column}
+
+    \begin{column}{0.43\textwidth}
+      {\footnotesize\bfseries\textcolor{swdNavy}{Wyniki bazowe (konto zwykłe, ziarno 42)}}\\[3pt]
+      \scriptsize
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        \textbf{Reg.} & \textbf{K1 [tys.]} & \textbf{K2 [\%]} & \textbf{K3 [p.p.]} & \textbf{Wynik} \\
+        \midrule
+        A0 & 681 & 20,9 & 9,8 & 0,357 \\
+        A1 & 637 & 20,8 & 2,4 & 0,333 \\
+        A2 & 638 & 20,7 & 2,5 & 0,442 \\
+        \textbf{A3} & \textbf{658} & \textbf{20,5} & \textbf{4,3} & \textbf{0,764} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.18cm}
+      {\footnotesize\bfseries\textcolor{swdNavy}{Ranking „co jeśli” (zwykłe vs IKE)}}\\[3pt]
+      \scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        \textbf{Konto} & \textbf{Profil} & \textbf{A0} & \textbf{A1} & \textbf{A2} & \textbf{A3} \\
+        \midrule
+        zwykłe & ostrożny & 0,166 & 0,469 & 0,607 & \textbf{0,842} \\
+        zwykłe & zrównoważ. & 0,357 & 0,333 & 0,442 & \textbf{0,764} \\
+        zwykłe & zysk & 0,605 & 0,183 & 0,251 & \textbf{0,655} \\
+        \midrule
+        IKE & ostrożny & 0,166 & 0,664 & 0,748 & \textbf{0,748} \\
+        IKE & zrównoważ. & 0,357 & 0,479 & 0,552 & \textbf{0,668} \\
+        IKE & zysk & \textbf{0,605} & 0,262 & 0,318 & 0,558 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.15cm}
+      {\scriptsize\textcolor{swdMuted}{K1 dla A3 na koncie zwykłym: pasmo p10--p90 to \numrange{474}{949}~tys.\ PLN.}}
+    \end{column}
+  \end{columns}
+\end{frame}

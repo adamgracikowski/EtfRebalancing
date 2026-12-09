@@ -1,0 +1,40 @@
+\begin{frame}{Warianty decyzji (A0--A3) i kryteria oceny (K1--K4)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\textcolor{swdNavy}{Porównywane reguły rebalansingu}}\\[4pt]
+      \footnotesize
+      \begin{tabularx}{\linewidth}{@{}p{0.6cm}L@{}}
+        \toprule
+        \textbf{Kod} & \textbf{Reguła działania} \\
+        \midrule
+        \pill{swdBlue}{A0} & \textbf{Brak rebalansingu} (\textit{buy and hold}) --- dopłaty dzielone według wag docelowych, bez sprzedaży. \\[4pt]
+        \pill{swdCoral}{A1} & \textbf{Kalendarzowy (roczny)} --- w styczniu sprzedaż nadwyżek i zakup niedoważonych klas do wag docelowych. \\[4pt]
+        \pill{swdTeal}{A2} & \textbf{Progowy} --- kontrola co miesiąc; rebalansing, gdy któraś waga odchyli się o więcej niż $\delta$ (domyślnie \num{5}~p.p.). \\[4pt]
+        \pill{swdAmber}{A3} & \textbf{Dopłatami} (\textit{cash-flow}) --- bez sprzedaży; cała dopłata trafia do najbardziej niedoważonej klasy. \\
+        \bottomrule
+      \end{tabularx}
+
+      \vspace{0.2cm}
+      {\scriptsize\textcolor{swdMuted}{\textbf{Uwaga:} typ konta --- zwykłe (\qty{19}{\percent}) lub IKE (\qty{0}{\percent}) --- to parametr scenariusza, przy którym porównuje się te same cztery reguły.}}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries\textcolor{swdNavy}{Kryteria oceny}}\\[4pt]
+      \footnotesize
+      \begin{tabularx}{\linewidth}{@{}p{0.55cm}L@{}}
+        \toprule
+        \textbf{Kod} & \textbf{Definicja, kierunek i miara do rankingu} \\
+        \midrule
+        \textbf{K1} & \textbf{Wartość końcowa netto} (\textcolor{swdTeal}{max}) \\
+                    & Wartość portfela w PLN po prowizjach, podatkach i podatku przy likwidacji (\textit{mediana}). \\[3pt]
+        \textbf{K2} & \textbf{Ryzyko obsunięcia} (\textcolor{swdCoral}{min}) \\
+                    & Maksymalne obsunięcie wartości jednostki portfela bez wpływu dopłat, w \% (\textit{mediana}). \\[3pt]
+        \textbf{K3} & \textbf{Zgodność z profilem ryzyka} (\textcolor{swdCoral}{min}) \\
+                    & Średni dryf wag: największe odchylenie wagi uśrednione po miesiącach, w p.p.\ (\textit{średnia}). \\[3pt]
+        \textbf{K4} & \textbf{Nakład pracy} (\textcolor{swdCoral}{min}) \\
+                    & Liczba transakcji w roku (\textit{średnia}). \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}

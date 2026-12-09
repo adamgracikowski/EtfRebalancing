@@ -27,7 +27,7 @@ flowchart TD
         S11{{"<s>11. Raport Z2<br/>AG</s>"}}
     end
     subgraph E3["Etap 3 - prezentacja"]
-        S12{{"12. Prezentacja ok. 8 min<br/>MK"}}
+        S12{{"<s>12. Prezentacja ok. 8 min<br/>MK</s>"}}
     end
     subgraph E4["Dokumentacja repozytorium"]
         S13["<s>13. README projektu<br/>AG</s>"]
@@ -54,7 +54,7 @@ flowchart TD
     class S00,S02,S03,S09,S11,S13 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S13 done
+    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,S13 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -83,7 +83,7 @@ flowchart TD
 | ~~09. Walidacja silnika i scenariusze historyczne~~ | AG | 04, 05 | 10, 11, 13 | 08 |
 | ~~10. Kalibracja, wrażliwość i wnioski~~ | MK | 08, 09 | 11, 13 | brak |
 | ~~11. Raport Z2~~ | AG | 08, 09, 10 | 12 | brak |
-| 12. Prezentacja (ok. 8 min) | MK | 11 | brak | brak |
+| ~~12. Prezentacja (ok. 8 min)~~ | MK | 11 | brak | brak |
 | ~~13. README projektu~~ | AG | 08, 09, 10 | brak | 11, 12 |
 
 ## Ścieżka krytyczna

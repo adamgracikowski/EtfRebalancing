@@ -1,0 +1,48 @@
+\begin{frame}{Dobór metod: symulacja, Monte Carlo i AHP}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \card[swdNavy]{1. Symulacja miesięczna}{%
+        \textit{Odpowiedź na zależność kosztów od historii}\\[4pt]
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item Odtwarzanie portfela miesiąc po miesiącu (dopłaty, sprzedaże, zakupy).
+          \item Podatek \qty{19}{\percent} od średniej ceny zakupu oraz przy likwidacji (\qty{0}{\percent} dla IKE).
+          \item Prowizja \qty{0.29}{\percent} (min.\ \num{5}~PLN); zlecenia $< \num{500}$~PLN czekają jako gotówka.
+        \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \card[swdTeal]{2. Monte Carlo (bootstrap)}{%
+        \textit{Odpowiedź na niepewność stóp zwrotu}\\[4pt]
+        \vspace{\baselineskip}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \num{264} mies.\ historii PLN (XII~2004--XI~2026): IOO, AGG, GLD + kurs NBP.
+          \item \textit{Moving block bootstrap}: 12-mies.\ bloki zachowują korelacje klas i krachy.
+          \item \num{500} wspólnych ścieżek po \num{180} mies.\ dla A0--A3, stałe ziarno (powtarzalność).
+        \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \card[swdAmber]{3. AHP i ranking}{%
+        \textit{Odpowiedź na sprzeczne kryteria}\\[4pt]
+        \vspace{\baselineskip}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item 6 porównań parami (skala 1--9) $\rightarrow$ wektor własny macierzy $4 \times 4$.
+          \vspace{\baselineskip}
+          \item Kontrola spójności $\text{CR} < \num{0.10}$ + 3 gotowe profile inwestora.
+          \vspace{\baselineskip}
+          \item Normalizacja min-max do $[0,1]$, suma ważona, ostrzeżenie dla limitu MDD.
+        \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+
+  \vspace{0.18cm}
+  \begin{tikzpicture}
+    \node[draw=swdBorder, fill=swdLight, rounded corners=3pt,
+          text width=\textwidth-14pt, inner sep=6pt, align=left] {%
+      {\footnotesize \textbf{\textcolor{swdCoral}{Odrzucone podejścia:}} \quad
+      \textbf{Optymalizacja} --- brak jednej funkcji celu (4 sprzeczne kryteria) i ryzyko dopasowania do jednej historii; wybór z 4 prostych reguł. \quad
+      \textbf{Uczenie maszynowe} --- brak etykiet decyzji, tylko 264 obserwacje miesięczne i słaba wyjaśnialność dla inwestora.}%
+    };
+  \end{tikzpicture}
+\end{frame}

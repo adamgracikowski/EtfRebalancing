@@ -1,0 +1,80 @@
+\begin{frame}{Architektura systemu i przepływ danych}
+  \centering
+  \begin{tikzpicture}[
+    scale=0.79, transform shape,
+    font=\scriptsize,
+    comp/.style={draw=swdNavy!60, rounded corners=2.5pt, align=center, fill=white,
+                 line width=0.6pt, minimum height=0.88cm, inner sep=3pt},
+    ext/.style={comp, dashed, fill=swdLight, minimum height=0.68cm},
+    band/.style={draw=none, rounded corners=4pt},
+    bandlbl/.style={font=\scriptsize\bfseries, text=swdNavy!80, rotate=90},
+    arr/.style={-{Stealth[length=1.8mm]}, draw=swdNavy!70, line width=0.6pt},
+    lbl/.style={font=\tiny\itshape, text=swdMuted, align=center}
+  ]
+    % Warstwa prezentacji
+    \fill[band, fill=swdAmber!10] (0,4.65) rectangle (11.2,6.0);
+    \node[bandlbl] at (0.28,5.325) {Prezentacja};
+    \node[comp, minimum width=2.4cm] (form) at (2.05,5.325) {\textbf{Formularz}\\parametry portfela};
+    \node[comp, minimum width=2.8cm] (prefs) at (5.35,5.325) {\textbf{Preferencje AHP}\\profil / pary, test CR};
+    \node[comp, minimum width=2.9cm] (view) at (9.15,5.325) {\textbf{Rekomendacja}\\ranking, wykresy, tabele};
+
+    % Warstwa obliczeń
+    \fill[band, fill=swdTeal!10] (0,3.25) rectangle (11.2,4.42);
+    \node[bandlbl] at (0.28,3.835) {Obliczenia};
+    \node[comp, minimum width=7.2cm] (pipe) at (4.45,3.835) {\textbf{Potok obliczeniowy} (\texttt{ProcessPoolExecutor} + \texttt{st.cache\_data})\\4 reguły równolegle, zmiana wag bez ponownego Monte Carlo};
+
+    % Model decyzyjny
+    \fill[band, fill=swdBlue!8] (0,1.45) rectangle (11.2,3.02);
+    \node[bandlbl] at (0.28,2.235) {Model SWD};
+    \node[comp, minimum width=2.0cm] (mc) at (1.75,2.235) {\textbf{Monte Carlo}\\500 ścieżek};
+    \node[comp, minimum width=2.3cm] (sim) at (4.35,2.235) {\textbf{Symulator}\\A0--A3, podatek,\\prowizje};
+    \node[comp, minimum width=2.0cm] (ev) at (6.9,2.235) {\textbf{Ocena}\\K1--K4, p10/50/90};
+    \node[comp, minimum width=2.2cm] (ahp) at (9.55,2.235) {\textbf{AHP + Ranking}\\wagi, min-max};
+
+    % Warstwa danych
+    \fill[band, fill=swdNavy!6] (0,0.0) rectangle (11.2,1.22);
+    \node[bandlbl] at (0.28,0.61) {Dane};
+    \node[comp, minimum width=3.2cm] (md) at (3.05,0.61) {\textbf{Pobieranie} (\texttt{swd-download})\\Yahoo Finance (IOO, AGG, GLD) + NBP};
+    \node[comp, minimum width=3.4cm] (csv) at (8.35,0.61) {\textbf{Pliki CSV} (offline w aplikacji)\\\texttt{prices.csv}, \texttt{returns.csv} (264 mies.)};
+
+    % Narzędzia analityczne
+    \fill[band, fill=swdLight, draw=swdBorder] (11.55,0.0) rectangle (15.4,4.42);
+    \node[font=\scriptsize\bfseries, text=swdNavy] at (13.475,4.12) {Narzędzia offline (CLI)};
+    \node[comp, minimum width=3.3cm] (val) at (13.475,3.15) {\textbf{Walidacja} (\texttt{swd-validate})\\testfol.io, kryzysy, niezmienniki};
+    \node[comp, minimum width=3.3cm] (cal) at (13.475,1.95) {\textbf{Kalibracja} (\texttt{swd-calibrate})\\próg $\delta$, wrażliwość (5 ziaren)};
+    \node[comp, minimum width=3.3cm, fill=swdTeal!10, draw=swdTeal] (out) at (13.475,0.68) {\textbf{Wyniki CSV i wykresy PDF}\\raport i prezentacja};
+
+    % Strzałki
+    \draw[arr] (md) -- (csv);
+    \draw[arr] (csv.north) -- ++(0,0.12) -| (mc.south);
+    \draw[arr] (mc) -- (sim);
+    \draw[arr] (sim) -- (ev);
+    \draw[arr] (form) -- (form |- pipe.north);
+    \draw[arr] (pipe.south -| sim.north) -- (sim.north);
+    \draw[arr] (ev.north) -- (ev.north |- pipe.south);
+    \draw[arr] (pipe.east) -| ($(view.south)+(-0.55,0)$);
+    \draw[arr] (prefs) -- (view);
+    \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, draw=swdNavy!70, line width=0.6pt]
+      (view.south -| ahp.north) -- (ahp.north);
+    \draw[arr] (val.west) -- (val.west -| 11.2,0);
+    \draw[arr] (cal.west) -- (cal.west -| 11.2,0);
+    \draw[arr] (cal) -- (out);
+    \draw[arr] (val.east) -- ++(0.14,0) |- (out.east);
+  \end{tikzpicture}
+
+  \vspace{0.18cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      {\footnotesize \textcolor{swdTeal}{\textbf{Kontrakty \texttt{Protocol}}}\\
+      Reguły A0--A3 zwracają tylko kwoty zleceń; podatki i prowizje obsługuje symulator.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      {\footnotesize \textcolor{swdTeal}{\textbf{Brak sieci w aplikacji}}\\
+      Streamlit korzysta z lokalnych plików CSV; przeliczenie 500 ścieżek $\times$ 4 reguły trwa ok.\ 4--5~s.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      {\footnotesize \textcolor{swdTeal}{\textbf{Jeden silnik wszędzie}}\\
+      Narzędzia walidacji i kalibracji wywołują dokładnie ten sam kod co aplikacja webowa.}
+    \end{column}
+  \end{columns}
+\end{frame}
