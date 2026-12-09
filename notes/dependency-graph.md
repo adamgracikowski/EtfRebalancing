@@ -30,7 +30,7 @@ flowchart TD
         S12{{"12. Prezentacja ok. 8 min<br/>MK"}}
     end
     subgraph E4["Dokumentacja repozytorium"]
-        S13["13. README projektu<br/>AG"]
+        S13["<s>13. README projektu<br/>AG</s>"]
     end
 
     S00 --> S01
@@ -54,7 +54,7 @@ flowchart TD
     class S00,S02,S03,S09,S11,S13 ag
     class S04,S10,S12 mk
     class S01,S05,S06,S07,S08 mf
-    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10 done
+    class S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S13 done
 ```
 
 ## Legenda i oznaczanie wykonanych kroków
@@ -81,10 +81,10 @@ flowchart TD
 | ~~07. Aplikacja Streamlit~~ | MF | 02, 06 | 08 | 01, 03, 04 |
 | ~~08. Integracja, prototyp działa~~ | MF | 04, 05, 07 | 10, 11, 13 | 09 |
 | ~~09. Walidacja silnika i scenariusze historyczne~~ | AG | 04, 05 | 10, 11, 13 | 08 |
-| ~~10. Kalibracja, wrażliwość i wnioski~~ | MK | 08, 09 | 11 | brak |
+| ~~10. Kalibracja, wrażliwość i wnioski~~ | MK | 08, 09 | 11, 13 | brak |
 | 11. Raport Z2 | AG | 08, 09, 10 | 12 | brak |
 | 12. Prezentacja (ok. 8 min) | MK | 11 | brak | brak |
-| 13. README projektu | AG | 08, 09, 10 | brak | 11, 12 |
+| ~~13. README projektu~~ | AG | 08, 09, 10 | brak | 11, 12 |
 
 ## Ścieżka krytyczna
 
