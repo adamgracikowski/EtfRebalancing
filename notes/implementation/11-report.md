@@ -4,7 +4,7 @@ Status: w review (PR #12). Commity: `6b16cf8 add report plan`, `42bd8d4 add proj
 
 ## Context
 
-Prototyp SWD jest gotowy i zweryfikowany: integracja (krok 08), walidacja silnika i scenariusze kryzysowe (krok 09), kalibracja progu $\delta$ i wrażliwość rankingu (krok 10, PR #11 zmergowany jako `466ee42`, roadmapa jeszcze pokazuje `in review`). Krok 11 to raport z Zadania 2 w `docs/project-report/`. Wymagania prowadzącego są w `notes/report.md` (6 bloków: wstęp, implementacja, weryfikacja, interpretacja, wdrożenie, organizacja pracy). Raport realizuje wszystkie punkty, ale w kolejności narracji: problem, metoda, jak działa, czy działa poprawnie, co z tego wynika. Nacisk na architekturę i pokazanie działania systemu diagramami, język naturalny według `docs/CLAUDE.md`.
+Prototyp SWD jest gotowy i zweryfikowany: integracja (krok 08), walidacja silnika i scenariusze kryzysowe (krok 09), kalibracja progu $\delta$ i wrażliwość rankingu (krok 10, PR #11 zmergowany jako `466ee42`, roadmapa jeszcze pokazuje `in review`). Krok 11 to raport z Zadania 2 w `docs/project-report/`. Wymagania prowadzącego obejmują 6 bloków: wstęp, implementacja, weryfikacja, interpretacja, wdrożenie, organizacja pracy. Raport realizuje wszystkie punkty, ale w kolejności narracji: problem, metoda, jak działa, czy działa poprawnie, co z tego wynika. Nacisk na architekturę i pokazanie działania systemu diagramami, język naturalny według `docs/CLAUDE.md`.
 
 Stan wyjściowy: `docs/project-report/project-report.tex` i `references.bib` są puste, `sections/` ma tylko `.gitkeep`. Preambuła, strona tytułowa i konwencje są w `docs/project-overview/project-overview.tex`.
 
@@ -12,7 +12,7 @@ Stan wyjściowy: `docs/project-report/project-report.tex` i `references.bib` są
 
 | Temat | Decyzja |
 |---|---|
-| Układ | 7 rozdziałów, wszystkie punkty z `notes/report.md` pokryte, kolejność pod narrację (mapowanie niżej) |
+| Układ | 7 rozdziałów, wszystkie punkty z wymagań prowadzącego pokryte, kolejność pod narrację (mapowanie niżej) |
 | Tytuły | naturalne, bez nawiasów i ukośników, lista niżej, szlifowane przy każdym rozdziale |
 | Objętość | ok. 15-20 stron treści (bez strony tytułowej, spisu treści, bibliografii, dodatku) |
 | Diagramy TikZ | BPMN procesu decyzyjnego, architektura komponentów, przepływ danych |
@@ -94,7 +94,7 @@ Poza commitami: `CLAUDE.md`, `.claude/`.
 
 | # | Commit | Ścieżki |
 |---|---|---|
-| 0 | `add report plan` | `notes/implementation/11-report.md`, `notes/implementation-roadmap.md` (krok 10 `merged` #11 `466ee42`, krok 11 `in progress`), `notes/implementation/10-calibration-sensitivity.md` (linia statusu), `notes/report.md` (wymagania prowadzącego) |
+| 0 | `add report plan` | `notes/implementation/11-report.md`, `notes/implementation-roadmap.md` (krok 10 `merged` #11 `466ee42`, krok 11 `in progress`), `notes/implementation/10-calibration-sensitivity.md` (linia statusu) |
 | 1 | `add project report` (na sygnał) | `docs/project-report/project-report.tex`, `references.bib`, `sections/*.tex`, `figures/*.png`, notatka kroku (wykonanie, liczby przykładu ze skryptu) |
 | 2 | `build report pdf` (na sygnał) | `docs/project-report/project-report.pdf` |
 | 3 | `fix review findings` (na żądanie) | według uwag |
