@@ -134,9 +134,9 @@ with_contributions = "{rule}, contributions"
 
 [calibration]
 delta_axis = "Threshold $\\delta$ [pp]"
-k1_axis = "K1: net value [thousand PLN]"
+k1_axis = "K1: net value [k PLN]"
 k3_axis = "K3: mean weight drift [pp]"
-friction_axis = "Taxes and commissions [thousand PLN]"
+friction_axis = "Taxes and commissions [k PLN]"
 rebalances_axis = "Rebalancings [events/year]"
 score_axis = "Ranking score"
 perturbation_axis = "Weight perturbation"
