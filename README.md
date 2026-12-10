@@ -242,7 +242,6 @@ tests/               pytest tests (subdirectories mirror the subpackages)
 data/                market data (prices.csv, returns.csv) and the testfol.io export
 data/results/        outputs of the validation and experiment scripts
 docs/                LaTeX documents (problem card, report, presentation) and README images
-notes/               roadmap and step plans (in Polish)
 ```
 
 ## Documentation

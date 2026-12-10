@@ -2,6 +2,9 @@
 CLAUDE.md
 .claude/*
 
+# Local-only working notes
+notes/
+
 # Python
 .venv/
 __pycache__/
